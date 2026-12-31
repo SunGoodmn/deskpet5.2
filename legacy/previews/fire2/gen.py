@@ -1,0 +1,24 @@
+# 拼“火碰上别的东西”动画预览：python3 previews/fire2/gen.py
+import os,json;os.chdir(os.path.dirname(os.path.abspath(__file__)))
+A=lambda f:open(f,encoding='utf8').read();P='../../src/parts/'
+g=A('../grass1/gen.py');css=g[g.index(':root{color-scheme'):g.index('.bd,#sc{')]
+SL=[('ca','带火飘走的枫叶','0','1','.05',.1),('ke','灰留多久（程序里是几分钟）','20','240','10',60),('ba','火灭后多久乌鸦回来','2','60','1',8),('nh','蚂蚱几只','0','12','1',8)]
+sl=''.join(f'<label for="r_{k}">{n}<output id="o_{k}"></output><input type="range" id="r_{k}" data-p="{k}" min="{a}" max="{b}" step="{s}" value="{v}"></label>' for k,n,a,b,s,v in SL);DEF=json.dumps({k:v for k,_,_,_,_,v in SL})
+B=lambda L:'<div class="g">'+''.join(f'<button id="{i}"'+(f' aria-pressed="{p}"' if p else '')+f'>{t}</button>' for i,t,p in L)+'</div>'
+t,f,n='true','false',None
+bt='<h2>点火</h2>'+B([('f_go','随便点一处',n),('f_butt','扔个烟头',n),('f_hay','扔一捆草',n),('f_many','连扔 10 捆',n),('again','重来',n)])+'<h2>雨和水</h2>'+B([('r_0','小雨',n),('r_1','中雨',n),('r_2','大雨',n),('r_x','停雨',n),('pond','积个水坑',n)])+'<h2>白菜</h2>'+B([('c_live','烤焦外叶（七成）',n),('c_die','烧死（三成）',n)])+'<h2>枫叶</h2>'+B([('f_leaf','吹来几片',n),('f_carry','一片带着火飘走',n)])+'<h2>地上</h2>'+B([('g0','全是草',t),('g6','空一道 6 毫米',f),('g14','空一道 1.4 厘米',f)])+'<h2>乌鸦</h2>'+B([('crow','飞来站着',n),('cash','来翻焦土',n)])+'<h2>风</h2>'+B([('w0','没风',t),('wl','往左吹',f),('wr','往右吹',f)])+'<h2>看法</h2>'+B([('z1','看全景',t),('z2','跟着火拉近',f),('play','暂停',n),('slow','慢放',f),('bd','深色桌面',t),('bl','白色窗口',f),('bp','壁纸',f)])
+html='''<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>流火：火碰上别的东西</title>
+<meta name="claude:search" content="桌宠 DeskPet 秋天的火碰上别的东西，可以上手玩：雨浇在火上冒白汽，水坑和空地挡火，白菜烤焦，乌鸦飞走、火灭了回来翻焦土，蜗牛缩壳熏黑，带火的枫叶飘出去点着新草。">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+'''+css.replace('h2{font-size:21px;margin:40px 0 4px}','h2{font-size:18px;margin:22px 0 0}')+'''
+#bx{position:relative;height:clamp(300px,50vh,480px);background:#262a2e;overflow:hidden}body[data-bg=l] #bx{background:#fff;box-shadow:inset 0 -1px var(--ln)}body[data-bg=p] #bx{background:linear-gradient(#7FA6B8,#C9B79C 62%,#8C8A6B)}#bx>*{position:absolute;inset:0;width:100%;height:100%}#c2,#fc,#bx svg{pointer-events:none}#cv{touch-action:manipulation}
+.g{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}button{font:inherit;font-size:15px;min-height:44px;padding:0 15px;border:1px solid var(--ln);border-radius:10px;background:none;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#9a3f17;border-color:#9a3f17;color:#fff}button:focus-visible,input:focus-visible{outline:3px solid #e0a04a;outline-offset:2px}
+#say{margin:0 0 4px;min-height:1.6em;color:var(--ink)}#sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 26px;margin-top:10px}label{font-size:15px;display:block}output{float:right;color:var(--mu);font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:30px;accent-color:#9a3f17;display:block}
+</style></head><body data-bg="d"><div id="bx"><canvas id="cv" role="img" aria-label="枯草地上的草垛、烟头、白菜、蜗牛、蚂蚱和乌鸦"></canvas><svg id="s1" aria-hidden="true"><g id="un"></g><g id="hd"></g><g id="sa"></g><g id="a1"></g><g id="hh"></g><g id="ov"></g><g id="hp"></g></svg><canvas id="fc" aria-hidden="true"></canvas><canvas id="c2" aria-hidden="true"></canvas></div>
+<main><h1>火碰上别的东西</h1><p id="say"></p><p>点枯草点着，点火苗踩灭一小段。没着火的草垛能拎起来摔。</p>
+'''+bt+'<h2>可以调的数</h2><div id="sl">'+sl+'</div><div class="g"><button id="copy">复制这组数</button><button id="reset">恢复默认</button></div></main>\n'
+G=A('../crow12/gen.py');ns={'__file__':os.path.abspath('../crow12/gen.py')};exec(G[:G.index('SL=[')],ns);os.chdir(os.path.dirname(os.path.abspath(__file__)));host=ns['host'].replace("WinAct.stop();me.y=GY}const f=","WinAct.stop();if(!PL.hi)me.y=GY}const f=").replace("WinAct.stop();me.y=GY;const L=PL[k]()","WinAct.stop();if(!PL.hi)me.y=GY;const L=PL[k]()").replace('PL.stand=()=>',"PL.hay=()=>{const T=PL.T;return[()=>{PL.hi=1;return wrapF(fly(inW(T.x),GY-T.h,'stand'),'飞到草垛上')},()=>idle(7),()=>PL.out()[0](),()=>{const j=PL.out()[1]();const e=j.end;j.end=()=>{PL.hi=0;me.y=GY;e&&e()};return j}]};{const o=PL.out;PL.out=()=>{const L=o();const f=L[1];return[L[0],()=>{const j=f(),e=j.end;j.end=()=>{PL.hi=0;e&&e()};return j}]}}PL.scared=()=>[()=>PL.out()[1]()];PL.stand=()=>").replace('let selfGo=1;',A(P+'crhop.js')+A(P+'crash.js')+'let selfGo=1;').replace('A:WinAct,doit','A:WinAct,Hop:CrHop,Ash:CrAsh,doit')
+esc=lambda s:s.replace('</script','<\\/script')
+for x in('../rain4/snail.js',P+'grass.js',P+'hopper.js',P+'turf.js',P+'hopw.js',P+'bale.js',P+'hay.js',P+'butt.js',P+'maple.js',P+'fall.js',P+'rain.js',P+'fire.js','../summer1/crowstub.js','@','../../src/cabbage.js','page.js'):html+='<script>\n'+esc(host if x=='@' else A(x)).replace('__DEF__',DEF)+'\n</script>\n'
+open('index.html','w',encoding='utf8').write(html+'</body></html>\n');print(len(html)//1024,'KB')

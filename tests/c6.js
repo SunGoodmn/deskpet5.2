@@ -1,0 +1,1 @@
+module.exports=async T=>{const st=()=>T.sim('JSON.stringify([__w.get().plants.map(p=>[p.sc,p.kind,+p.t.toFixed(3),p.mode]),__w.get().seeds.length,__w.get().sn.st,__w.get().msg,__w.get().clk])');for(let i=0;i<8;i++){console.log(await st());await T.wait(4000)}};

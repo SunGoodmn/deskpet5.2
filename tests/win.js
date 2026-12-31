@@ -1,0 +1,3 @@
+const{Menu}=require('electron');module.exports=async T=>{const{sim,wait}=T;let cb=null,opt=null;const P=Menu.prototype.popup;Menu.prototype.popup=function(o){opt=o;cb=o.callback};await wait(2000);const v=T.W().views.get(1);
+await sim(`(()=>{const w=__w;w.reset('none');w.use(0);w.get().plants.push(w.PM.mk({kind:'cabbage',f:.2,t:1,mat:1}));return 1})()`);await wait(1500);T.cur={x:1512*.2,y:300+982-30};await wait(300);T.btn(1,'mouseDown','right');await wait(80);T.btn(1,'mouseUp','right');await wait(500);
+console.log('右键出菜单',!!opt,'借焦点',v.win.isFocusable());cb&&cb();console.log('关菜单后还焦点',v.win.isFocusable(),'置顶',v.win.isAlwaysOnTop(),'托盘图标',!require('electron').nativeImage.createFromPath(process.env.APPDIR+'/tray.png').isEmpty())};

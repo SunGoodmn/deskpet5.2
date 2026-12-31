@@ -1,0 +1,20 @@
+const { Menu, BrowserWindow } = require('electron'), fs = require('fs');
+module.exports = async T => {
+  const { sim, wait, shot } = T; let pops = 0; Menu.prototype.popup = function () { pops++; T.last = this; };
+  T.W().sim.webContents.on('console-message', (...a) => console.log('sim', a[2] || a[0].message)); for (const o of T.W().views.values()) o.win.webContents.on('console-message', (...a) => console.log('view', a[2] || a[0].message));
+  const dump = (m, d = 0) => m.items.map(i => '  '.repeat(d) + (i.type === 'separator' ? '——' : (i.checked ? '✓' : '') + i.label + (i.enabled ? '' : ' (灰)')) + (i.submenu ? '\n' + dump(i.submenu, d + 1) : '')).join('\n');
+  const find = (m, ...p) => p.reduce((q, l) => (q.submenu || q).items.find(i => i.label.startsWith(l)), m), clk = (...p) => find(T.desk.pet.menu(), ...p).click();
+  await sim(`(()=>{const w=__w;w.E.pool=w.E.sun=0;w.reset('none');w.use(0);w.get().plants.push(w.PM.mk({kind:'cabbage',f:.2,t:1,mat:1}));w.arrive(0,900);w.C.poopAt=w.C.meetAt=w.C.fun=1e9;return 1})()`); await wait(5000);
+  T.cur = { x: 1512 * .2, y: 300 + 982 - 30 }; await wait(200); T.btn(1, 'mouseDown', 'right'); await wait(80); T.btn(1, 'mouseUp', 'right'); await wait(1300); console.log('右键菜', pops, '\n' + dump(T.desk.pet.menu()));
+  clk('现在就做', '乌鸦', '来去', '紫芽退场'); for (const [i, t] of [6000, 3200, 3500, 5000, 3500, 5000].entries()) { await wait(t); await shot(1, `/tmp/n${i}.png`); } console.log(await sim('JSON.stringify([__w.Rite.on,__w.Rite.tt,__w.get().msg,__w.get().logs.slice(0,3).map(l=>l.s)])'));
+  await sim('(()=>{let k=__w.Rite;while(k.tt<330)k.step(.05);return 1})()'); await wait(700); await shot(1, '/tmp/n6.png');
+  clk('大小', '大'); await wait(2500); await shot(1, '/tmp/n7.png'); for(const[a,b]of[['迷你','mini'],['超级迷你','xs']]){clk('大小',a);await wait(3500);await shot(1,'/tmp/n_'+b+'.png')} clk('大小', '中'); await wait(500);
+  clk('调几率'); clk('紫芽的字'); await wait(1500); for (const w of BrowserWindow.getAllWindows()) if (/调几率|浮出/.test(w.getTitle())) { fs.writeFileSync('/tmp/sub' + (w.getTitle() === '调几率' ? 1 : 2) + '.png', (await w.webContents.capturePage()).toPNG()); if (w.getTitle() === '调几率') { await w.webContents.executeJavaScript(`(()=>{const e=document.getElementById('come');e.value=77;e.dispatchEvent(new Event('input',{bubbles:true}))})()`); } else await w.webContents.executeJavaScript(`(()=>{t.value='早点睡';t.dispatchEvent(new Event('input'))})()`); }
+  await wait(300); console.log('设置传到', await sim('[__w.RULE.come,__w.text].join()'));
+  await sim(`(()=>{const w=__w;w.setE('snail',1);w.reset('snail');w.use(1);w.get().plants.push(w.PM.mk({kind:'lettuce',f:.5,t:.6}));w.get().seeds.push({sc:0,x:300,y:w.get().scr[0].h,stuck:1,wall:0,l:true,ph:1,age:0,r:0});return 1})()`); await wait(4000);
+  T.L = [T.D[0]]; await wait(900); console.log('拔掉屏幕 2', T.W().views.size, await sim('JSON.stringify([__w.get().scr.length,__w.get().plants.length,__w.get().sn.st,__w.SB.k.scr])')); T.L = T.D; await wait(900); console.log('插回', T.W().views.size);
+  clk('先藏起来'); await wait(300); console.log('藏', [...T.W().views.values()].map(o => o.win.isVisible())); clk('先藏起来'); await wait(300); console.log('显', [...T.W().views.values()].map(o => o.win.isVisible()));
+  clk('全部休息'); const a = await sim('__w.get().clk'); await wait(500); console.log('菜',await sim('JSON.stringify([__w.get().plants.map(p=>[p.sc,p.mode,p.t]),__w.E,__w.get().logs.slice(0,6).map(l=>l.s)])'));console.log('休息时钟停', a === await sim('__w.get().clk')); clk('全部休息');
+  clk('换桌宠', '茶壶蜗牛'); await wait(3000); console.log('茶壶蜗牛窗口', BrowserWindow.getAllWindows().length); find(T.desk.pet.menu(), '换桌宠', '世界').click(); await wait(3500); console.log('存',fs.readFileSync(process.env.UD+'/world.json','utf8').slice(0,700));console.log('回到世界', await sim('JSON.stringify([__w.get().plants.map(p=>[p.sc,p.t.toFixed(2)]),__w.get().seeds.length,__w.get().sn.st])'), fs.readdirSync(process.env.UD).filter(f => /json|log/.test(f)));
+  const { app } = require('electron'); app.on('will-quit', () => console.log('正常退出')); setTimeout(() => app.quit(), 100); await wait(3000);
+};

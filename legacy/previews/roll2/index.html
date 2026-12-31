@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>蜗牛壳压水坑</title>
+<meta name="claude:search" content="桌宠 DeskPet 蜗牛壳滚过水坑的动画预览：滚得越快水帘越高越往后拖，慢慢滚只推起一道水，能用鼠标拖着壳滚，点水坑溅水花，参数可拉。">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{color-scheme:light dark;--bg:light-dark(#DCE5E6,#1C2528);--ink:light-dark(#1B2A2E,#DCE8E8);--mut:light-dark(#4C6066,#9DB1B4);--btn:light-dark(#F3F8F7,#2C3A3E);--on:light-dark(#2F6675,#8CC3CE);--onk:light-dark(#fff,#10201F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+#bx{position:relative;height:clamp(300px,54vh,500px);background:#26292E;overflow:hidden}body[data-bg=l] #bx{background:#F4F5F6}#bx>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}h1{font-size:24px;line-height:1.2;margin:0 0 4px}#say{color:var(--mut);margin:0 0 14px;min-height:1.55em}
+.g{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}button{font:inherit;min-height:44px;padding:0 15px;border:0;border-radius:8px;background:var(--btn);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--on);color:var(--onk)}button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.s{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 28px}h2{font-size:18px;margin:20px 0 6px}label{display:grid;grid-template-columns:1fr auto;align-items:baseline}label input{grid-column:1/-1;width:100%;height:36px;accent-color:var(--on)}output{color:var(--mut);font-variant-numeric:tabular-nums}
+canvas{pointer-events:none}#sv{touch-action:pan-y;cursor:pointer}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style></head><body data-bg="d"><div id="bx"><canvas id="c1"></canvas><svg id="sv" role="img" aria-label="蜗牛壳滚过水坑，水花飞溅"><g id="w"></g></svg><canvas id="c2"></canvas></div>
+<main><h1>蜗牛壳压水坑</h1><p id="say" role="status"></p>
+<div class="g" id="kd"><button data-v="60" aria-pressed="false">慢慢滚</button><button data-v="330" aria-pressed="false">小跑</button><button data-v="750" aria-pressed="true">快</button><button data-v="1900" aria-pressed="false">飞快</button><button data-v="0" aria-pressed="false">我来拖</button></div>
+<div class="g" id="pd"><button data-w="big" aria-pressed="true">大水坑</button><button data-w="thin" aria-pressed="false">雨留下的薄积水</button><button data-w="full" aria-pressed="false">水坑又淋过雨</button></div>
+<div class="g"><button id="rain">来场雨</button><button id="hit">点一下水坑</button><button id="play">暂停</button><button id="slow" aria-pressed="false">慢放</button><button id="bg" aria-pressed="false">浅色桌面</button><button id="copy">复制参数</button></div>
+<p>按住壳左右拖，就是程序里右键按住 2 秒的那种滚法。点水坑会溅水花。每压一次水就少一点，压到最后就没了；下雨会把它重新灌满、撑大。</p>
+<h2>参数</h2><div class="s"><label>压一次带走多少水<output id="o_loss"></output><input type="range" id="r_loss" data-p="loss" min="0" max="3" step=".1" value="1"></label><label>下雨涨得多快<output id="o_rain"></output><input type="range" id="r_rain" data-p="rain" min=".3" max="3" step=".1" value="1"></label><label>干得多快<output id="o_dry"></output><input type="range" id="r_dry" data-p="dry" min="0" max="6" step=".2" value="1"></label></div></main>
+<script>const Snail=(()=>{const n=v=>v.toFixed(2),cl=u=>Math.max(0,Math.min(1,u)),ease=u=>{u=cl(u);return u*u*(3-2*u);},mix=(a,b,u)=>a+(b-a)*u,{sin,cos,PI,hypot}=Math;
+const R=31,BODY='#DDB491',LINE='#A87A5C',FOOT='#F0D6BB',SH='#B8743C',SD='#6E3E21',SL='#E3AE6C',WV=9,EW=10;
+const spiral=(()=>{let d='';const N=90;for(let i=0;i<=N;i++){const u=i/N,a=.62+u*2.55*2*PI,r=R*.985*Math.pow(1-u,.92);d+=(i?'L':'M')+n(cos(a)*r)+' '+n(sin(a)*r);}return d;})();
+const band=(()=>{let d='';const N=60;for(let i=0;i<=N;i++){const u=i/N,a=1+u*1.75*2*PI,r=R*.985*Math.pow(1-(u*1.75+.06)/2.55,.92)*.83;d+=(i?'L':'M')+n(cos(a)*r)+' '+n(sin(a)*r);}return d;})();
+const ribs=(()=>{let d='';for(let i=0;i<22;i++){const a=1.1+i*.262,r=R*.97,k=.985*Math.pow(1-(a+2*PI-.62)/(2.55*2*PI),.92)*R;d+=`M${n(cos(a)*r)} ${n(sin(a)*r)}Q${n(cos(a+.13)*(r+k)/2)} ${n(sin(a+.13)*(r+k)/2)} ${n(cos(a)*k)} ${n(sin(a)*k)}`;}return d;})();
+const SHELL=`<circle r="${R}" fill="${SH}"/><path d="${ribs}" fill="none" stroke="${SD}" stroke-width="1" opacity=".35"/><path d="${band}" fill="none" stroke="${SL}" stroke-width="5" stroke-linecap="round" opacity=".75"/><path d="${spiral}" fill="none" stroke="${SD}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle r="${R}" fill="none" stroke="${SD}" stroke-width="2.2"/><path d="M-21 -15A26 26 0 0 1 -4 -25.5" fill="none" stroke="#FFF1DC" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
+const LIP=`<path d="M8 30.5C20 30 30 21 31.5 8C34 14 34 27 25 32C19 35 11 34 8 30.5Z" fill="${SL}" stroke="${SD}" stroke-width="1.8" stroke-linejoin="round"/>`;
+const HOLE=`<path d="M10 30C20 29 28 21 30.5 11C30 22 24 31 14 32Z" fill="#4A2A18"/>`;
+const PT=[[-64,-1],[-55,-4.5],[-46,-8],[-35,-12.5],[-24,-16],[-11,-18.5],[2,-20],[13,-20.3],[24,-20.5],[35,-27],[43,-40],[53,-43],[61,-35],[60,-22],[54,-10],[53,-1],...Array.from({length:14},(_,i)=>[47-i*7.6,0])];
+function closed(p){let d=`M${n(p[0][0])} ${n(p[0][1])}`;const N=p.length;for(let i=0;i<N;i++){const a=p[(i+N-1)%N],b=p[i],c=p[(i+1)%N],e=p[(i+2)%N],k=.17;d+=`C${n(b[0]+(c[0]-a[0])*k)} ${n(b[1]+(c[1]-a[1])*k)} ${n(c[0]-(e[0]-b[0])*k)} ${n(c[1]-(e[1]-b[1])*k)} ${n(c[0])} ${n(c[1])}`;}return d+'Z';}
+const cen=e=>[mix(0,-9,ease(e)),mix(-R,-R*.82-17,ease(e))];
+const PIV=[16,-7],MO=[59,-17],V0=[MO[0]-PIV[0],MO[1]-PIV[1]],L0=hypot(...V0),A0=Math.atan2(V0[1],V0[0]);
+// 嘴够得到的位置：超出范围就夹住
+function reach(x,y){const v=[x-PIV[0],y-PIV[1]],l=hypot(...v),a=Math.max(-1.30,Math.min(.10,Math.atan2(v[1],v[0]))),L=Math.max(.72*L0,Math.min(1.62*L0,l));return[PIV[0]+cos(a)*L,PIV[1]+sin(a)*L];}
+// 壳横过来：当成一个扁圆的实心壳，绕横轴转 f 度；螺线按真实位置投影，背面的不画
+const CZ=.56;function flat(f){const a=f*PI/180,c=cos(a),s=sin(a),RY=hypot(R*c,R*CZ*s);
+const pr=(x,z)=>{const q=1-(x*x+z*z)/(R*R),h=q>0?R*CZ*Math.sqrt(q):0;return[x,z*c-h*s,h/(CZ*CZ)*c+z*s*1>-.5];};
+const cv=(N,fn)=>{let d='',on=0;for(let i=0;i<=N;i++){const[x,z]=fn(i/N),p=pr(x,z);if(p[2]){d+=(on?'L':'M')+n(p[0])+' '+n(p[1]);on=1;}else on=0;}return d;};
+const sp=cv(150,u=>{const b=.62+u*2.55*2*PI,r=R*.985*Math.pow(1-u,.92);return[cos(b)*r,sin(b)*r];}),bd=cv(110,u=>{const b=1+u*1.75*2*PI,r=R*.985*Math.pow(1-(u*1.75+.06)/2.55,.92)*.83;return[cos(b)*r,sin(b)*r];});
+let rb='';for(let i=0;i<15;i++){const t=PI*(i+.5)/15,x=cos(t)*R*.98;rb+=`M${n(x)} ${n(sin(t)*R*.98*c)}Q${n(x*.99)} ${n(mix(sin(t)*R*c,RY,.5))} ${n(x*.86)} ${n(RY*Math.sqrt(Math.max(0,1-(x*.86/R)**2)))}`;}
+const lx=R*.86,ly=mix(R*.62,R*.2,s);
+return`<ellipse rx="${R}" ry="${n(RY)}" fill="${SH}"/><path d="${rb}" fill="none" stroke="${SD}" stroke-width="1" opacity=".4"/><path d="M${-R*.93} ${n(RY*.36)}Q0 ${n(RY*1.18)} ${R*.93} ${n(RY*.36)}" fill="none" stroke="${SL}" stroke-width="4" opacity="${n(.6*s)}"/><path d="${bd}" fill="none" stroke="${SL}" stroke-width="${n(mix(5,3,s))}" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/><path d="${sp}" fill="none" stroke="${SD}" stroke-width="${n(mix(2.6,2,s))}" stroke-linecap="round" stroke-linejoin="round"/><ellipse rx="${R}" ry="${n(RY)}" fill="none" stroke="${SD}" stroke-width="2.2"/><path d="M-20 ${n(-RY*.6)}A26 ${n(RY*.84)} 0 0 1 -4 ${n(-RY*.86)}" fill="none" stroke="#FFF1DC" stroke-width="3" stroke-linecap="round" opacity=".7"/><ellipse cx="${n(lx)}" cy="${n(ly)}" rx="${n(mix(6,7.5,s))}" ry="${n(mix(12,9.5,s))}" transform="rotate(${n(mix(38,14,s))} ${n(lx)} ${n(ly)})" fill="${SL}" stroke="${SD}" stroke-width="1.8"/><ellipse cx="${n(lx+1.2)}" cy="${n(ly)}" rx="${n(mix(3,4.4,s))}" ry="${n(mix(8.5,6.4,s))}" transform="rotate(${n(mix(38,14,s))} ${n(lx)} ${n(ly)})" fill="#4A2A18"/>`;}
+const CR=['M-24 -18L-15 -13L-17 -5L-8 -2','M-15 -13L-9 -19L-2 -15','M-17 -5L-24 1L-20 9','M-8 -2L-4 7L5 6L9 13','M-2 -15L6 -9L14 -13L20 -7'];
+function svg(s){const{e=1,ph=0,mv=0,lx=0,ly=0,rot=0,sniff=0,sw=0,chew=0,shake=0,b=0,g=1,cr=0,tl:ti=0,tp=null}=s,eT=ease((e-.15)/.85),eH=ease((e-.05)/.8),eS0=ease((e-.55)/.45)*(1-b),eS=eS0,C=cen(e),A=[9,-8];
+const m=s.mouth&&e>.95?reach(...s.mouth):null,dA=m?Math.atan2(m[1]-PIV[1],m[0]-PIV[0])-A0:0,dL=m?hypot(m[0]-PIV[0],m[1]-PIV[1])/L0:1;
+const up=(x,y)=>{if(!m||x<=PIV[0])return[x,y];const w=ease((x-PIV[0])/34),a=dA*w,k=mix(1,dL,w),X=x-PIV[0],Y=y-PIV[1];return[PIV[0]+(X*cos(a)-Y*sin(a))*k,PIV[1]+(X*sin(a)+Y*cos(a))*mix(k,1,.55)*1];};
+const fixM=(()=>{if(!m)return[0,0];const q=up(...MO);return[m[0]-q[0],m[1]-q[1]];})();
+const W=(x,y)=>{const q=up(x,y);if(!m||x<=PIV[0])return q;const w=ease((x-PIV[0])/34);return[q[0]+fixM[0]*w,q[1]+fixM[1]*w];};
+const raw=PT.map(([x,y])=>{const k=x>10?eH:eT,wx=x*(1+mv*WV/100*sin(ph+x*.03));return[mix(A[0],wx,k),mix(A[1],y,k)];}),pts=raw.map(p=>W(...p)),bend=m?(s.lift??1):0;
+if(bend>0){const a=pts[13],z=pts[21],q0=[pts[16][0]*.55+z[0]*.45-2,pts[16][1]*.55+z[1]*.45-2.5];for(let i=14;i<21;i++){const u=(i-13)/8,v=1-u,c=[v*v*a[0]+2*u*v*q0[0]+u*u*z[0],v*v*a[1]+2*u*v*q0[1]+u*u*z[1]];pts[i]=[mix(pts[i][0],c[0],bend),mix(pts[i][1],c[1],bend)];}}
+if(tp)pts.forEach((p,i)=>{const w=PT[i][0]<-8?ease((-PT[i][0]-8)/50):0;p[0]+=tp[0]*w;p[1]+=tp[1]*w*(.55+.45*w);});
+if(b>0)pts.forEach((p,i)=>{const a=PI+i/pts.length*2*PI;p[0]=mix(p[0],cos(a)*18+shake,b);p[1]=mix(p[1],Math.min(0,-13+sin(a)*13*(1+.03*sin(ph*3))),b);});
+let o='';const hd=pts[10],hd2=pts[11],fr=pts[13],tl=dA*.35;
+const stalk=(p,dx,L,bk)=>{const eS=(bk?s.tb:s.tf)??eS0;const l=L*eS*(1+.28*sniff),q=sin(ph*.7+(bk?1:0))*EW*.35+sw*(bk?.8:1.1),vx=(dx+q+lx*7)*eS,vy=(4-l+ly*4)*eS,a=tl,ex=p[0]+vx*cos(a)-vy*sin(a),ey=p[1]+vx*sin(a)+vy*cos(a);if(eS<.03)return'';const cx=p[0]+dx*.25+l*.45*sin(a),cy=p[1]-l*.5*cos(a);
+return`<path d="M${n(p[0])} ${n(p[1]+5)}Q${n(cx)} ${n(cy)} ${n(ex)} ${n(ey)}" fill="none" stroke="${LINE}" stroke-width="${bk?6.2:7}" stroke-linecap="round"/><path d="M${n(p[0])} ${n(p[1]+6)}Q${n(cx)} ${n(cy)} ${n(ex)} ${n(ey)}" fill="none" stroke="${BODY}" stroke-width="${bk?3.6:4.4}" stroke-linecap="round"/><circle cx="${n(ex)}" cy="${n(ey)}" r="${n(5.2*Math.min(1,eS*1.4))}" fill="#33241D"/><circle cx="${n(ex+1.5+lx*1.5)}" cy="${n(ey-1.7+ly)}" r="1.5" fill="#fff"/>`;};
+if(e>.02){o+=stalk([hd2[0]-1,hd2[1]],11,27,1);if(eS>.05)o+=`<path d="M${n(fr[0]-1)} ${n(fr[1]-4)}q${n(6*eS)} ${n(1+sin(ph*1.1)-sniff*3)} ${n(10*eS)} ${n(5+2*sin(ph*1.1)-sniff*6)}" fill="none" stroke="${LINE}" stroke-width="4" stroke-linecap="round"/>`;
+o+=`<path d="${closed(pts)}" fill="${BODY}" stroke="${LINE}" stroke-width="1.8" stroke-linejoin="round"/>`;
+if(e>.4&&b<.5){const op=((e-.4)/.6*(1-2*b)).toFixed(2);let d='';for(let x=-46;x<=mix(49,14,bend);x+=5){const p=W(x*eT*(1+mv*WV/100*sin(ph+x*.03)),-2.7);d+=(d?'L':'M')+n(p[0])+' '+n(p[1]);}o+=`<path d="${d}" fill="none" stroke="${FOOT}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+if(mv>.05)for(let i=0;i<6;i++){const u=((ph*.09+i/6)%1+1)%1,p=W(mix(-42,44,u),-2.4);o+=`<circle cx="${n(p[0])}" cy="${n(p[1])}" r="2.3" fill="${LINE}" opacity="${n(.4*mv*sin(PI*u))}"/>`;}
+const q=W(MO[0]-1,MO[1]);o+=m?`<ellipse cx="${n(q[0]-4.5)}" cy="${n(q[1]-2)}" rx="${n(2.2+1.6*chew)}" ry="${n(1.6+3*chew)}" fill="#7A4A36" opacity="${op}"/>`:`<path d="M${n(pts[12][0]-3)} ${n(pts[12][1]+9)}q-4 3 -8 1.4" fill="none" stroke="${LINE}" stroke-width="1.8" stroke-linecap="round" opacity="${op}"/>`;}
+o+=stalk([hd[0]+2,hd[1]],4,30,0);}
+if(b>.4){const op=((b-.4)/.6).toFixed(2);o+=`<g opacity="${op}"><circle cx="${n(3+shake+lx*2)}" cy="-19" r="2.6" fill="#33241D"/><circle cx="${n(12+shake+lx*2)}" cy="-18" r="2.6" fill="#33241D"/><path d="M${n(5+shake)} -11q3 -2.5 6 0" fill="none" stroke="${LINE}" stroke-width="1.7" stroke-linecap="round"/><path d="M${n(-11+shake)} -20q3 -3 6 -3.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/></g>`;}
+if(g<.015)return o;const sy=g>.995?C[1]:-17-R*g*.8;if(ti>1)return o+`<g transform="translate(${n((g>.995?C[0]:-9)+shake)} ${n(sy)}) rotate(${n(rot)})">${flat(ti)}</g>`;const ck=CR.slice(0,Math.round(cr)).map(d=>`<path d="${d}" fill="none" stroke="#2f170b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" transform="translate(1.1 1)" fill="none" stroke="#f0c48f" stroke-width=".8" opacity=".7"/>`).join('');
+return o+`<g transform="translate(${n((g>.995?C[0]:-9)+shake)} ${n(sy)}) rotate(${n(rot)}) scale(${n(g)})">${e<.35?HOLE:''}${SHELL}${LIP}${ck}</g>`;}
+return{svg,reach,PIV,MO,R};})();
+</script><script>// 壳压过水坑：水花由壳的真实速度算出来。50 单位 = 1 厘米，y 是离地高度（向上为正）
+// 规律：慢 → 水只贴着壳、前面鼓一道；过临界速度 → 两侧掀水帘；越快水帘越高、越往后拖、水滴越碎；离壳水珠沿切线从后沿甩出
+const Sp=(()=>{const {sin,cos,PI,min,max,abs,sqrt,exp,hypot}=Math,cl=v=>max(0,min(1,v)),ez=u=>{u=cl(u);return u*u*(3-2*u)},mix=(a,b,u)=>a+(b-a)*u,rnd=(a=0,b=1)=>a+Math.random()*(b-a),n=v=>v.toFixed(1);
+const K={high:1,amt:1,side:1,tail:1,drag:1,loss:1,rain:1,dry:1},G=880,N=110,V0=70;
+let P={x:300,rx:110,h:9,q:46,mx:999,a:[1,2,.05]},eta=new Float32Array(N+1),vel=new Float32Array(N+1),cur=[],drops=[],mist=[],spots=[],track=[],rp=[],crowns=[],film=0,wetA=0,T=0,was=0,gap=0,lost=0;
+const u2=x=>(x-P.x)/P.rx,rim=u=>{const v=cl(1-abs(u)**2.4);return v**.62*(1+(.07*sin(u*4.2+P.a[0])+.05*sin(u*8.5+P.a[1]))*v)*(1+P.a[2]*u)},D=x=>abs(u2(x))<1?P.h*rim(u2(x)):0,ix=x=>(u2(x)+1)/2*N;
+const etaAt=x=>{const i=ix(x);if(i<0||i>N)return 0;const k=min(N-1,i|0);return mix(eta[k],eta[k+1],i-k)},surf=x=>max(0,D(x)+etaAt(x));
+// 等效速度：越快越难再高（水被打碎，空气也挡）
+const eff=v=>v/(1+v/1200),rise=v=>.55*eff(v)*sqrt(K.high),on=v=>ez((v-V0)/170);
+const drop=(x,y,vx,vy,r,w=0)=>{if(drops.length<900)drops.push({x,y,vx,vy,r,w,t:0})},ripple=(x,r,a=.7)=>{if(abs(u2(x))<.86&&rp.length<36)rp.push({x,r,a,t:0})},cnt=c=>(c|0)+(Math.random()<c%1);
+const fog=(x,y,k,vx=0)=>{for(let i=cnt(k);i--;)if(mist.length<110)mist.push({x:x+rnd(-6,6),y:y+rnd(-2,4),vx:vx+rnd(-40,40),vy:rnd(10,90),r:rnd(4,11),t:0,T:rnd(.25,.6)})};
+// 水量变了，宽度跟着变：越薄越往中间收
+const sz=()=>{P.rx=max(16,min(P.mx,P.q*max(.2,P.h)**.4))},lose=v=>{P.h=max(0,P.h-v);sz()},fill=(h,rx,mx=999)=>{P.h=h;P.mx=mx;P.q=rx/h**.4;sz();eta.fill(0);vel.fill(0)},feed=(d,k,w)=>{const a=k*K.rain;if(P.h<.3){P.h=.3;P.q=w/3**.4}P.h=min(14,P.h+a*.75*d*(1-P.h/14.5));P.q+=(w*1.02/3**.4>P.q?1:.35)*a*1.6*d*(P.q<75?1:.15);sz()};
+const push=(x,w,a)=>{const i=ix(x),s=w/P.rx*N/2;for(let j=max(0,(i-s*2)|0);j<=min(N,i+s*2);j++)eta[j]+=a*exp(-(((j-i)/s)**2))};
+// 壳滚过一小段 dx
+function roll(x,v,R,dx,dt){const sp=abs(v),d=v>0?1:-1,h=D(x),dep=h/9;if(h<.6){if(was){cur.push(null);was=0}
+  // 离开水坑：带着的水甩完、滴完，地上留一道湿印
+  if(film>.02){track.push({x,a:min(1,film*1.3),t:0});if(track.length>700)track.shift()}}
+ else{if(!was){was=1;if(sp>150)ripple(x,26,.9)}film=min(1,film+dx*.03*min(1,dep*1.6)+dt*2);wetA=1;const s=on(sp),th=ez((h-1.6)/4.4),half=sqrt(2*R*min(h,R));
+  // 水被推开：壳底下凹，前面鼓；超过波速以后凹槽来不及合上，留在身后
+  const q=min(1,dx/9+dt*2);const e0=etaAt(x),want=-h*mix(.22,.86,s);push(x,half*.75,(want-e0)*q*.8);const f=x+d*(half+7);push(f,7,(min(5.5,h*.62)*(sp<30?sp/30:1)*mix(1,.65,s)-etaAt(f))*q*.6);
+  if(s>0){const ns=gap+=dx;const k=1+.075*sin(ns*.075+P.a[0])+.055*sin(ns*.19+P.a[1])+.03*sin(ns*.41),g=s*sqrt(min(1.6,dep))*mix(.45,1,th)*k,vy=rise(sp)*g,vx=d*eff(sp)*mix(.42,.22,ez(sp/1600));
+   cur.push({x:x+d*R*.55,t:0,vx,vy,k2:1+.09*sin(ns*.09+1)+.06*sin(ns*.23+4),z:rnd(.75,1.12),s:sp,g:s*mix(.25,1,th)});
+   const c=dx*.36*s*K.amt*min(1.5,max(.45,dep))*(.5+sp/900),br=mix(2.1,1.15,ez(sp/1500))*mix(.62,1,th);for(let i=cnt(c);i--;){const l=rnd(.55,1.12);drop(x+d*R*.5,h*.6,vx*rnd(.6,1.5)+rnd(-22,22),vy*l,br*rnd(.4,1.15),mix(.05,.5,Math.random()**1.6)*min(1,vy/220))}
+   // 前面贴地窜出去的一小股
+   for(let i=cnt(dx*.045*s*K.amt);i--;)drop(x+d*R,h*.7,d*sp*rnd(1,1.22),rise(sp)*rnd(.12,.4),br*rnd(.4,.8));if(sp>mix(330,650,th))fog(x,h+2,dx*mix(.075,.03,th)*(sp/1200)*K.amt,vx)}
+  else if(sp>14&&Math.random()<dt*5)ripple(x+d*half,12,.7)
+  // 溅出去的就没了：滚得越快带走越多
+  lose(dx/(2*P.rx)*(.08+1.0*s+.4*cl(sp/1800))*K.loss)}
+ // 甩水：贴着壳转上去，转得越快脱得越早、甩得越多；慢的时候只往下滴
+ if(film>.02){const w=sp/R,k=cl((sp-60)/300);let c=film*dx*.055*K.tail*K.amt*(.35+k)*(k>0?1:0);for(let i=cnt(c);i--;){const ph=mix(rnd(.9,2.1),rnd(.25,1.25),k),e=eff(sp)*.72*sqrt(K.high);drop(x-d*R*sin(ph),R-R*cos(ph),d*e*(1-cos(ph))*.8,e*sin(ph)*rnd(.75,1.05),mix(1.5,.95,k)*rnd(.45,1.1))}
+  if(k<.4&&Math.random()<film*dt*4)drop(x-d*R*rnd(.5,.95),R*rnd(.3,.9),0,0,rnd(.7,1.2));if(h<.6)film=max(0,film-dt*(.35+w*.05)-dx*.0016)}}
+// 点一下 / 东西掉进去：k 大小
+function hit(x,k=1){const h=max(2,D(x));if(D(x)<.8)return false;lose(.12*k*K.loss);push(x,7*k,-h*.85);push(x-13*k,5*k,3*k);push(x+13*k,5*k,3*k);ripple(x,44*k,1);ripple(x,24*k,.9);const vy=250*sqrt(k)*sqrt(K.high)*sqrt(min(1.1,h/8));crowns.push({x,k,t:0,vy,vr:58*sqrt(k),j:0,z:Array.from({length:11},()=>rnd(.72,1.12))});for(let i=cnt(20*k*K.amt);i--;){const a=rnd(0,2*PI);drop(x+cos(a)*6*k,h*.6,cos(a)*rnd(45,120)*sqrt(k),vy*rnd(.6,1.3),rnd(.6,1.7),rnd(.04,.12))}return true}
+let px=null;
+function step(d,b){T+=d;if(P.h>0)lose((P.h<1?.3:.06*K.dry)*d);
+ // b：{x,v,R}，按路程切细，跑多快水帘都是连的
+ if(b){if(px==null||b.jump)px=b.x;const L=b.x-px,m=max(1,Math.ceil(abs(L)/3.5));if(b.down)for(let i=1;i<=m;i++){const x=px+L*i/m;for(let j=0;j<1;j++)roll(x,b.v,b.R,abs(L)/m,d/m);const q=d*(1-i/m),c=cur[cur.length-1];if(c&&c.t===0&&!c.i){c.i=1;c.t=q+1e-6}}else if(was){was=0;cur.push(null)}px=b.x}
+ // 水面：浅水波，波速 √(g·深)
+ const dx=2*P.rx/N,m=max(1,Math.ceil(d/.012)),dt=d/m;for(let s=0;s<m;s++){let sum=0;for(let i=0;i<=N;i++){const c2=G*max(1.2,D(P.x+(i/N*2-1)*P.rx)),l=eta[i?i-1:1],r=eta[i<N?i+1:N-1];vel[i]+=(c2*(l+r-2*eta[i])/(dx*dx)-1.6*vel[i])*dt;sum+=eta[i]}const mean=sum/(N+1);for(let i=0;i<=N;i++){const h=D(P.x+(i/N*2-1)*P.rx);eta[i]+=vel[i]*dt-mean*min(1,dt*2.4);if(eta[i]<-h*.92){eta[i]=-h*.92;vel[i]*=.3}if(eta[i]>h*.75){eta[i]=h*.75;vel[i]*=.3}}}
+ for(const c of cur)if(c){c.t+=d}while(cur.length&&(cur[0]===null||cur[0].t>1.6))cur.shift();if(cur.length>900)cur.splice(0,cur.length-900);
+ for(const p of drops){p.t+=d;if(p.t<p.w){p.x+=p.vx*d;p.y+=p.vy*d-G*p.t*d;continue}p.x+=p.vx*d;p.y+=(p.vy-G*p.t)*d;p.vx*=1-.5*d;const g=D(p.x)>1?surf(p.x)*.6:.5;if(p.vy-G*p.t<0&&p.y<=g){p.dead=1;if(D(p.x)>1){if(p.r>.9&&Math.random()<.4)ripple(p.x,rnd(5,11),.6)}else{if(spots.length<130)spots.push({x:p.x,r:p.r*rnd(1.2,1.9),t:0});if(p.r>1&&Math.random()<.3)drop(p.x,1,rnd(-45,45),rnd(40,90),p.r*.5)}}}drops=drops.filter(p=>!p.dead&&p.t<3);
+ for(const p of mist){p.t+=d;p.vx*=1-3*d;p.vy=p.vy*(1-3*d)-40*d;p.x+=p.vx*d;p.y+=p.vy*d}mist=mist.filter(p=>p.t<p.T);for(const s of spots)s.t+=d/6;spots=spots.filter(s=>s.t<1);for(const s of track)s.t+=d/7;track=track.filter(s=>s.t<1);for(const r of rp)r.t+=d/.95;rp=rp.filter(r=>r.t<1);
+ for(const c of crowns){c.t+=d;if(!c.j&&c.t>.15){c.j=1;for(let i=0;i<4;i++)drop(c.x+rnd(-1,1),2,rnd(-7,7),c.vy*(.62+.13*i),(2.1-.35*i)*sqrt(c.k))}}crowns=crowns.filter(c=>c.t<.75);if(film<.02)wetA=max(0,wetA-d/3)}
+// 画：gy 地面的 y
+function sheet(gy,bk){let o='';const runs=[];let r=[];for(const c of cur){if(!c){if(r.length>1)runs.push(r);r=[]}else r.push(c)}if(r.length>1)runs.push(r);const sd=K.side*(bk?.86:1);
+ for(const R of runs){const top=[],mid=[],bot=[];let al=0;const st=max(1,Math.floor(R.length/70));for(let i=0;i<R.length;i+=i+st<R.length||i==R.length-1?st:R.length-1-i){const c=R[i],vy=c.vy*(bk?c.k2:1)*sd,y=vy*c.t-G*c.t*c.t/2,b0=surf(c.x)*.55+(bk?2:-1),x=c.x+c.vx*c.t+(bk?c.vx*.03:0),life=c.t/max(.05,2*vy/G);top.push([x,max(b0,b0+y),life,c,y]);const f=.55;mid.push([c.x+c.vx*c.t*f,max(b0,b0+f*vy*c.t-G*c.t*c.t/2)]);
+   // 水帘从底下先破开
+   const u=ez((life-.38)/.55)*.94;bot.push([mix(c.x+c.vx*c.t*.15,x,u),mix(b0,max(b0,b0+y),u)])}
+  const pt=p=>n(p[0])+' '+n(gy-p[1]),sm=A=>{let d='';for(let i=0;i<A.length;i++){const a=A[i],b=A[i+1];d+=(i?'':pt(a));if(b)d+=`Q${pt(a)} ${n((a[0]+b[0])/2)} ${n(gy-(a[1]+b[1])/2)}`;else d+='L'+pt(a)}return d};
+  const g=max(...R.map(c=>c.g)),op=(bk?.6:.52)*g,id=(bk?'sb':'sf')+runs.indexOf(R),xa=top[0][0],xb=top[top.length-1][0],gs=[...Array(9)].map((_,i)=>{const q=top[Math.round((top.length-1)*i/8)];return[(q[0]-xa)/((xb-xa)||1),cl(1.1-cl(q[2])**1.15*1.3)]}),gr=(c,k,o)=>`<linearGradient id="${id+k}" gradientUnits="userSpaceOnUse" x1="${n(xa)}" x2="${n(xb)}" y1="0" y2="0">${gs.map(q=>`<stop offset="${cl(q[0]).toFixed(3)}" stop-color="${c}" stop-opacity="${(q[1]*o).toFixed(2)}"/>`).join('')}</linearGradient>`;o+=gr(bk?'#8FBFD6':'#B4D9E9','a',op)+gr('#8FC0D8','b',.34*g)+gr('#F4FBFE','c',bk?.6:.95)+gr('#EFF9FD','d',bk?.35:.55);o+=`<path d="M${sm(top)}L${sm([...bot].reverse()).replace(/^/,'')}Z" fill="url(#${id}a)"/>`;if(!bk)o+=`<path d="M${sm(mid)}L${sm([...bot].reverse())}Z" fill="url(#${id}b)"/>`;
+  // 帘上的水丝 + 顶边亮线，越老越淡
+  let a='',l='',ao=0;for(let i=1;i<top.length;i++){const p=top[i],q=top[i-1];if(p[4]>1&&q[4]>1&&p[2]<.86){a+=(ao?'':`M${pt(q)}`)+`Q${pt(q)} ${n((q[0]+p[0])/2)} ${n(gy-(q[1]+p[1])/2)}`;ao=1}else{ao=0}if((i*7+(bk?3:0))%4==0&&p[4]>5&&p[2]<.8){const c=p[3],z=c.z*.9,b=bot[i];l+=`M${n(mix(b[0],p[0],.18))} ${n(gy-mix(b[1],p[1],.18))}Q${n(mix(b[0],p[0],.45))} ${n(gy-mix(b[1],p[1],.6))} ${n(mix(b[0],p[0],z))} ${n(gy-mix(b[1],p[1],z))}`}}
+  o+=`<path d="${l}" fill="none" stroke="url(#${id}d)" stroke-width=".7" stroke-linecap="round"/><path d="${a}" fill="none" stroke="url(#${id}c)" stroke-width="${bk?.9:1.3}" stroke-linecap="round" stroke-linejoin="round"/>`}
+ for(const c of crowns){const M=c.z.length,k=sqrt(c.k),r=6*c.k+c.vr*c.t*(1-.35*c.t),u=min(1,c.t/.5),A=[],B=[];for(let i=0;i<=M*2;i++){const a=PI*i/(M*2)*(bk?1:-1),z=i%2?c.z[(i>>1)%M]:.66,y=max(0,c.vy*.8*z*c.t-G*c.t*c.t/2);A.push([c.x+cos(a)*r*1.12,surf(c.x)*.5+y+sin(a)*r*.13]);B.push([c.x+cos(a)*r*.72,surf(c.x)*.5+sin(a)*r*.13+y*ez((u-.35)*2)])}const pq=p=>n(p[0])+' '+n(gy-p[1]),q=X=>X.map((p,i)=>i<X.length-1?(i?'Q':'')+pq(p)+(i?' '+n((p[0]+X[i+1][0])/2)+' '+n(gy-(p[1]+X[i+1][1])/2):''):'L'+pq(p)).join('');o+=`<path d="M${q(A)}L${q(B.reverse())}Z" fill="${bk?'#93C2D8':'#B7DBEA'}" fill-opacity="${(.6*(1-u)).toFixed(2)}" stroke="#F2FAFD" stroke-width=".9" stroke-linejoin="round" stroke-opacity="${(.95*(1-u)).toFixed(2)}"/>`}
+ return o}
+const line=(k,f)=>{let d='';for(let i=0;i<=80;i++){const u=-cos(PI*i/80),x=P.x+u*P.rx*k;d+=(i?'L':'M')+n(x)+' '+f(x,u)}return d};
+function pool(gy,front,bx){if(P.h<.12)return'';const cap=P.h*.52,O=cl(P.h/.8);if(O<1&&!front)return`<g opacity="${O.toFixed(2)}"><path d="${line(1,x=>(gy-surf(x)).toFixed(2))}V${gy+2}H${n(P.x-P.rx)}Z" fill="#7FB2CC" fill-opacity=".7"/></g>`;if(!front){let s=[[1,'#7FB2CC',.66,1],[.8,'#5E97B6',.28,.82],[.52,'#4A84A6',.24,.6]].map(([k,c,o,v])=>`<path d="${line(k,(x,u)=>(gy-surf(x)*(k<1?v*rim(u):1)).toFixed(2))}V${gy+2}H${n(P.x-P.rx*k)}Z" fill="${c}" fill-opacity="${o}"/>`).join('');return s+rips(gy,0)+`<path d="${line(1,x=>(gy-surf(x)).toFixed(2))}" fill="none" stroke="#E3F3F9" stroke-width=".9" opacity=".85"/>`}
+ let s='';if(bx!=null&&D(bx)>.5)s=`<linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="${n(bx-60)}" x2="${n(bx+60)}" y1="0" y2="0"><stop offset="0" stop-color="#74AAC6" stop-opacity="0"/><stop offset=".24" stop-color="#74AAC6" stop-opacity=".72"/><stop offset=".76" stop-color="#74AAC6" stop-opacity=".72"/><stop offset="1" stop-color="#74AAC6" stop-opacity="0"/></linearGradient><path d="${line(1,x=>(gy-min(surf(x)*.8,cap+max(0,etaAt(x))*.8)).toFixed(2))}V${gy+2}H${n(P.x-P.rx)}Z" fill="url(#pg)"/>`;return s+rips(gy,1)}
+function rips(gy,f){let s='';const cy=gy-P.h*.52,ry=P.h*.55;for(const r of rp)for(const q0 of[0,.22]){const u=(r.t-q0)/(1-q0);if(u<=0)continue;const m=min(2+r.r*u**.7,max(2,P.rx-abs(r.x-P.x))),h=min(ry*.75,m*.24);s+=`<path d="M${n(r.x-m)} ${n(cy)}A${n(m)} ${n(h)} 0 0 ${f?0:1} ${n(r.x+m)} ${n(cy)}" fill="none" stroke="#EFF9FD" stroke-width="${(.9*(1-u)+.2).toFixed(2)}" opacity="${((1-u)*r.a).toFixed(2)}"/>`}return s}
+const ground=gy=>{let s='',p=null,d='',al=0,c=0;const fl=()=>{if(d)s+=`<path d="${d}" fill="none" stroke="#7FB2CC" stroke-width="1.8" stroke-linecap="round" opacity="${(.62*al/max(1,c)).toFixed(2)}"/>`;d='';al=c=0;p=null};for(const t of track){if(p&&(abs(t.x-p.x)>9||c>9)){const l=p;fl();if(abs(t.x-l.x)<=9){d=`M${n(l.x)} ${gy-.4}`;c=0}}d+=(d?'L':'M')+n(t.x)+' '+(gy-.4);al+=t.a*(1-t.t);c++;p=t}fl();for(const t of spots)s+=`<ellipse cx="${n(t.x)}" cy="${gy-.3}" rx="${n(t.r*(1-.4*t.t))}" ry=".9" fill="#7FB2CC" opacity="${(.55*(1-t.t)).toFixed(2)}"/>`;return s};
+const air=gy=>{let a='',h='';for(const p of drops){if(p.t<p.w)continue;const vy=-(p.vy-G*p.t),v=hypot(p.vx,vy)||1,r=p.r,L=min(8,v*.012)*min(1.4,r),ux=p.vx/v,uy=vy/v,y=gy-p.y;a+=`M${n(p.x-ux*(L+r))} ${n(y-uy*(L+r))}L${(p.x+uy*r).toFixed(1)} ${(y-ux*r).toFixed(1)}A${r.toFixed(2)} ${r.toFixed(2)} 0 1 1 ${(p.x-uy*r).toFixed(1)} ${(y+ux*r).toFixed(1)}Z`;if(r>1)h+=`M${n(p.x-r*.25)} ${n(y-r*.3)}h.01`}
+ return'<radialGradient id="mz"><stop offset="0" stop-color="#E6F4FA" stop-opacity=".7"/><stop offset="1" stop-color="#E6F4FA" stop-opacity="0"/></radialGradient>'+mist.map(p=>`<circle cx="${n(p.x)}" cy="${n(gy-p.y)}" r="${n(p.r*(.6+p.t/p.T))}" fill="url(#mz)" opacity="${(.5*(1-p.t/p.T)).toFixed(2)}"/>`).join('')+`<path d="${a}" fill="#9CCBE0" fill-opacity=".92" stroke="#EAF6FB" stroke-width=".35"/><path d="${h}" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".85"/>`};
+// 贴在壳上的水膜：慢的时候裹一圈，快的时候只剩后下方一段
+const coat=(R,v)=>{if(film<.04)return'';const d=v<0?-1:1,k=ez((abs(v)-60)/500),a1=mix(4.6,1.5,k)*mix(.6,1,film),A=[],B=[];for(let i=0;i<=22;i++){const u=i/22,a=u*a1,w=R+.6+mix(2.3,1.5,k)*film*sin(PI*min(1,u*1.05+.02))**.6;A.push([-d*sin(a)*w,cos(a)*w]);B.push([-d*sin(a)*(R-.4),cos(a)*(R-.4)])}const q=X=>X.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L');return`<path d="M${q(A)}L${q(B.reverse())}Z" fill="#A9D4E6" fill-opacity=".8" stroke="#F1FAFD" stroke-width=".5"/>`};
+const clear=()=>{eta.fill(0);vel.fill(0);cur=[];drops=[];mist=[];spots=[];track=[];rp=[];crowns=[];film=0;wetA=0;was=0;px=null};
+// 水的阻力：越快越明显，每秒减掉几分之几
+const drag=(x,v)=>D(x)>.6?K.drag*(D(x)/9)*(.35+abs(v)/650):0;
+return{fill,feed,K,D,get dryT(){return P.h/(.06*K.dry)},surf,step,hit,sheet,pool,ground,air,coat,clear,drag,V0,set(o){Object.assign(P,o)},get P(){return P},get film(){return film},get wet(){return wetA},stat:()=>[cur.length,drops.length,mist.length,rp.length,film,max(...eta),min(...eta)],top:()=>max(0,...cur.filter(c=>c).map(c=>c.vy*c.t-G*c.t*c.t/2))}})();
+
+// 雨：没有雨丝。一片往下飘的雾 + 底边密密的小水花 + 从薄到厚的积水。单位 50 = 1 厘米，y 往上是正（离地面多高）
+const Rain=(()=>{const {sin,cos,PI,abs,min,max,floor,exp,sqrt,pow,hypot}=Math,cl=v=>max(0,min(1,v)),ez=u=>{u=cl(u);return u*u*(3-2*u)},mix=(a,b,u)=>a+(b-a)*u,rnd=(a=0,b=1)=>a+Math.random()*(b-a);
+const TB=Float32Array.from({length:65536},()=>Math.random());
+const ns=(x,y)=>{const i=floor(x),j=floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),p=TB[(j&255)*256+(i&255)],q=TB[(j&255)*256+((i+1)&255)],r=TB[((j+1)&255)*256+(i&255)],s=TB[((j+1)&255)*256+((i+1)&255)];return(p+(q-p)*a)*(1-b)+(r+(s-r)*a)*b};
+const G=2;// 地面每 2 个单位一格
+let W=1500,R=null,K={size:.55,wide:9,fog:1,high:3,dens:1,jump:1,pd:1},dr=[],rp=[],T=0,ST=0,wet=new Float32Array(1),dep=new Float32Array(1),bed=new Float32Array(1),P=null,sp=0,FC=null,FX=null,ID=null,small=1;
+// 雨的大小定了，雾、水滴、积水全跟着走。jump 是跳起来的高度（1=100%），pd 是积水的厚度、来得多快、退得多慢
+const setSize=v=>{K.size=v;K.high=mix(1.9,5,v);K.fog=mix(.75,1.5,v);K.dens=mix(.5,2.4,pow(v,1.3));K.jump=v<.34?mix(.6,1,v/.34):mix(1,4,(v-.34)/.66);K.pd=v<.5?mix(.55,1,v/.5):mix(1,3,(v-.5)/.5)};
+const roll=max1=>{const z=Math.random();return{size:z<.5?rnd(.03,.33):z<.85?rnd(.36,.68):rnd(.72,1),wide:rnd(4,min(20,max1||20))}};
+const init=w=>{W=w;const n=floor(W/G)+2;wet=new Float32Array(n);dep=new Float32Array(n);bed=new Float32Array(n);P=null;dr=[];rp=[]};
+// mode：drift 从一侧飘来，pop 原地突然下。stop：走到一半停住
+function start(o={}){const w=K.wide*50,dir=o.dir||(Math.random()<.8?1:-1),mode=o.mode||'drift',v=rnd(10,25);R={mode,dir,w,v,stop:o.stop?1:0,x:mode=='pop'?o.x??rnd(.25,.75)*W:dir>0?-w*.55:W+w*.55,tx:o.x??rnd(.35,.65)*W,t:0,vv:mode=='pop'?0:v,A:mode=='pop'?0:1,sd:rnd(0,99),held:0,hold:rnd(32,50),life:o.life||rnd(60,110),end:0,ph:'come'};R.life*=mix(1.25,.75,K.size)}
+const stopRain=()=>{if(R&&!R.end)R.end=R.t};
+// 离中心多远 → 雨多密。前沿短，后面拖得长；中间一个密的芯，往外按指数掉
+function prof(x){const r=R;if(!r)return 0;const g=r.mode=='pop'?ez(r.t/14):1,w=r.w*mix(.3,1,g)*(1+.12*sin(r.t*.11+r.sd)),s=(x-r.x)*r.dir,sy=r.vv<2?mix(.5,.36,r.vv/2):.36,L=s>0?w*sy:w*(1-sy),q=abs(s)/L;if(q>=1)return 0;return exp(-q*1.7)*(1-q*q)*(.72+.56*ns(x*.012+r.sd,T*.16))}
+const gust=()=>R?.86+.14*sin(R.t*.23+R.sd)+.1*sin(R.t*.61+R.sd*2):1;
+const inten=x=>R?prof(x)*R.A*gust()*mix(.22,1.25,K.size):0;
+const say=()=>{const r=R;if(!r)return P&&P.L>.05?'雨停了，积水慢慢变薄':ST>.1?'只剩一点薄雾':'没下雨';if(r.end)return'雨变小，剩一层毛毛雨';if(r.mode=='pop')return r.t<3?'先掉几滴大的':r.t<14?'变密，往两边铺开':P&&P.L>.6?'下着，地上开始积水':'下着';if(r.held&&r.vv>3&&(r.x-r.tx)*r.dir>20)return P?'又往前飘走了，积水留在后面慢慢干':'慢慢飘走';if(r.held)return P&&P.L>.6?'停住了，积水整片变厚':'停住了，地上先出现一点点湿斑';return r.x*r.dir<(r.dir>0?.12*W:-.88*W)?'远处先飘进来一片淡雾':'慢慢飘过去，只打湿地面'};
+// 积水：地面有看不见的高低，水先积在低处，成点、连片，再整片变厚
+function pond(x){const w=R.w*rnd(.8,.92),n=dep.length,k=K.pd;P={x,w,k,L:0,mx:rnd(4.1,4.9)*k};const sd=rnd(0,200);for(let i=0;i<n;i++){const u=(i*G-x)/(w/2);bed[i]=(1.5*ns(i*G*.075+sd,3)+.7*ns(i*G*.21+sd,9))*.9*mix(1,1.35,cl((k-1)/2))+(5+P.mx)*pow(cl((abs(u)-.8)/.2),2.2)}}
+function step(d,pace){T+=d;const f=d*pace,r=R;if(r){r.t+=f;
+  if(r.mode=='pop'){r.A=r.t<14?.12+.88*pow(cl((r.t-2)/12),1.4):1;r.vv=0;if(r.t>r.life&&!r.end)r.end=r.t;}
+  else{let v=r.v*(1+.35*sin(r.t*.17+r.sd));if(r.stop&&!r.end){const D=(r.tx-r.x)*r.dir;if(D<60&&r.held<r.hold){v*=cl(D/60);if(D<4){v=0;r.held+=f;}}}r.vv+=(v-r.vv)*min(1,f*.8);r.x+=r.vv*r.dir*f;if(r.x*r.dir>(r.dir>0?W+r.w*.75:r.w*.75))R=null}
+  if(r.end){const u=(r.t-r.end)/16;r.A=(1-ez(u*1.05))*(1-.35*cl(u*4));if(u>=1)R=null}}
+ let sum=0,big=R&&R.mode=='pop'&&R.t<9?1-R.t/9:0;
+ for(let i=0;i<wet.length;i++){const I=inten(i*G);sum+=I;wet[i]=cl(wet[i]+(I*.35-(I>.02?0:.035))*f)}
+ ST+=(cl(sum*G/(K.wide*25))-ST)*min(1,d*(sum>1?1.2:.28*max(1,pace*.5)));
+ if(P){const I=inten(P.x),L0=P.L;P.L+=(I>.1?.17*P.k*min(1,.35+I*1.2)*(1-P.L/P.mx):-(P.mx*.75)/36/max(.7,P.k))*f;for(let i=0;i<dep.length;i++){const h=max(0,P.L-bed[i]);dep[i]=h}if(P.L<=0&&L0>=P.L){P=null;dep.fill(0)}}
+ // 水花
+ if(R){const N=K.dens*d*sum*G*8;sp+=N;if(big||R.mode=='drift')sp+=0;while(sp>=1){sp--;let x=0,k=0;do x=rnd(0,W);while(rnd(0,1.1)>inten(x)&&k++<40);if(k>=40)continue;hit(x,0)}
+  // 前沿、刚开始：稀稀的大雨点先到
+  const n1=(R.mode=='pop'?(R.t<12&&!R.end?7*(1-R.t/14):0):R.end?0:5)*mix(.5,1.3,K.size)*d;if(Math.random()<n1){const x=R.mode=='pop'?R.x+rnd(-.3,.3)*R.w:R.x+R.dir*R.w*rnd(.2,.42);if(x>0&&x<W)hit(x,1)}}
+ for(const p of dr){p.t+=d;p.v-=560*d;p.y+=p.v*d;p.x+=p.u*d}dr=dr.filter(p=>p.t<.05||p.y>p.y0);for(const q of rp)q.t+=d;rp=rp.filter(q=>q.t<q.l)}
+const deep=x=>Sp.surf(x)*.75;
+function hit(x,big){const h=deep(x),n=big?3+(Math.random()*3|0):Math.random()<.45?2:1;rp.push({x,y:h,t:0,l:big?.3:.13,big,w:h>.7});if(rp.length>2200)rp.shift();for(let i=0;i<n;i++)dr.push({x,y:h,y0:h,v:big?rnd(55,96)*sqrt(K.jump):rnd(20,62)*sqrt(K.jump),u:rnd(-1,1)*(big?30:17),t:0,r:big?rnd(1.1,1.8):rnd(.7,1.3),c:Math.random()<.42?1:0});if(dr.length>7500)dr.splice(0,dr.length-7500)}
+// ---- 画 ----
+const FH=4;
+function fog(g,H,front){const hi=K.high*50,nx=max(8,floor(W/5)),ny=max(8,floor(hi*1.15/FH));if(!FC||FC.width!==nx||FC.height!==ny){FC=document.createElement('canvas');FC.width=nx;FC.height=ny;FX=FC.getContext('2d');ID=FX.createImageData(nx,ny)}const D=ID.data,sx=W/nx,drift=R?R.x*.35:T*3;let any=0;const sl=R?.22*R.dir*cl(R.vv/18):0;
+ const base=[],resid=ST*.16*(R?0:1);for(let i=0;i<nx;i++){const x=i*sx;let a=0;if(R){// 雾比水花铺得更宽，也先到
+   const r=R,w=r.w*1.0,s=(x-r.x)*r.dir,L=s>0?w*.62:w*.8,q=abs(s)/L,m=r.mode=='pop'?ez(r.t/18):1;if(q<1)a=(1-q)*(1-q)*(1+q*1.1)*m*(r.end?mix(1,.35,ez((r.t-r.end)/16)):1);a=(.42*a+.75*inten(x))*mix(.6,1.1,K.size)}else if(resid>.004){const l=last;if(l){const q=abs(x-l.x)/(l.w*.6);a=resid*max(0,1-q*q)}}base.push(a);if(a>.003)any=1}
+ if(!any)return;for(let j=0;j<ny;j++){const y=(ny-1-j+.5)*FH,u=y/hi,v0=u<1?pow(1-u,1.25)*(1-.25*u):0,lo=exp(-y/13);for(let i=0;i<nx;i++){const k=(j*nx+i)*4,b=base[i];if(b<.003){D[k+3]=0;continue}const x=i*sx;
+  // 一缕缕往下沉的浓淡：横向窄、竖向长，边都是软的
+  const X=x+y*sl,f=.6*ns(X*.0085-T*.03,y*.006+T*.5)+.25*ns(X*.03+7,y*.013+T*1.7)+.15*ns(X*.085+31,y*.02+T*3.2),veil=.5+f*1.0,mist=.62+.7*ns(x*.03+50+T*.12,y*.07-T*.1);
+  const a=b*(v0*.62*veil+lo*.42*mist)*K.fog;D[k]=172+lo*22;D[k+1]=189+lo*20;D[k+2]=201+lo*18;let A8=a*255;A8=A8<12?A8*A8/12-.6:A8+(TB[(k*7+floor(T*30)*131)&65535]-.5)*2.2;D[k+3]=max(0,min(225,A8))}}
+ FX.putImageData(ID,0,0);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';if(!front){g.globalAlpha=.6}else g.globalAlpha=.55;g.drawImage(FC,0,H-ny*FH,W,ny*FH);g.restore()}
+let last=null;
+function ground(g,H){// 湿痕
+ const n=wet.length;for(let i=0;i<n;i+=2){const a=wet[i];if(a<.03)continue;g.fillStyle=`rgba(112,142,160,${(.5*a).toFixed(2)})`;g.fillRect(i*G,H-.9-.5*a*TB[i*37&65535],G*2+.2,2)}
+ if(!P)return;let i=0;while(i<n){if(dep[i]<=.05){i++;continue}let k=i;while(k<n&&dep[k]>.05)k++;const x0=(i-1)*G,x1=k*G,pt=[];
+  // 水面是平的，只在边上收成圆的
+  for(let q=i;q<k;q++){const e=min(q-i+1,k-q)*G,top=min(P.L*.95+.35,.7+dep[q]*2.2),rd=sqrt(cl(1-pow(1-min(1,e/(3+P.L*2.2)),2)));pt.push([q*G,H-top*rd])}
+  const path=()=>{g.beginPath();g.moveTo(x0,H+1);for(const p of pt)g.lineTo(p[0],p[1]);g.lineTo(x1,H+1)};path();g.closePath();g.fillStyle='rgba(127,178,204,.68)';g.fill();const gr=g.createLinearGradient(0,H-P.L,0,H);gr.addColorStop(0,'rgba(94,151,182,0)');gr.addColorStop(1,'rgba(74,132,166,.55)');g.fillStyle=gr;g.fill();
+  g.beginPath();pt.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle='rgba(227,243,249,.85)';g.lineWidth=.7;g.stroke();i=k}}
+function splash(g,H){for(const q of rp){const u=q.t/q.l,y=H-q.y;if(q.w){const m=(q.big?9:4.5)*sqrt(u)+1;g.strokeStyle=`rgba(239,249,253,${(.8*(1-u)).toFixed(2)})`;g.lineWidth=.6;g.beginPath();g.ellipse(q.x,y+.6,m,m*.2,0,0,7);g.stroke()}else{const m=(q.big?4.5:2.2)*(.4+u);g.fillStyle=`rgba(196,216,227,${(.65*(1-u)).toFixed(2)})`;g.fillRect(q.x-m,y-.9,m*2,.8)}}
+ for(const c of[0,1,2]){g.fillStyle=c==2?`rgba(214,230,238,${K.sa??.5})`:c?'rgba(104,132,150,.85)':'rgba(222,235,242,.92)';for(const p of dr)if(p.c==c)g.fillRect(p.x-p.r/2,H-p.y-p.r,p.r,p.r)}}
+const draw=(g,H,mid,g2)=>{if(R)last={x:R.x,w:R.w};fog(g,H,0);if(mid)mid();g2=g2||g;ground(g2,H);splash(g2,H);fog(g2,H,1)};
+const spit=(x,y,n,k,nx=0,ny=1,floor0)=>{for(let i=0;i<n;i++){const v=rnd(18,58)*sqrt(K.jump)*k;dr.push({x,y,y0:floor0??y-3,v:ny*v+rnd(4,12),u:nx*v*.7+rnd(-12,12),t:0,r:rnd(.6,1.15),c:2})}},ring=(x,m)=>rp.push({x,y:deep(x),t:0,l:.55,big:m,w:1});
+return{init,spit,ring,deep,hit,setSize,roll,start,step,draw,say,K,stopRain,inten,get R(){return R},get P(){return P},get n(){return dr.length},clear(){R=null;P=null;dep.fill(0);wet.fill(0);dr=[];rp=[];ST=0}}})();
+</script><script>{const $=i=>document.getElementById(i),{abs,min,max,exp,PI}=Math,S=.56,R=31*S,sv=$('sv');let WW=900,H=400,Z=1,GY=390,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,sp=1,mode=750,s={x:-60,v:0,a:0},st=0,dir=1,grab=null,mx=0,last=0,wait=0,spd=0;
+const U={loss:v=>Math.round(v*100)+'%',rain:v=>Math.round(v*100)+'%',dry:v=>Math.round(v*100)+'%'},O={};
+let kindW='big',RL=0;const c1=$('c1'),c2=$('c2'),g1=c1.getContext('2d'),g2=c2.getContext('2d');
+const fillW=()=>{const m=WW*.44;Sp.set({x:WW*.5});kindW=='big'?Sp.fill(9,min(125,m*.8),m):kindW=='thin'?Sp.fill(2.8,min(135,m*.85),m):Sp.fill(13,min(175,m),m)},put=()=>Sp.set({x:WW*.5,mx:WW*.44});
+const fit=()=>{const r=$('bx').getBoundingClientRect();Z=min(1.6,max(.72,r.width/680));WW=r.width/Z;H=r.height/Z;GY=H-3;sv.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);$('w').setAttribute('transform',`scale(${Z})`);put();const q=Math.min(2,devicePixelRatio||1);for(const c of[c1,c2]){c.width=r.width*q;c.height=r.height*q;c.getContext('2d').setTransform(q*Z,0,0,q*Z,0,0)}if(abs(WW-rw)>2){rw=WW;Rain.init(WW)}};let rw=0;
+const go=()=>{st=0;wait=0;if(mode){dir=-dir||1;s.x=dir>0?-R*2:WW+R*2;s.v=dir*mode;s.jump=1;spd=mode}else{if(s.x<R||s.x>WW-R){s.x=WW*.16;s.jump=1}s.v=0}};
+const phys=d=>{const P=Sp.P,L=R,Q=WW-R;
+ // 拖：和程序里同一根皮筋（松紧 5、来回 3.5 下）
+ if(grab){const w0=4,zz=.446/3.5,ze=zz/Math.hypot(1,zz);s.v+=(w0*w0*(max(L,min(Q,mx))-s.x)-2*ze*w0*s.v)*d;s.v=max(-3200,min(3200,s.v));s.v*=exp(-d*Sp.drag(s.x,s.v))}
+ else if(mode){const past=(s.x-P.x)*dir>P.rx+8,g=Sp.drag(s.x,s.v);s.v*=exp(-d*g);if(abs(s.v)<mode*.55&&!past)s.v=dir*mode*.55;if(!past&&!g)s.v+=(dir*mode-s.v)*min(1,d*6);wait+=(s.x<-R*2.5||s.x>WW+R*2.5)?d:0;if(wait>1.5)return go()}
+ else{s.v*=exp(-d*(1.5+Sp.drag(s.x,s.v)));if(abs(s.v)<2.5)s.v=0}
+ s.x+=s.v*d;if(!mode||grab){if(s.x<L){s.x=L;s.v=abs(s.v)*.6}if(s.x>Q){s.x=Q;s.v=-abs(s.v)*.6}}s.a+=s.v*d/R*180/PI};
+const pour=d=>{if(!RL)return;RL=max(0,RL-d);if(RL<=1.5)Rain.stopRain();if(RL<13)Sp.feed(d,Rain.K.size*1.1,min(150,WW*.4))};
+const step=d=>{pour(d);Rain.step(d,1);const n=Math.ceil(d/.017);for(let i=0;i<n;i++){const e=d/n;phys(e);Sp.step(e,{x:s.x,v:s.v,R,down:1,jump:s.jump});s.jump=0}};
+const say=()=>{const v=abs(s.v),c=(v/50).toFixed(v<500?1:0),w=Sp.D(s.x)>.6;const t=w?(v<Sp.V0?'水贴着壳，只推起一道':v<300?'水往两边翻，水帘刚掀起来':v<900?'水帘掀开，往后拖':'水帘又高又长，水都打碎了'):Sp.film>.05?'壳上的水甩掉，地上留一道湿印':mode||grab?'':'按住壳，左右拖';const h=Sp.P.h,dt=Sp.dryT,wt=h<.3?'水没了':`水深 ${(h/5).toFixed(1)} 毫米，不管它约 ${dt>90?(dt/60).toFixed(1)+' 分钟':Math.max(5,Math.round(dt/5)*5)+' 秒'}干`;return`${RL?'下雨，水坑在涨。':''}${wt}。壳每秒 ${c} 厘米${t?'，'+t:''}`};
+let sayT=0;const show=()=>{const sh=Snail.svg({e:0,rot:s.a,ph:0,mv:0}),wt=Sp.wet;$('w').innerHTML=Sp.ground(GY)+Sp.sheet(GY,1)+Sp.pool(GY,0)+`<g transform="translate(${s.x.toFixed(1)} ${GY}) scale(${S})">${sh}</g><g transform="translate(${s.x.toFixed(1)} ${(GY-R).toFixed(1)})">${Sp.coat(R,s.v)}${wt>.02?`<path d="M${-R*.62} ${-R*.5}A${R*.8} ${R*.8} 0 0 1 ${R*.1} ${-R*.79}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity="${(.75*wt).toFixed(2)}"/>`:''}</g>`+Sp.pool(GY,1,s.x)+Sp.sheet(GY,0)+Sp.air(GY);g1.clearRect(0,0,WW,H);g2.clearRect(0,0,WW,H);Rain.draw(g1,GY,null,g2)};
+const kd=v=>{mode=v;for(const b of $('kd').children)b.setAttribute('aria-pressed',+b.dataset.v==v)};$('kd').onclick=e=>{const b=e.target.closest('button');if(!b)return;kd(+b.dataset.v);run=true;pp();go()};
+const at=e=>{const r=sv.getBoundingClientRect();return[(e.clientX-r.left)/Z,(e.clientY-r.top)/Z]};
+sv.onpointerdown=e=>{const[x,y]=at(e);if(abs(x-s.x)<R*2.1&&y>GY-R*3.4){kd(0);grab=1;mx=x;sv.setPointerCapture(e.pointerId);e.preventDefault()}else if(Sp.hit(x,1)){}else return;if(!run){run=true;pp()}};sv.onpointermove=e=>{if(grab)mx=at(e)[0]};sv.onpointerup=sv.onpointercancel=()=>{grab=null};
+$('pd').onclick=e=>{const b=e.target.closest('button');if(!b)return;kindW=b.dataset.w;for(const q of $('pd').children)q.setAttribute('aria-pressed',q==b);fillW();RL=0;Rain.clear();run=true;pp()};$('rain').onclick=()=>{Rain.setSize(.75);Rain.K.wide=min(12,WW/50*.7);Rain.start({mode:'pop',x:WW*.5,life:1e9});Rain.R.t=9;RL=14;run=true;pp()};
+$('hit').onclick=()=>{Sp.hit(Sp.P.x+(Math.random()-.5)*Sp.P.rx,1);if(!run){run=true;pp()}};
+const pp=()=>$('play').textContent=run?'暂停':'播放';$('play').onclick=()=>{run=!run;pp()};pp();const tg=(id,f)=>$(id).onclick=()=>{const v=$(id).getAttribute('aria-pressed')!='true';$(id).setAttribute('aria-pressed',v);f(v)};tg('slow',v=>sp=v?.2:1);tg('bg',v=>document.body.dataset.bg=v?'l':'d');
+for(const r of document.querySelectorAll('[data-p]')){const k=r.dataset.p,f=()=>{O[k]=+r.value;$('o_'+k).textContent=U[k](r.value);if(k in Sp.K)Sp.K[k]=O[k];};r.oninput=f;f()}
+$('copy').onclick=async()=>{const t=JSON.stringify(O);try{await navigator.clipboard.writeText(t);$('copy').textContent='复制好了'}catch{$('copy').textContent=t}setTimeout(()=>$('copy').textContent='复制参数',2500)};
+const loop=n=>{const d=min(.05,(n-last)/1000);last=n;if(run){step(d*sp);show();if(n-sayT>160){sayT=n;$('say').textContent=say()}}requestAnimationFrame(loop)};fit();fillW();addEventListener('resize',()=>{fit();show()});go();show();$('say').textContent=say();requestAnimationFrame(loop);
+window.__t={w:k=>{kindW=k;fillW();return Sp.P.h},rn:t=>{$('rain').onclick();run=false;for(let i=0;i<t*60;i++)step(1/60);show();return[Sp.P.h,Sp.P.rx,Sp.dryT]},go:(v,t)=>{run=false;Sp.clear();mode=v;dir=-1;go();for(let i=0;i<t*120;i++)step(1/120);show();return[s.x,s.v,...Sp.stat(),Sp.top()]},to:(v,f)=>{run=false;Sp.clear();mode=v;dir=-1;go();let i=0;while(s.x<Sp.P.x+Sp.P.rx*f&&i++<9000)step(1/120);show();return[i/120,s.v,...Sp.stat(),Sp.top()]},more:t=>{for(let i=0;i<t*120;i++)step(1/120);show();return Sp.stat()},hit:t=>{run=false;Sp.clear();mode=0;s.x=40;s.v=0;Sp.hit(Sp.P.x,1);for(let i=0;i<t*120;i++)step(1/120);show()}}}</script></body></html>

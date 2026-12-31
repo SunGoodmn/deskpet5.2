@@ -1,0 +1,59 @@
+const DEF={stare:100,digs:3,rakes:3,pats:2,walk:70,grow:7,neck:64,joy:100,speed:1,zoom:2.6},Q={...DEF};
+const pc=v=>v+'%',SD=[['walk','叼着走多远再藏',30,140,5,v=>(v/50).toFixed(1)+' 厘米'],['digs','啄几下挖坑',1,6,1,v=>v+' 下'],['rakes','扒几下土盖上',1,6,1,v=>v+' 下'],['pats','拍实几下',0,5,1,v=>v?v+' 下':'不拍'],['grow','发芽要多久（预览用）',3,20,1,v=>v+' 秒'],['speed','播放速度',.2,2,.1,v=>'× '+v.toFixed(1)],['zoom','画面放大',1,4,.1,v=>v.toFixed(1)+' 倍']];
+/*MID*/
+PIN.w.p=PIN.t.p=1;
+// ───── 种子、小坑、小土堆
+const Sd={x:0,y:0,st:0,q:.9,vx:0,vy:0,k:1},Hl={x:0,d:0,m:0,cv:0,fl:0,op:0,al:1,n:0},Sp={t:0,on:0};let bits=[],seed3=3;// st 0 地上 1 嘴里 2 坑里 3 没了
+const crumbs=(x,k,dir=0,v=1)=>{for(let i=0;i<k;i++)bits.push({x:x+rnd(-3,3),y:GY-1,vx:(dir*rnd(20,70)+rnd(-22,22))*v,vy:-rnd(30,95)*v,r:rnd(.6,1.4),t:0})};
+function world(d){if(Hl.op){Hl.cv=Math.max(0,Hl.cv-d*5);if(Hl.cv<=0)Hl.op=0}if(Hl.fade)Hl.al=Math.max(0,Hl.al-d/2.5);for(const b of bits){b.t+=d;b.vy+=700*d;b.x+=b.vx*d;b.y+=b.vy*d;if(b.y>GY-1){b.y=GY-1;b.vy*=-.2;b.vx*=.55}}bits=bits.filter(b=>b.t<1.6)}
+const seedPos=s=>{if(Sd.st==1){const p=inBeak(s,Sd.q);Sd.x=p[0];Sd.y=p[1]}};
+function draw2(){let a='',b='';const x=Hl.x,m=Hl.m,cv=Hl.cv;
+ // 坑：挖出来的土堆在两边，中间凹一点；盖上以后是一个小鼓包
+ if(m>.02){const h=(3.1*m*(1-cv)+4.1*cv)*(1-.86*Hl.fl),w=(8.5+3*m)*(1+.4*Hl.fl);const mid=mix(-.6*m,1,cv);a+=`<g opacity="${Hl.al.toFixed(2)}"><path d="M${n(x-w)} ${GY+1}C${n(x-w*.7)} ${n(GY-h*.6)} ${n(x-w*.52)} ${n(GY-h)} ${n(x-w*.3)} ${n(GY-h*mix(.75,1,cv))}Q${n(x)} ${n(GY-h*mid*1.12)} ${n(x+w*.3)} ${n(GY-h*mix(.75,1,cv))}C${n(x+w*.52)} ${n(GY-h)} ${n(x+w*.7)} ${n(GY-h*.6)} ${n(x+w)} ${GY+1}Z" fill="#7a5236" stroke="#5b3a25" stroke-width=".7" stroke-linejoin="round"/>`;for(const[u,v,r]of[[-.55,.42,.75],[-.2,.62*mix(.3,1,cv),.6],[.25,.66*mix(.3,1,cv),.8],[.58,.4,.6]])a+=`<circle cx="${n(x+u*w)}" cy="${n(GY-h*v)}" r="${(r*(1-.5*Hl.fl)).toFixed(2)}" fill="#9a6d49"/>`;a+='</g>'}
+ if(Sd.st<3&&!(Sd.st==2&&cv>.75)){const s=`<circle cx="${n(Sd.x)}" cy="${n(Sd.y)}" r="${n(2.7*Sd.k)}" fill="#8a4f2a" stroke="#4f2c14" stroke-width=".7"/><circle cx="${n(Sd.x-.8)}" cy="${n(Sd.y-.9)}" r=".65" fill="#C98E5E"/>`;if(Sd.st==2)a=s+a;else b+=s}
+ return[b+a,bits.map(b=>`<circle cx="${n(b.x)}" cy="${n(b.y)}" r="${n(b.r)}" fill="#7d5638" opacity="${cl((1.6-b.t)*3).toFixed(2)}"/>`).join('')]}
+function plant(){const c=q('cv'),k=c.width/ww,x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);if(!Sp.on)return;x.setTransform(k,0,0,k,0,0);x.save();x.beginPath();x.rect(0,0,ww,GY);x.clip();x.translate(Hl.x,GY);Cabbage.drawPlant(x,{t:Sp.t,kind:'cabbage',px:100,seed:seed3,wind:.3*sin(T/900)});x.restore()}
+// ───── 动作
+const HOLD={P:-3,x:37,y:-109,R:2},grip=s=>{if(Sd.st==1&&!(s.k>.06))s.k=.06};
+const to=(A,d,txt,f)=>{const a={...cur};return J(d,(u,t,s,dt)=>{msg=txt;body(s,lerp(a,A,ease(u)));grip(s);f&&f(s,u,t,dt)})};
+const calm=(d,m)=>J(d,(u,t,s)=>{msg=m;body(s,Sd.st==1?HOLD:UP);grip(s)});
+const pickUp=()=>{const lx=lxOf(Sd.x),A=reach(lx,H-4);return J(.95,(u,t,s,dt)=>{msg='捡起一颗种子';body(s,t<.42?lerp(UP,A,ease(t/.4)):lerp(A,HOLD,ease((t-.52)/.4)));s.k=t<.42?.34*ease(t/.3):mix(.34,.06,ease((t-.42)/.1));s.ey=.7*(t<.5);if(t>=.5&&t-dt<.5){Sd.st=1;Sd.q=.93}})};
+// 看看左右，再抬眼看一下屏幕外的你
+const wary=(txt,you)=>{const D=you?2.5:1.5,a={...cur};return J(D,(u,t,s)=>{msg=txt;const K=[[0,0],[.1,-1],[.3,-1],[.38,1],[.58,1],[.66,0],[1,0]];let y=0;for(let i=1;i<K.length;i++)if(u<=K[i][0]){y=mix(K[i-1][1],K[i][1],ease((u-K[i-1][0])/(K[i][0]-K[i-1][0])));break}body(s,lerp(lerp(a,HOLD,ease(u*6)),{P:4,x:39,y:-102,R:4},ease(u*7)*ease((1-u)*7)));s.ps=(y>0?74:58)*y;s.ex=.5;s.bw=1.5;grip(s);if(you&&u>.66){const v=ease((u-.68)/.08)*ease((1-u)/.06);s.ps=46*v;s.ro=-10*v;s.ex=0;s.ey=-.1;s.ll=.35*v;msg='瞟你一眼：没在看吧？'}})};
+const carry=x1=>{const j=walk(x1),st=j.step;j.step=(t,d)=>{const s=st.call(j,t,d);msg='叼着找个地方';s.hc[1]+=1;grip(s);s.pf=.1;return s};return j};
+// 坑在嘴前面 LX 处
+const LX=62,holeAt=()=>L2W({p:[me.x,GY],sx:face,gl:H},[LX,0])[0];
+// 先把种子放在旁边，啄坑
+const setDown=()=>{const A=reach(LX+15,H-4);Hl.x=holeAt();return J(.85,(u,t,s,dt)=>{msg='先放在旁边';body(s,t<.42?lerp(HOLD,A,ease(t/.42)):lerp(A,reach(LX,H-22),ease((t-.5)/.35)));grip(s);if(t>.42)s.k=.3*(1-ease((t-.5)/.2));if(t>=.46&&t-dt<.46){Sd.st=0;Sd.y=GY-2.7;Sd.x=L2W({p:[me.x,GY],sx:face,gl:H},[LX+15,0])[0]}s.ey=.8})};
+const dig=()=>{const N=Q.digs,a={...cur},D=.46;return J(N*D+.15,(u,t,s,dt)=>{const i=Math.min(N-1,Math.floor(t/D)),z=(t-i*D)/D,up=reach(LX,H-24),dn=reach(LX,H+1.5);msg='啄个小坑';const k=z<.3?1-Math.pow(1-z/.3,2)*1:1;const v=t>N*D?0:z<.34?0:z<.46?Math.pow((z-.34)/.12,2):z<.62?1:1-ease((z-.62)/.38);const B=lerp(up,dn,v);body(s,i==0&&z<.34?lerp(a,B,ease(z/.34)):B);s.ey=.9;s.k=.05;const h=D*(i+.46);if(t>=h&&t-dt<h){Hl.m=(i+1)/N;crumbs(Hl.x,5);s.hit=[0,LX]}if(z>=.46&&z<.8)s.hit=[(z-.46)/.34,LX];if(z>.46&&z<.62){const w=(z-.46)/.16;s.hc[0]+=2.2*sin(w*2*PI);s.R+=5*sin(w*2*PI)}})};
+// 叼起种子，按进坑里，往下顶两下
+const putIn=()=>{const a={...cur},P1=reach(LX+15,H-4),up=reach(LX,H-20),dn=reach(LX,H-1);return J(2.05,(u,t,s,dt)=>{let A;if(t<.35){A=lerp(a,P1,ease(t/.33));msg='叼起种子'}else if(t<.75)A=lerp(P1,up,ease((t-.4)/.33));else if(t<1)A=lerp(up,dn,ease((t-.75)/.22));else{const z=(t-1)/.85,v=Math.abs(sin(z*2*PI))*.32;A=lerp(dn,up,z<1?v:0);msg='塞进坑里，往下顶两下'}body(s,A);s.ey=.9;s.k=t<.3?.3*ease(t/.25):t<.4?mix(.3,.06,ease((t-.3)/.1)):t<1?.06:.05;if(t>=.38&&t-dt<.38){Sd.st=1;Sd.q=.95}if(t>=1&&t-dt<1){Sd.st=2;Sd.x=Hl.x;Sd.y=GY-1.2}if(t>1.05&&t<1.85){const z=(t-1)/.85;Sd.y=GY-mix(1.2,-1.4,z);if(Math.abs(sin(z*2*PI))<.12&&t-dt<1.9&&Math.random()<.2)crumbs(Hl.x,1)}})};
+// 用嘴横着扒土
+const rake=()=>{const N=Q.rakes,a={...cur},D=.56;return J(N*D,(u,t,s,dt)=>{msg='用嘴把土扒过来盖上';const i=Math.min(N-1,Math.floor(t/D)),z=(t-i*D)/D,far=i%2?LX-14:LX+15,sg=i%2?1:-1,A0=reach(far,H-15),A1=reach(far,H-1.5),A2=reach(LX-sg*-1,H-2),A=z<.25?lerp(i?reach(LX,H-14):a,A0,ease(z/.25)):z<.36?lerp(A0,A1,ease((z-.25)/.11)):z<.7?lerp(A1,A2,ease((z-.36)/.34)):lerp(A2,reach(LX,H-14),ease((z-.7)/.3));body(s,A);s.k=.04;s.ey=.9;s.ro=14*sg*sin(PI*cl((z-.3)/.45));if(z>.38&&z<.68&&Math.random()<dt*40)crumbs(mix(Hl.x+(far-LX)*S,Hl.x,(z-.36)/.34),1,sg*face,.7);if(z>.4)Hl.cv=Math.max(Hl.cv,(i+ease((z-.4)/.3))/N)},()=>{Hl.cv=1;Sd.st=2})};
+const pat=()=>{const N=Q.pats;if(!N)return null;const D=.3,a={...cur},up=reach(LX,H-17,0,70),dn=reach(LX,H-8.5,0,70);return J(N*D+.1,(u,t,s,dt)=>{msg='拍实';const z=(t%D)/D,v=t>N*D?0:sin(PI*z);body(s,lerp(t<D*.5?lerp(a,up,ease(t/D*2)):up,dn,v));s.ey=.9;Hl.sq=v;const h=D*(Math.floor(t/D)+.5);if(t>=h&&t-dt<h)crumbs(Hl.x,2,0,.6)})};
+const admire=()=>{const a={...cur};return J(1.5,(u,t,s)=>{msg='歪头看看，藏好了';const k=ease(u*5)*ease((1-u)*4);body(s,lerp(lerp(a,UP,ease(u*4)),{P:7,x:47,y:-97,R:22},k));s.ro=34*k*(u<.5?1:mix(1,-1,ease((u-.45)/.15)));s.ps=16*k;s.ey=.5*k})};
+const grow=(d,txt)=>({dur:d,step(t){msg=txt;const s=stand();s.p=[-900,GY];Sp.on=1;Sp.t=.24*ease(t/d)**.8;if(Sp.t>.03)Hl.m=Math.max(0,1-(Sp.t-.03)*30),Hl.cv=1;Sd.st=3;return s}});
+const gap=(d,txt)=>({dur:d,step(){msg=txt;const s=stand();s.p=[-900,GY];return s}});
+// 记得的：走回来，扒开，叼出来吃掉
+const digUp=()=>{const N=2,a={...cur},D=.5;return J(N*D+.1,(u,t,s,dt)=>{msg='就是这儿，扒开';const i=Math.min(N-1,Math.floor(t/D)),z=(t-i*D)/D,sg=i%2?-1:1,A0=reach(LX,H-14),A1=reach(LX,H-1),A2=reach(LX+13*sg,H-5),A=z<.3?lerp(i?A0:a,A1,ease(z/.3)):z<.65?lerp(A1,A2,ease((z-.3)/.35)):lerp(A2,A0,ease((z-.65)/.35));body(s,A);s.ey=.9;if(z>.3&&z<.65){if(Math.random()<dt*45)crumbs(Hl.x,1,sg*face,1);Hl.cv=Math.min(Hl.cv,1-(i+ease((z-.3)/.35))/N)}},()=>{Hl.cv=0;Sd.st=2;Sd.x=Hl.x;Sd.y=GY-1.5})};
+const takeOut=()=>{const A=reach(LX,H-2),a={...cur};return J(.95,(u,t,s,dt)=>{msg='找到了！';body(s,t<.35?lerp(a,A,ease(t/.33)):lerp(A,HOLD,ease((t-.45)/.4)));s.k=t<.35?.3*ease(t/.25):mix(.3,.06,ease((t-.35)/.1));if(t>=.42&&t-dt<.42){Sd.st=1;Sd.q=.95;crumbs(Hl.x,4)}})};
+const toss=()=>{const DN={P:0,x:41,y:-103,R:6},UPB={P:-12,x:21,y:-117,R:-34},FW={P:0,x:44,y:-112,R:-20};return J(1.25,(u,t,s)=>{msg=t<.45?'头一甩，松口，嘴往前一套':'咽下去';const A=t<.14?lerp(HOLD,DN,ease(t/.14)):t<.27?lerp(DN,UPB,ease((t-.14)/.13)):t<.41?lerp(UPB,FW,ease((t-.27)/.14)):lerp(FW,UP,ease((t-.6)/.5));body(s,A);s.k=t<.24?.06:t<.3?mix(.06,.6,ease((t-.24)/.06)):t<.38?.6:.6*(1-ease((t-.38)/.07));if(t>.27)Sd.q=mix(.93,.05,ease((t-.27)/.13));if(t>.42)Sd.st=3;const y=sin(PI*cl((t-.5)/.3));s.hc[1]+=3*y;s.pf=.4*y;s.bl=Math.max(s.bl,.85*y)})};
+const say=(f,m)=>()=>{wm=m;return f()};
+// ───── 你点开土包
+let autoM=0;
+function openM(){if(Hl.m<.9||Hl.cv<.98||Hl.fl||Hl.op||Hl.busy||Sd.st!=2)return false;Hl.op=1;Hl.busy=1;Hl.n++;Sd.x=Hl.x;Sd.y=GY-1.6;crumbs(Hl.x,8,1,1.1);crumbs(Hl.x,8,-1,1.1);Hl.req=1;return true}
+const idle=()=>({dur:1e9,step(t){const s=stand();s.p=[-900,GY];msg=Hl.n?`又埋好了（被挖开过 ${Hl.n} 次），再点一下小土包`:'点一下小土包';if(autoM&&t>1.3){autoM=0;openM()}if(Hl.req){Hl.req=0;this.dur=0}return s}});
+const comeF=()=>{me.x=-70;me.y=Math.max(20,GY-150);face=1;const j=fly(Hl.x-S*(LX-6.5),GY,'in'),st=j.step;j.step=(t,d)=>{const s=st.call(j,t,d);msg=t<.5?'土被挖开了！':'乌鸦急忙飞过来';return s};return j};
+const alarm=()=>{const a={...cur};return J(.9,(u,t,s)=>{msg='谁动了我的种子？';const k=ease(u*6)*ease((1-u)*5);body(s,lerp(lerp(a,UP,ease(u*5)),{P:8,x:49,y:-95,R:26},k));s.ex=.9;s.ey=.6*k;s.pf=.4*k;s.ro=14*k*sin(t*7)})};
+// 瞪你一眼，叫两声
+const glare=N=>{const a={...cur};return J(1.1+.42*N,(u,t,s)=>{const D=1.1+.42*N,v=ease(t/.22)*ease((D-t)/.25);msg='瞪你一眼：别动我的东西';body(s,lerp(a,{P:2,x:38,y:-106,R:4},ease(t/.3)));s.ps=44*v;s.ll=.3*v;s.pf=.5*v;s.bw=2.5*v;const c=(t-.5)/.42,i=Math.floor(c);if(c>=0&&i<N){const z=c-i;s.k=.9*ease(z/.2)*(1-ease((z-.55)/.25));s.mm=2;s.hc[0]+=4*s.k;s.tail-=5*s.k}})};
+// 站上去，两脚交替踩平
+const onTop=()=>{wm='站到土包上';return walk(Hl.x+S*.5)};
+const stomp=()=>{const N=8,D=.27;return J(N*D+.25,(u,t,s,dt)=>{msg='两只脚换着踩，踩平它';body(s,{P:5,x:41,y:-101,R:18});s.ey=.9;s.pf=.3;const h=9*(1-.86*Hl.fl),i=Math.floor(t/D),z=(t-i*D)/D,on=i<N;const lift=on?(z<.62?sin(PI*z/.62*.5)*16:16*(1-Math.pow((z-.62)/.2,2))):0,L=Math.max(0,z<.82?lift:0);s.gl=H;s.p=[me.x,GY-h*S];s.feet=[0,1].map(j=>[[-2,13][j],H-(on&&j==i%2?L:0),on&&j==i%2?L*1.2:0]);const dn=on&&z>.8?sin(PI*(z-.8)/.2):0;s.by=0;s.th+=(i%2?1:-1)*2.2*(on?sin(PI*z):0);s.hc[1]+=3*dn;s.tail+=5*dn;const q0=D*(i+.82);if(on&&t>=q0&&t-dt<q0){Hl.fl=(i+1)/N;crumbs(Hl.x,4,i%2?1:-1,.8)}},()=>{Hl.fl=1;Sd.st=3;Hl.fade=1})};
+const pokeSeq=()=>{const last=Hl.n>=3;return[()=>gap(.35,'土被挖开了！'),comeF,alarm,rake,pat,...(last?[()=>glare(1),onTop,stomp,()=>{const a={...cur};return J(1,(u,t,s)=>{msg='踩平了，这地方不要了';body(s,lerp(a,UP,ease(u*3)));s.p=[me.x,GY];s.ro=14*sin(PI*u)})}]:[()=>glare(Hl.n)]),()=>{Hl.busy=0;wm=last?'走了，把这儿忘掉':'走开了，不过还惦记着';return walk(ww+70)},...(last?[()=>gap(2.6,'小土包没了，种子也不会发芽了')]:[idle,()=>{seq.unshift(...pokeSeq());return null}])]};
+function playPoke(n0){Object.assign(Hl,{x:ww/2+16,m:1,cv:1,n:n0,busy:0});Object.assign(Sd,{st:2,x:Hl.x,y:GY-1.2,k:1});autoM=1;seq=[idle,()=>{seq.unshift(...pokeSeq());return null}]}
+function play(){job=null;snap=null;bl0=null;lastJ=null;cur={...UP};bits=[];Object.assign(Hl,{d:0,m:0,cv:0,sq:0,fl:0,op:0,al:1,n:0,fade:0,busy:0,req:0});Object.assign(Sp,{t:0,on:0});seed3=1+(Math.random()*9|0);face=1;me.y=GY;if(only=='poke')return playPoke(0);if(only=='flat')return playPoke(2);const W0=Math.min(ww*.92,330),x0=ww/2-Q.walk/2-26;Object.assign(Sd,{st:0,q:.9,k:1,x:x0+S*(66-6.5),y:GY-2.7});me.x=x0;
+ const off=()=>walk(ww+70),hide=[()=>calm(.5,'地上有颗种子'),pickUp,()=>wary('左右看看有没有人',0),()=>carry(x0+Q.walk),()=>wary('再确认一遍',1),setDown,dig,putIn,rake,pat,admire,()=>wary('装作什么都没发生',0),say(off,'溜了')];
+ const kind=only||(Math.random()<.7?'forget':'keep');if(kind=='forget')seq=[...hide,()=>gap(1.6,'过了很久，它把这事忘了'),()=>grow(Q.grow,'结果长出一棵小菜'),()=>gap(2.4,'结果长出一棵小菜')];
+ else seq=[...hide,()=>gap(1.6,'过了很久，它想起来了'),()=>{me.x=-60;face=1;wm='走回来找';return walk(Hl.x-S*(LX-6.5))},()=>{const j=admire(),f=j.step;j.step=(t,d)=>{const s=f.call(j,t,d);msg='歪头想想，是这儿吧';return s};return j},digUp,takeOut,toss,()=>calm(1.4,'接着溜达')]}
+/*REST*/

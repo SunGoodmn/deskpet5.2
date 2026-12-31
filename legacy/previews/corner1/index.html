@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>长在角上的蜂巢</title>
+<meta name="claude:search" content="桌宠长在角上的蜂巢的整段动画预览：飞过来刹住、伸爪抓住巢边、一口口啄、扑翅膀抓稳、蹬开倒飞、转身飞走。可以慢放、暂停、拖着看。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6DFA0,#33240F);--ink:light-dark(#33210D,#F7E6BF);--mut:light-dark(#6E4F22,#D3B37A);--btn:light-dark(#FFF3CF,#46331A);--on:light-dark(#9A4E12,#F0A648);--onk:light-dark(#fff,#2B1A08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+#st{display:block;width:100%;height:clamp(300px,58vh,600px);background:#1B1B1C}.lit #st{background:#EEF1F4}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}h1{font-size:24px;line-height:1.2;margin:0 0 4px}#say{color:var(--mut);margin:0 0 12px;min-height:1.55em}
+.g{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}button{font:inherit;min-height:44px;padding:0 15px;border:0;border-radius:8px;background:var(--btn);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--on);color:var(--onk)}button:focus-visible,input:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+label{display:block;max-width:640px}input{width:100%;height:36px;accent-color:var(--on);display:block}
+h2{font-size:19px;margin:26px 0 10px}#ang{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}#ang figure{margin:0}#ang svg{display:block;width:100%;background:#1B1B1C;border-radius:6px}.lit #ang svg{background:#EEF1F4}#ang figcaption{color:var(--mut);margin-top:4px}
+#gs{display:block;width:100%;max-width:640px;background:#1B1B1C;border-radius:0 0 6px 6px}.lit #gs{background:#EEF1F4}
+</style></head><body><svg id="st" preserveAspectRatio="xMidYMin slice" role="img" aria-label="乌鸦在屏幕角上的蜂巢吃蜜"><g id="w"><g id="n"></g><g id="c"></g><g id="x"></g></g></svg>
+<main><h1>长在角上的蜂巢</h1><p id="say" role="status"></p>
+<div class="g" id="seg"><button data-s="0,99" aria-pressed="true">整段</button><button data-s="0,2.5">飞来抓住</button><button data-s="2.6,6.1">啄着吃</button><button data-s="6.0,7.1">扑翅膀抓稳</button><button data-s="8.6,99">起飞转身</button></div>
+<div class="g" id="sd"><button data-d="1" aria-pressed="true">左上角</button><button data-d="-1" aria-pressed="false">右上角</button></div><div class="g"><button id="slow" aria-pressed="false">慢放</button><button id="xs" aria-pressed="false">超慢</button><button id="play">暂停</button><button id="near" aria-pressed="true">吃的时候拉近</button><button id="bg">浅色背景</button></div>
+<label for="t">拖着看<input id="t" type="range" min="0" max="11.6" step="0.01"></label><h2>长大</h2><svg id="gs" viewBox="0 0 180 90" role="img" aria-label="角上的蜂巢长大"></svg><label for="g">拖着看它从小长到大<input id="g" type="range" min="0" max="1" step="0.01" value="0.6"></label><h2>各个阶段</h2><div id="ang"></div></main>
+<script src="bee.js"></script><script src="crow.js"></script><script src="side.js"></script><script src="turn.js"></script><script src="eat.js"></script><script>{
+const $=i=>document.getElementById(i),c0=Bee.cells(.95,0,1),ex=y=>Math.max(...c0.filter(c=>Math.abs(c.y-y)<2.6).map(c=>c.x))+3.2;let ek=-1;const nest=k=>{if(k===ek)return;ek=k;const H=Eat.holes(k);$('n').innerHTML=Bee.comb(c0.map(c=>H.some(e=>Math.hypot(c.x-e[0],c.y-e[1])<e[2])?{...c,k0:'empty',k:'empty'}:c),0,0)};
+Turn.QN=[ex(65),65];Turn.QF=[ex(53),53];
+let D=1,RW=1,RH=1,Z=1,near=true;const ez=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)},cam=()=>{const k=near?ez((t-1.75)/.8)*ez((Eat.K+.42-t)/.75):0,z=Z*(1+k*Math.max(.35,Math.min(1.35,RH/118/Z-1)));$('w').setAttribute('transform',D>0?`scale(${z}) translate(20 0)`:`translate(${RW} 0) scale(${-z} ${z}) translate(20 0)`)},fit=()=>{const r=$('st').getBoundingClientRect();RW=r.width;RH=r.height;Z=Math.max(.85,Math.min(r.height/175,r.width/430));$('st').setAttribute('viewBox',`0 0 ${RW} ${RH}`);cam()};let t=0;$('t').max=Eat.END;fit();addEventListener('resize',fit);
+let run=!matchMedia('(prefers-reduced-motion:reduce)').matches,sp=1,a=0,b=Eat.END,hold=0,last=0;
+const show=()=>{nest(Eat.ate(t));$('say').textContent=Eat.draw($('c'),t);$('x').innerHTML=Eat.crumbs(t,400);cam();$('t').value=t},pp=()=>$('play').textContent=run?'暂停':'播放';pp();
+$('seg').onclick=e=>{const k=e.target.closest('button');if(!k)return;[a,b]=k.dataset.s.split(',').map(Number);b=Math.min(b,Eat.END);t=a;run=true;pp();document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x==k))};
+const spd=(id,v)=>$(id).onclick=()=>{sp=sp==v?1:v;$('slow').setAttribute('aria-pressed',sp==.35);$('xs').setAttribute('aria-pressed',sp==.12)};spd('slow',.35);spd('xs',.12);
+$('play').onclick=()=>{run=!run;pp()};$('t').oninput=e=>{t=+e.target.value;run=false;pp();show()};$('sd').onclick=e=>{const k=e.target.closest('button');if(!k)return;D=+k.dataset.d;document.querySelectorAll('#sd button').forEach(x=>x.setAttribute('aria-pressed',x==k));cam();grow()};
+const gsz=()=>+$('g').value,grow=()=>{const m=gsz(),c=Bee.cells(m,0,1);$('gs').innerHTML=`<g transform="${D>0?'translate(20 0)':'translate(180 0) scale(-1 1) translate(20 0)'}">${Bee.comb(c,0,0)}</g>`};$('g').oninput=grow;grow();
+for(const[n,sz,h,dd]of[['刚开始',0,0,0],['一半大',.45,0,0],['长满',1,0,0],['缺花，颜色变淡',1,.8,0],['搬空，风干了',1,1,1]]){const f=document.createElement('figure');f.innerHTML=`<svg viewBox="0 0 120 96" role="img" aria-label="${n}"><g transform="translate(20 0)">${Bee.comb(Bee.cells(sz,h,1),h,dd)}</g></svg><figcaption>${n}</figcaption>`;$('ang').append(f)}
+$('near').onclick=()=>{near=!near;$('near').setAttribute('aria-pressed',near);show()};$('bg').onclick=e=>{const l=document.body.classList.toggle('lit');e.target.textContent=l?'深色背景':'浅色背景'};
+const loop=n=>{const d=Math.min(.05,(n-last)/1000);last=n;if(run){if(t>=b){hold+=d;if(hold>.35){hold=0;t=a}}else t=Math.min(b,t+d*sp);show()}requestAnimationFrame(loop)};show();requestAnimationFrame(loop);
+window.__t=v=>{run=false;t=v;show()};
+}</script></body></html>

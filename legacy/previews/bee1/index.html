@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>蜜蜂设定图</title>
+<meta name="claude:search" content="桌宠里蜜蜂和蜂巢的静态设定图。上面是按桌面真实比例摆好的一幕：顶边挂着蜂巢，蜜蜂在生菜花上采蜜；下面是两种画风的蜜蜂、四个姿势，以及蜂巢从小到大、没花采、废弃、摔碎的样子。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6DFA0,#33240F);--ink:light-dark(#33210D,#F7E6BF);--mut:light-dark(#6E4F22,#D3B37A);--card:light-dark(#FFF3CF,#46331A);--on:light-dark(#9A4E12,#F0A648);--onk:light-dark(#fff,#2B1A08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+main{max-width:1160px;margin:0 auto;padding:18px 16px 48px}h1{font-size:26px;line-height:1.15;margin:0 0 4px}h2{font-size:20px;margin:30px 0 10px}p{margin:0;color:var(--mut);max-width:46em}
+#sc{height:clamp(360px,54vh,540px);background:#1B1B1C;position:relative;overflow:hidden}#sc.lit{background:#EEF1F4}#sc canvas,#sc svg{position:absolute;inset:0;width:100%;height:100%}
+button{font:inherit;min-height:44px;padding:0 15px;border:0;border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--on);color:var(--onk)}button:focus-visible{outline:3px solid var(--on);outline-offset:2px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.g{display:grid;gap:12px}.b{grid-template-columns:repeat(4,minmax(0,1fr))}.n{grid-template-columns:repeat(4,minmax(0,1fr))}figure{margin:0;background:var(--card);border-radius:10px;overflow:hidden}figure svg{display:block;width:100%;background:#1B1B1C}.lt figure svg{background:#EEF1F4}figcaption{padding:8px 12px 10px;font-size:15px}figcaption b{display:block}figcaption span{color:var(--mut)}
+h3{font-size:17px;margin:16px 0 8px}.w{grid-column:span 2}#n1{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:700px){.b,.n,#n1{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<div id="sc"><canvas id="cv"></canvas><svg id="sv"></svg></div>
+<main><h1>蜜蜂设定图</h1><p>上面这幕是按桌面上的真实比例摆的，菜身高 2 厘米（花另算），蜂巢是长满的样子，只是整体放大了。</p>
+<div class="bar"><button id="s0" aria-pressed="true">画风 A</button><button id="s1" aria-pressed="false">画风 B</button><button id="bg" aria-pressed="false">浅色背景</button></div>
+<h2>蜜蜂，两种画风选一个</h2><h3>A：写实一点</h3><div class="g b" id="b0"></div><h3>B：圆一点</h3><div class="g b" id="b1"></div>
+<h2>蜂巢越采越大</h2><div class="g n" id="n0"></div>
+<h2>太久没花，到最后掉下来</h2><div class="g n" id="n1"></div></main>
+<script src="cabbage.js"></script><script src="bee.js"></script>
+<script>{
+const $=i=>document.getElementById(i),P=[['sit','停着采蜜'],['fly','飞'],['back','趴在巢上爬'],['dive','冲出来赶蜗牛']];
+for(const s of[0,1])$('b'+s).innerHTML=P.map(([k,t])=>`<figure><svg viewBox="-27 -25 54 45" role="img" aria-label="${t}">${k=='back'?`<g transform="rotate(-60)">${Bee.back(s)}</g>`:Bee.side(s,k)}</svg><figcaption>${t}</figcaption></figure>`).join('');
+const N=(l)=>l.map(([t,d,g,w])=>`<figure class="${w||''}"><svg viewBox="${w?'-124 0 248 97':'-60 0 120 100'}" role="img" aria-label="${t}">${g}</svg><figcaption><b>${t}</b><span>${d}</span></figcaption></figure>`).join('');
+$('n0').innerHTML=N([['刚筑','半厘米，就小小一撮新蜡',Bee.nest(0)],['第 5 趟蜜','有了封好的蜜和幼虫',Bee.nest(.33)],['第 10 趟蜜','往下往两边加格子',Bee.nest(.67)],['长满','2 厘米，不再长',Bee.nest(1)]]);
+$('n1').innerHTML=N([['开始缺蜜','外圈的蜜先吃空',Bee.nest(1,.45)],['快撑不住了','蜜吃光了，整片褪色发白',Bee.nest(1,1)],['空巢','蜂走了，发灰发脆，边上掉渣、破洞',Bee.nest(1,1,1)]]).replace(/$/,'')+N([['掉到底边','摔成几块，剩一点蜜留给乌鸦','<g transform="translate(0 97)">'+Bee.broken(1)+'</g>','w']]);
+let st=0;function scene(){const r=$('sc').getBoundingClientRect(),q=devicePixelRatio||1,z=Math.max(.8,Math.min(1.9,r.width/470,r.height/290)),W=r.width/z,H=r.height/z,c=$('cv'),x=c.getContext('2d');c.width=r.width*q;c.height=r.height*q;x.setTransform(q*z,0,0,q*z,0,0);x.clearRect(0,0,W,H);
+ const px=W<330?.72:.74,L=[];x.save();x.translate(W*px,H);const tips=Cabbage.drawPlant(x,{t:1,b:1,w:0,kind:'lettuce',seed:23,px:100,boltH:2.2,wall:0,floor:0,re:0}).map(t=>({...t}));x.restore();
+ const top=tips.slice().sort((a,b)=>a.y-b.y)[2]||{x:0,y:-200},k=.56,nx=W*(W<330?.3:.3),B=(X,Y,s,f=1,r=0)=>`<g transform="translate(${X} ${Y}) rotate(${r}) scale(${s*f} ${s})">`;
+ $('sv').setAttribute('viewBox',`0 0 ${W} ${H}`);$('sv').innerHTML=`<g transform="translate(${nx} 0)">${Bee.nest(1)}${B(-16,34,k,1,-70)}${Bee.back(st)}</g>${B(14,50,k,1,160)}${Bee.back(st)}</g></g>${B(W*px+top.x-1,H+top.y-6.4,k,-1)}${Bee.side(st,'sit')}</g>${B((nx+W*px)/2+8,H*.24,k)}${Bee.side(st,'fly')}</g>${B(nx+72,30,k,-1)}${Bee.side(st,'fly')}</g>`}
+for(const s of[0,1])$('s'+s).onclick=()=>{st=s;$('s0').setAttribute('aria-pressed',!s);$('s1').setAttribute('aria-pressed',!!s);scene()};
+$('bg').onclick=()=>{const l=$('sc').classList.toggle('lit');document.body.classList.toggle('lt',l);$('bg').textContent=l?'深色背景':'浅色背景'};
+const ro=new ResizeObserver(scene);ro.observe($('sc'));scene();
+}</script></body></html>

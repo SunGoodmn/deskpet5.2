@@ -1,0 +1,6 @@
+<body style="margin:0;background:#1B1B1C"><svg id=s width=1700 height=1300></svg><script src=bee.js></script><script src=crow.js></script><script src=side.js></script><script>
+const L=[[[56,48],[52,40],[43,37],180,0],[[60,58],[52,60],[35,55],180,0]];
+const T=[{pose:{},p:[86,82],legs:L},{pose:{th:-56,tail:-30,hc:[24,-114]},p:[88,82],legs:L},{pose:{th:-46,tail:-40,hc:[36,-100],R:-10},p:[86,78],legs:L},
+{pose:{th:-50,F:0,w:0,an:38},p:[100,90],legs:L},{pose:{th:-50,F:0,w:.12,an:10},p:[100,90],legs:L},{pose:{th:-50,F:0,w:.25,an:-10},p:[100,90],legs:L},
+{pose:{th:-50,F:0,w:.12,an:70},p:[100,90],legs:L},{pose:{th:-50,F:0,w:.3,an:60},p:[100,90],legs:L},{pose:{th:-50,F:.38,w:.93,an:40},p:[100,90],legs:L}];
+s.innerHTML=T.map((t,i)=>`<g transform="translate(${190+(i%3)*560} ${20+(i/3|0)*430}) scale(3)">${Bee.nest(.95,0)}${Side.crow(t)}</g>`).join('');Side.run()</script>

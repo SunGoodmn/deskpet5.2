@@ -1,0 +1,10 @@
+<body style="margin:0;background:#1B1B1C"><svg id=s width=1800 height=1000></svg><script src=bee.js></script><script src=back.js></script><script>
+const C=Crow2.crowB,W=Crow2.WB,f=(q,a,op)=>({q,a,op});
+const grip=[f([-41,-52],104,0),f([41,-52],76,0)];
+const P=[
+{wing:0,tail:[20,56,0],feet:grip,yaw:0},
+{wing:0,tail:[20,56,0],feet:grip,yaw:.45,hd:[3,1]},
+{wing:0,tail:[20,56,0],feet:grip,yaw:.95,hd:[5,4],tilt:14},
+{wing:W,tail:[14,44,0],feet:[f([-37,-64],110,1),f([37,-64],70,1)],yaw:0},
+{wing:{...W,a1:30,a2:62,hA:80,out:88,inn:0,A0:-78,A1:-20,pl:.92},tail:[20,50,0],feet:grip,yaw:0},
+];let o='';P.forEach((p,i)=>o+=`<g transform="translate(${[150,420,700,1300,500][i]} ${[340,340,340,430,860][i]}) scale(1.9)">${C(p)}</g>`);s.innerHTML=o</script>

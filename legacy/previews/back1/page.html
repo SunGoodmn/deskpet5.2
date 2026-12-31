@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>乌鸦挂蜂巢：静态分镜</title>
+<meta name="claude:search" content="桌宠里乌鸦落到蜂巢上的静态图。先是乌鸦的背视图，再是新鲜蜂巢六步：张翅刹住、抓住、尾巴顶稳、啄、咽、拍翅膀重新落稳，和干蜂巢四步：伸爪、一碰就碎、倒着扑翅膀退开、转身飞走。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6DFA0,#33240F);--ink:light-dark(#33210D,#F7E6BF);--mut:light-dark(#6E4F22,#D3B37A);--btn:light-dark(#FFF3CF,#46331A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 48px}h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:20px;margin:34px 0 12px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+button{font:inherit;min-height:44px;padding:0 15px;border:0;border-radius:8px;background:var(--btn);color:var(--ink);cursor:pointer}button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.g{display:grid;grid-template-columns:repeat(6,1fr);gap:22px 16px}figure{margin:0;grid-column:span 2}figure.w{grid-column:span 3}
+figure svg{display:block;width:100%;height:auto;background:#1B1B1C;border-radius:6px}.lit figure svg{background:#EEF1F4}
+figcaption{margin-top:8px;color:var(--mut)}figcaption b{display:block;color:var(--ink)}
+@media(max-width:760px){figure,figure.w{grid-column:1/-1}}
+</style></head><body><main>
+<div class="top"><h1>乌鸦挂蜂巢：静态分镜</h1><button id="bg">浅色背景</button></div>
+<h2>背视图</h2><div class="g" id="a"></div>
+<h2>新鲜的巢</h2><div class="g" id="b"></div>
+<h2>风干的巢</h2><div class="g" id="c"></div>
+</main><script src="bee.js"></script><script src="back.js"></script><script src="fly.js"></script><script>{
+const {crowB,WB,wl}=Crow2,PI=Math.PI,f=(x,y,a,op)=>[{q:[-x,y],a:180-a,op},{q:[x,y],a,op}],S=.5;
+let sd=7;const rnd=(a,b)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647};
+const at=(x,y,p,s=S,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${crowB(p)}</g>`;
+// 影子：贴着巢的地方才有
+const sh=(x,y,rx,ry,o)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#1A0E04" opacity="${o}"/>`;
+const L=(h,eat=[])=>Bee.cells(.95,h).map(c=>({...c,eat:eat.some(e=>Math.hypot(c.x-e[0],c.y-e[1])<e[2])?1:0}));
+const fresh=eat=>{const l=L(0,eat).map(c=>c.eat?{...c,k0:'empty',k:'empty'}:c);return Bee.comb(l,0,0)};
+const dots=(x,y,n1,c,rx=5,ry=6)=>Array.from({length:n1},()=>`<circle cx="${(x+rnd(-rx,rx)).toFixed(1)}" cy="${(y+rnd(-ry*.3,ry)).toFixed(1)}" r="${rnd(.6,1.4).toFixed(1)}" fill="${c[rnd(0,c.length)|0]}"/>`).join('');
+const HC=['#E39A1F','#D59B3D','#F0B64A'],DC=['#9A8262','#7E694E','#DB9A2B'];
+const box=(id,w,vb,t,d,o)=>document.getElementById(id).insertAdjacentHTML('beforeend',`<figure class="${w?'w':''}"><svg viewBox="${vb}" role="img" aria-label="${t}">${o}</svg><figcaption><b>${t}</b>${d}</figcaption></figure>`);
+const N='-66 0 132 100',WD='-125 0 250 116';
+// ---- 几个翅膀姿势
+const up={...WB,a1:34,a2:64,hA:82,out:90,inn:2,A0:-38,A1:-10,pl:.92,L:42},brake={...WB,a1:10,a2:24,hA:40,out:52,inn:-34,A0:-62,A1:-44,pl:1,L:44},half={...WB,a1:22,l1:30,a2:42,l2:36,hA:0,hl:22,out:4,inn:-52,A0:-46,A1:-52,pl:.8,L:38},dn={...WB,a1:-40,a2:-22,hA:-14,out:-6,inn:-62,A0:-98,A1:-66,pl:.92,L:44},fw={...WB,a1:-14,l1:27,a2:32,l2:30,hA:58,hl:20,out:72,inn:-14,A0:-72,A1:-34,pl:.74,L:38};
+const grip=f(40,-50,72,0),reach=f(43,-38,58,1),TP=[16,39,6];
+const X=0,Y=77;
+// ---- 背视图
+const vb='-70 -84 140 104';
+box('a',0,vb,'背对着我们','翅膀收在背上，翅尖搭到尾巴。爪子从身子两边露出来。',at(0,2,{wing:0,tail:[20,56,0],feet:grip}));
+box('a',0,vb,'头侧过一点','先露出一条眼睛边和半截嘴，看旁边的格子时用。',at(0,2,{wing:0,tail:[20,56,0],feet:grip,yaw:.45,hd:[2,1]}));
+box('a',0,vb,'头侧过去','整张侧脸，咽东西和张望时用。',at(0,2,{wing:0,tail:[20,56,0],feet:grip,yaw:.92,hd:[4,2]}));
+// ---- 侧面示意：左边那条竖的是巢
+const sideV=(o)=>{const D='#2F364B',R='#66729A',F2='#283046',leg=(d,c)=>`<path d="${d}" fill="none" stroke="#5E4E40" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#A08A78" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="${c}" fill="none" stroke="#5B606E" stroke-width="1.5" stroke-linecap="round"/>`;
+let c='';for(let y=3;y<76;y+=4.76)c+=`<path d="M-46 ${y-2.1}h13v4.2h-13z" fill="#E39A1F" stroke="#8A5516" stroke-width=".7"/>`;
+return`<path d="M-50 0H-28V-3H-50Z" fill="#A86E27"/>${c}<path d="${o.tail}" fill="none" stroke="${R}" stroke-width="8.6" stroke-linecap="round"/><path d="${o.tail}" fill="none" stroke="${F2}" stroke-width="7" stroke-linecap="round"/>${o.legs.map(l=>leg(...l)).join('')}<path d="${o.body}" fill="${D}" stroke="${R}" stroke-width="1.2" stroke-linejoin="round"/>${o.wing.map((d,i)=>`<path d="${d}" fill="${i?'#434E6E':'#333C56'}" stroke="${R}" stroke-width="1" stroke-linejoin="round"/>`).join('')}<g transform="translate(${o.h[0]} ${o.h[1]}) rotate(${o.h[2]})"><path d="M-9 -4L-25 2.6L-8 5Z" fill="#23262F" stroke="${R}" stroke-width=".9" stroke-linejoin="round"/><circle r="11.5" fill="${D}" stroke="${R}" stroke-width="1.2"/><path d="M2 -11Q7 -17 12 -17Q9 -13 9 -10Q14 -13 17 -11Q12 -8 11 -4" fill="${D}" stroke="${R}" stroke-width="1" stroke-linejoin="round"/><circle cx="-4" cy="-1.5" r="3.6" fill="#F6E7BE"/><circle cx="-4.8" cy="-1.3" r="2" fill="#16181F"/></g>`};
+const feather=(x,y,a0,a1,l0,l1,n1)=>{let o=`M${x} ${y}`,P=[];for(let i=0;i<=n1;i++){const t=i/n1,a=(a0+(a1-a0)*t)*PI/180,l=l0+(l1-l0)*t;P.push([x+Math.cos(a)*l,y-Math.sin(a)*l,x+Math.cos(a+.05)*l*.88,y-Math.sin(a+.05)*l*.88])}for(const p of P)o+=`L${p[2].toFixed(1)} ${p[3].toFixed(1)}Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${(p[0]*.99+x*.01).toFixed(1)} ${(p[1]+3).toFixed(1)}`;return o+'Z'};
+box('a',1,'-85 -16 190 126','从侧面看：碰到巢之前','示意图。身子立着，两条腿平平往前伸，趾头张开，爪尖冲着巢。尾巴并拢，往巢那边兜。',sideV({tail:'M29 84Q22 98 6 103',legs:[['M22 68L-2 60L-15 58M-15 58L-24 51M-15 58L-26 58M-15 58L-21 66','M-24 51q-4 -2 -5 1M-26 58q-4 0 -4.500 3M-21 66q-3 2 -1 4.500'],['M26 74L4 70L-10 71M-10 71L-19 65M-10 71L-21 72M-10 71L-16 79','M-19 65q-4 -2 -5 1M-21 72q-4 0 -4.500 3M-16 79q-3 2 -1 4.500']],body:'M22 30C38 28 48 46 44 64C42 78 36 90 27 90C16 88 8 72 9 54C10 40 14 32 22 30Z',wing:[feather(36,44,62,8,66,40,8)],h:[17,24,6]}));
+box('a',1,'-85 -16 190 126','从侧面看：挂稳','两脚钩住巢面往里拉，尾巴尖顶住巢的下沿往外撑。身子微微后仰，头离巢只有一嘴远，所以啄的时候不用大动。',sideV({tail:'M9 72Q4 90 -35 81',legs:[['M0 58L-14 54L-27 50M-27 50L-34 44M-27 50L-32 57','M-34 44q-3 1 -3 3.500M-32 57q-3 -1 -4 1'],['M2 64L-12 62L-27 60M-27 60L-34 54M-27 60L-32 67','M-34 54q-3 1 -3 3.500M-32 67q-3 -1 -4 1']],body:'M2 22C18 20 27 36 24 54C22 68 17 80 9 80C-2 79 -12 64 -12 46C-12 33 -7 24 2 22Z',wing:['M4 28C20 24 28 40 25 56C23 70 16 84 7 92C5 78 2 66 0 54C-2 42 -4 32 4 28Z','M4 28C18 26 24 38 21 50C16 58 6 56 1 48C-2 40 -2 32 4 28Z'],h:[-3,17,0]}));
+// ---- 新鲜
+box('b',1,WD,'1　刹住','快到巢前身子立起来，翅膀张开兜风。两只爪往前伸，趾头全张开。尾巴并拢，尖往巢那边弯，所以看着短了一截。',fresh()+sh(0,54,18,20,.16)+at(0,95,{wing:brake,tail:[14,34,9],feet:reach}));
+box('b',1,WD,'2　抓住','爪尖先钩进格子，趾头再扣紧。翅膀还举着，等脚吃住力才往下收。',fresh()+sh(2,50,19,26,.22)+at(X,Y+3,{wing:up,tail:[14,40,7],feet:grip}));
+box('b',0,N,'3　挂稳','翅膀收好，尾巴往前弯，尖顶住巢的下沿。两只脚加一条尾巴，三点撑住。',fresh()+sh(2,46,21,29,.26)+at(X,Y,{wing:0,tail:TP,feet:grip,yaw:.3,hd:[1,0]}));
+box('b',0,N,'4　啄','身子、脚、尾巴都不动，只有头往前探一点。嘴尖扎进格子，跟捡种子一样。',fresh([[30,29,5]])+sh(2,46,21,29,.26)+at(X,Y,{wing:0,tail:TP,feet:grip,yaw:.66,hd:[5,4],tilt:13,mo:3})+dots(33,30,6,HC));
+box('b',0,N,'5　咽下去','头回到原位，下巴只抬一点点，嘴里那一格滑进去。不再仰头朝天。',fresh([[30,29,5],[34,36,4]])+sh(2,46,21,29,.26)+at(X,Y,{wing:0,tail:TP,feet:grip,yaw:.84,hd:[2,-1],tilt:-7,mo:9,cell:'<path d="M-2.6 0L-1.3 -2.3H1.3L2.6 0L1.3 2.3H-1.3Z" fill="#E39A1F" stroke="#8A5516" stroke-width=".7"/>'}));
+box('b',1,WD,'6　吃完一块，拍一下翅膀','脚松开，身子只离开巢一点点，扑一下就落回原处，爪子重新抓牢。',fresh([[30,29,7],[34,36,5]])+sh(1,52,19,26,.18)+at(X,Y+3,{wing:half,tail:[18,42,4],feet:f(43,-42,62,.7),yaw:.3}));
+box('b',1,WD,'落稳，接着吃','回到第 3 步。啄过的格子空着，下一口换旁边一格。',fresh([[30,29,7],[34,36,5],[27,35,4]])+sh(2,46,21,29,.26)+at(X,Y,{wing:0,tail:TP,feet:grip,yaw:-.6,hd:[-4,3],tilt:9,mo:2}));
+// ---- 干巢
+const dl=L(1),dry=cr=>Bee.comb(dl,1,1,cr);
+const crack=(P)=>{let o='';for(const[x,y,a0]of P)for(let i=0;i<5;i++){let a=a0+i*1.26+rnd(-.2,.2),px=x,py=y;o+=`M${px} ${py}`;for(let k=0;k<4;k++){a+=rnd(-.7,.7);px+=Math.cos(a)*5;py+=Math.sin(a)*5;const e=dl.some(c=>Math.hypot(c.x-px,c.y-py)<3.2);if(!e)break;o+=`L${px.toFixed(1)} ${py.toFixed(1)}`}}return o};
+const top1=Bee.comb(dl.filter(c=>c.j==0),1,1);
+const parts=(seeds,mv)=>{const G=seeds.map(()=>[]);for(const c of dl){if(!c.j)continue;let b=0,m=1e9;seeds.forEach((s,i)=>{const d=Math.hypot(c.x-s[0],c.y-s[1]);if(d<m){m=d;b=i}});G[b].push(c)}return G.map((g,i)=>{if(!g.length)return'';const x=g.reduce((a,c)=>a+c.x,0)/g.length,y=g.reduce((a,c)=>a+c.y,0)/g.length,[dx,dy,r]=mv(x,y,i);return`<g transform="translate(${(x+dx).toFixed(1)} ${(y+dy).toFixed(1)}) rotate(${r.toFixed(0)})">${Bee.bit(g.map(c=>({...c,x:c.x-x,y:c.y-y})),1,1)}</g>`}).join('')};
+const SD=[[-38,12],[-14,10],[12,14],[38,12],[-30,30],[-6,28],[20,32],[40,28],[-16,48],[8,50],[-4,66],[24,52],[-26,52]];
+box('c',1,WD,'1　还是那样伸爪','跟新鲜的巢一模一样，它不知道巢已经脆了。',dry()+sh(0,54,18,20,.16)+at(0,95,{wing:brake,tail:[14,34,9],feet:reach}));
+box('c',1,WD,'2　爪尖一碰，碎了','裂纹从两只爪子底下炸开，巢一块块松脱。爪子还张着，什么都没抓到。',top1+parts(SD,(x,y,i)=>[x*.1+rnd(-1,1),2+Math.max(0,8-Math.abs(Math.abs(x)-21)*.3)+rnd(0,4),rnd(-9,9)])+dots(-26,62,12,DC,10,14)+dots(26,62,12,DC,10,14)+at(X,Y+9,{wing:up,tail:[20,38,4],feet:reach,hd:[0,-2]}));
+box('c',1,'-125 0 250 170','3　倒着扑翅膀退开','不落地。身子还立着，翅膀往前推风，把自己往后送。腿垂下来，尾巴张开刹住。它离我们近了，所以画大一点。',top1+parts(SD,(x,y,i)=>[x*.34+rnd(-3,3),58+rnd(-14,16)+y*.12,rnd(-70,70)])+dots(0,70,26,DC,60,60)+at(0,96,{wing:fw,tail:[70,42,0],feet:[{q:[-33,4],a:-118,op:.6},{q:[33,4],a:-62,op:.6}],fd:0,yaw:-.34,hd:[-1,-2]},.56));
+box('c',1,'-125 0 250 170','4　转身加速飞走','身子放平，转成平时的侧面飞行，往旁边飞出去。碎块这时候才落地。',top1+`<g transform="translate(${-FLY.x-40} ${-FLY.y+74})">${FLY.svg}</g>`+parts(SD,(x,y,i)=>[x*.62+rnd(-4,4),0,rnd(-70,70)]).replace(/translate\((\S+) (\S+)\)/g,(m,x)=>`translate(${x} ${(158+rnd(-4,3)).toFixed(1)})`));
+document.getElementById('bg').onclick=e=>{const l=document.body.classList.toggle('lit');e.target.textContent=l?'深色背景':'浅色背景'};
+}</script></body></html>

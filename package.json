@@ -1,0 +1,15 @@
+{
+  "name": "deskpet5-workspace",
+  "version": "5.2.0",
+  "private": true,
+  "description": "DeskPet 5.2 四季版 — Electron 桌面宠物小世界",
+  "scripts": {
+    "setup:tools": "npm --prefix tool ci",
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/start.mjs",
+    "pack:mac": "node scripts/pack.mjs mac",
+    "pack:win": "node scripts/pack.mjs win",
+    "pack:all": "node scripts/pack.mjs all",
+    "test:smoke": "python3 tests/smoke_ci.py"
+  }
+}

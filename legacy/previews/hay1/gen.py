@@ -1,0 +1,24 @@
+# 拼“草垛和烟头”动画预览：python3 previews/hay1/gen.py
+import os,json;os.chdir(os.path.dirname(os.path.abspath(__file__)))
+A=lambda f:open(f,encoding='utf8').read();P='../../src/parts/'
+g=A('../grass1/gen.py');css=g[g.index(':root{color-scheme'):g.index('.bd,#sc{')]
+SL=[('hs','稻草把多高','.7','2','.1',1.6),('bs','大草捆多粗','1','2.4','.1',1.6),('n','一次来几捆','1','8','1',5),('bu','散得多开','.4','1.8','.1',1),('bl','烟头多长','3','9','.5',4),('sm','烟多浓','.3','2','.1',.3),('nh','蚂蚱几只','1','4','1',2)]
+sl=''.join(f'<label for="r_{k}">{n}<output id="o_{k}"></output><input type="range" id="r_{k}" data-p="{k}" min="{a}" max="{b}" step="{s}" value="{v}"></label>' for k,n,a,b,s,v in SL);DEF=json.dumps({k:v for k,_,_,_,_,v in SL})
+B=lambda L:'<div class="g">'+''.join(f'<button id="{i}"'+(f' aria-pressed="{p}"' if p else '')+f'>{t}</button>' for i,t,p in L)+'</div>'
+t,f,n='true','false',None
+bt='<h2>扔哪种</h2>'+B([('k_any','抽卡',t),('k_mix','混着来',f),('k_sheaf','稻草把',f),('k_round','圆草捆',f),('k_square','方草捆',f)])+'<h2>怎么扔</h2>'+B([('t_all','一次来齐',n),('t_any','扔一捆',n),('t_burst','扔一捆：摔散',n),('t_half','扔一捆：散一半',n),('t_roll','扔一捆：不散，滚一段',n),('roll','蜗牛壳滚过来撞',n),('clear','清空',n)])+'<h2>拿大草捆砸</h2>'+B([('c_crow','乌鸦',n),('c_hop','蚂蚱',n),('c_sn','蜗牛',n),('c_cab','白菜',n),('c_worm','蚯蚓',n)])+'<h2>烟头</h2>'+B([('b_any','随手扔一个',n),('b_crow','朝乌鸦扔',n),('b_hop','朝蚂蚱扔',n),('b_sn','朝蜗牛扔',n),('b_hay','扔到草垛上',n)])+'<h2>台上</h2>'+B([('crow','乌鸦飞来站着',n),('crowh','乌鸦站到草垛上',n),('gust','刮一阵风',n),('grass','地上有枯草',t)])+'<h2>看法</h2>'+B([('v_all','看全景',t),('v_hay','拉近看草垛',f),('v_butt','拉近看烟头',f)])+B([('play','暂停',n),('slow','慢放',f),('bd','深色桌面',t),('bl','白色窗口',f),('bp','壁纸',f)])
+html='''<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>流火：草垛和烟头</title>
+<meta name="claude:search" content="桌宠 DeskPet 秋天的动画预览，可以上手玩：稻草把、圆草捆、方草捆从屏幕边扔进来，有的摔散，有的散一半，有的滚两圈停住；还能拎起来摔。烟头也从边上飞进来，带火星和一缕细烟，乌鸦、蚂蚱、蜗牛会躲开。">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+'''+css.replace('h2{font-size:21px;margin:40px 0 4px}','h2{font-size:18px;margin:22px 0 0}')+'''
+#bx{position:relative;height:clamp(300px,50vh,480px);background:#262a2e;overflow:hidden}body[data-bg=l] #bx{background:#fff;box-shadow:inset 0 -1px var(--ln)}body[data-bg=p] #bx{background:linear-gradient(#7FA6B8,#C9B79C 62%,#8C8A6B)}#bx>*{position:absolute;inset:0;width:100%;height:100%}#c2,#bx svg{pointer-events:none}#cv{touch-action:manipulation}
+.g{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}button{font:inherit;font-size:15px;min-height:44px;padding:0 15px;border:1px solid var(--ln);border-radius:10px;background:none;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#a3551f;border-color:#a3551f;color:#fff}button:focus-visible,input:focus-visible{outline:3px solid #e0a04a;outline-offset:2px}
+#say{margin:0 0 4px;min-height:1.6em;color:var(--ink)}#sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 26px;margin-top:10px}label{font-size:15px;display:block}output{float:right;color:var(--mu);font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:30px;accent-color:#a3551f;display:block}
+</style></head><body data-bg="d"><div id="bx"><canvas id="cv" role="img" aria-label="枯草地上的草垛、烟头、白菜、蜗牛、蚂蚱和乌鸦"></canvas><svg id="s1" aria-hidden="true"><g id="un"></g><g id="hd"></g><g id="sa"></g><g id="a1"></g><g id="hh"></g><g id="ov"></g><g id="hp"></g></svg><canvas id="c2" aria-hidden="true"></canvas></div>
+<main><h1>草垛和烟头</h1><p id="say"></p><p>按住草垛能拎起来，松手就摔，摔得重会散。散开的稻草也能一根根捡。</p>
+'''+bt+'<h2>可以调的数</h2><div id="sl">'+sl+'</div><div class="g"><button id="copy">复制这组数</button><button id="reset">恢复默认</button></div></main>\n'
+G=A('../crow12/gen.py');ns={'__file__':os.path.abspath('../crow12/gen.py')};exec(G[:G.index('SL=[')],ns);os.chdir(os.path.dirname(os.path.abspath(__file__)));host=ns['host'].replace("WinAct.stop();me.y=GY}const f=","WinAct.stop();if(!PL.hi)me.y=GY}const f=").replace("WinAct.stop();me.y=GY;const L=PL[k]()","WinAct.stop();if(!PL.hi)me.y=GY;const L=PL[k]()").replace('PL.stand=()=>',"PL.hay=()=>{const T=PL.T;return[()=>{PL.hi=1;return wrapF(fly(inW(T.x),GY-T.h,'stand'),'飞到草垛上')},()=>idle(7),()=>PL.out()[0](),()=>{const j=PL.out()[1]();const e=j.end;j.end=()=>{PL.hi=0;me.y=GY;e&&e()};return j}]};{const o=PL.out;PL.out=()=>{const L=o();const f=L[1];return[L[0],()=>{const j=f(),e=j.end;j.end=()=>{PL.hi=0;e&&e()};return j}]}}PL.scared=()=>[()=>PL.out()[1]()];PL.stand=()=>").replace('let selfGo=1;',A(P+'crhop.js')+'let selfGo=1;').replace('A:WinAct,doit','A:WinAct,Hop:CrHop,doit')
+esc=lambda s:s.replace('</script','<\\/script')
+for x in('../rain4/snail.js',P+'grass.js',P+'hopper.js',P+'turf.js',P+'hopw.js',P+'bale.js',P+'hay.js',P+'butt.js','../summer1/crowstub.js','@','../../src/cabbage.js','page.js'):html+='<script>\n'+esc(host if x=='@' else A(x)).replace('__DEF__',DEF)+'\n</script>\n'
+open('index.html','w',encoding='utf8').write(html+'</body></html>\n');print(len(html)//1024,'KB')

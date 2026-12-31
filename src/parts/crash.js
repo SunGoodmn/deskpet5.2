@@ -1,0 +1,6 @@
+// ================== 乌鸦翻焦土（秋，火灭以后） ==================
+// 写法同 crhop.js。走过去 → 歪头看看 → 嘴插进灰里左右拨几下 → 抬头 → 换个地方再拨。拨起来的灰由 CrAsh.fling(x,往哪边) 画。
+const CrAsh=(()=>{const PI=Math.PI,sin=Math.sin,LX=62;let fling=()=>{};const idle=t=>J(t,(u,t1,s)=>{msg='站着看看';body(s,UP);const k=sin(u*PI*2);s.ps=(k>0?-40:55)*Math.abs(k);s.ey=.3});
+const look=()=>J(1.1,(u,t,s)=>{msg='歪头看看焦土';const e=ease(u*6)*ease((1-u)*6);body(s,UP);s.ro=-34*e;s.ps=-26*e;s.R=9*e;s.ey=.9*e;s.ex=.3*e});
+const rake=()=>{const N=4,D=.52;return J(N*D+.12,(u,t,s,dt)=>{msg='用嘴翻焦土';const i=Math.min(N-1,Math.floor(t/D)),z=(t-i*D)/D,sg=i%2?1:-1,y=H-1.5,A0=reach(LX+13*sg,H-16),A1=reach(LX+9*sg,y),A2=reach(LX-14*sg,y-1),A=z<.26?lerp(i?reach(LX,H-12):{P:-3,x:37,y:-109,R:2},A0,ease(z/.26)):z<.38?lerp(A0,A1,ease((z-.26)/.12)):z<.68?lerp(A1,A2,ease((z-.38)/.3)):lerp(A2,i==N-1?UP:reach(LX,H-12),ease((z-.68)/.32));body(s,A);s.k=.05;s.ey=.8;s.ro=-14*sg*sin(PI*cl((z-.34)/.4));s.tail+=4*sin(z*2*PI);if(z>.36&&z<.7&&Math.floor(t*30)!==Math.floor((t-dt)*30)){const p=inBeak(s,1);fling(p[0],-sg*face)}})};
+return{set fling(f){fling=f},plan(x,n=3){const d=x>ww/2?1:-1,L=[...goSide(inW(x-d*30),d,'火灭了，回来看看')];for(let i=0;i<n;i++){L.push(look,rake,()=>idle(.7));if(i<n-1)L.push(()=>walk(inW(me.x+face*(26+Math.random()*30))))}L.push(()=>idle(1.5));return L}}})();

@@ -1,0 +1,50 @@
+// 菜淋雨：水珠沿叶面往低处滚、被打到的地方局部轻颤、花茎晃、大雨掉瓣、枯茎打断。原点在菜根，P 单位 = 1 棵菜高
+const Veg=(()=>{const {sin,cos,PI,min,max,abs,sqrt,floor,hypot,exp}=Math,cl=v=>max(0,min(1,v)),ez=u=>{u=cl(u);return u*u*(3-2*u)},mix=(a,b,u)=>a+(b-a)*u,rnd=(a=0,b=1)=>a+Math.random()*(b-a),P=100,WD=440,UP=300,DN=12;
+const D={jig:1,rad:9,hit:1,num:1,spd:1,sway:1,pet:1},B={op:.54,lens:.8,hi:.4,size:.85,trail:.6,num:1.7,grow:.8,spd:1,stick:1.2,spl:.7,sa:.55};
+let X=0,o=null,ref=null,k=2,sp=null,cur=null,wq=-1,G=[],out=[],bd=[],fall=[],jl=[],pt=[],sd=[],wet=0,T=0,kind='cabbage',st='full',br=null,heavyT=0,tips=[];
+const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=max(1,Math.ceil(w));c.height=max(1,Math.ceil(h));return c};
+function render(full=1){if(!sp||sp.width!==Math.ceil(WD*k)||full)sp=cvs(WD*k,(UP+DN)*k);const g=sp.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,sp.width,sp.height);g.setTransform(k,0,0,k,WD/2*k,UP*k);const q={...o,grids:[]};if(br)Object.assign(q,{brk:{a:br.a,dry:1,up:1,low:1},rel:br.rel,bx:0});tips=Cabbage.drawPlant(g,q);G=q.grids;
+ out=G.map(L=>{const e=[],g=L.g,p=q=>e.push([q[3],q[4]]);for(let i=0;i<=L.NS;i++)p(g[i][0]);for(let i=1;i<=L.NU;i++)p(g[L.NS][i]);for(let i=L.NS-1;i>=0;i--)p(g[i][L.NU]);let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const v of e){a=min(a,v[0]);c=max(c,v[0]);b=min(b,v[1]);d=max(d,v[1])}return{e,b:[a,b,c,d]}});wq=-1}
+const set=(kd,s,r)=>{kind=kd;st=s;ref=r;o={...r[kd+'_'+s]};br=null;heavyT=0;bd=[];fall=[];jl=[];pt=[];sd=[];wet=0;render()};
+const scale=v=>{v=min(6,Math.ceil(v*2)/2);if(v!==k){k=v;if(o)render()}};
+const inside=(L,x,y)=>{const b=L.b;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])return false;let c=false;const e=L.e;for(let i=0,j=e.length-1;i<e.length;j=i++)if((e[i][1]>y)!==(e[j][1]>y)&&x<(e[j][0]-e[i][0])*(y-e[i][1])/(e[j][1]-e[i][1])+e[i][0])c=!c;return c};
+const hid=(n,x,y)=>{for(let i=n+1;i<out.length;i++)if(inside(out[i],x,y))return true;return false};
+// 叶面上一点：前三个是立体坐标，后两个是画面坐标
+const at=(n,s,u)=>{const L=G[n],f=cl(s)*L.NS,h=(max(-1,min(1,u))+1)/2*L.NU,i=min(L.NS-1,floor(f)),j=min(L.NU-1,floor(h)),a=f-i,b=h-j,g=L.g,A=g[i][j],B=g[i][j+1],C=g[i+1][j],E=g[i+1][j+1];return[0,1,2,3,4].map(q=>(A[q]*(1-b)+B[q]*b)*(1-a)+(C[q]*(1-b)+E[q]*b)*a)};
+function step(d){T+=d;const I=Rain.inten(X),K=Rain.K,on=I>.03?I:0;wet=cl(wet+(on?on*.4:-.03)*d);K.sa=B.sa;
+ // 雨点落在看得见的叶面上
+ let n=G.length?on*(.35+K.dens*.65)*d*120:0;while(n>0){if(Math.random()<n){const L=Math.random()*G.length|0,s=rnd(.18,.97),u=rnd(-.92,.92),p=at(L,s,u);if(!hid(L,p[3],p[4])){if(Math.random()<B.spl)Rain.spit(X+p[3],-p[4],Math.random()<.35?2:1,.55,0,1,-p[4]-4);if(jl.length<16&&Math.random()<.34*D.hit)jl.push({x:p[3],y:p[4],t:0,a:rnd(.55,1.15)*mix(.8,1.35,K.size),f:rnd(30,42)});
+   if(bd.length<(7+13*K.size)*B.num*D.num&&Math.random()<.2*B.num*D.num)bd.push({n:L,s,u,r:rnd(.75,1.2),m:Math.random()<.35?rnd(.9,1.25):rnd(1.5,2.2),v:0,w:rnd(.1,1.2),al:0,q:[]})}}n--}
+ for(const b of bd){b.r=min(max(b.m,b.r),b.r+on*.42*d*B.grow);const p=at(b.n,b.s,b.u);b.p=p;const h=b.s<.05||hid(b.n,p[3],p[4]);b.al+=((h?0:1)-b.al)*min(1,d*9);if(h&&b.al<.06){b.x=1;continue}
+  if((b.w-=d*(on?(b.r>1.35?1.8:1):b.r>1.7?.4:b.r>1.3?.12:0))<0){// 沿着叶面最陡的方向往下
+   const e=.02,a1=at(b.n,b.s+e,b.u),a0=at(b.n,b.s-e,b.u),c1=at(b.n,b.s,b.u+.06),c0=at(b.n,b.s,b.u-.06),Ts=[0,1,2].map(i=>(a1[i]-a0[i])/(2*e)),Tu=[0,1,2].map(i=>(c1[i]-c0[i])/.12),ls=Ts[0]**2+Ts[1]**2+Ts[2]**2+1e-6,lu=Tu[0]**2+Tu[1]**2+Tu[2]**2+1e-6;let ds=-Ts[2]/ls,du=-Tu[2]/lu;const m=[0,1,2].map(i=>ds*Ts[i]+du*Tu[i]),sl=hypot(...m);
+   if(sl<.1){b.v*=exp(-d*4);b.z=(b.z||0)+d;if(b.z>5)b.r-=d*.6;if(b.r<.4)b.x=1}else{b.v=min(34,b.v+(20*sl+7)*d*b.r*D.spd);const q=b.v*d*D.spd*B.spd/P/sl;b.s+=ds*q;b.u+=du*q;if(Math.random()<d*1.7*B.stick&&b.v>7){b.w=on?rnd(.08,.5)*B.stick:rnd(.3,.9);b.v=0}}
+   if(b.s>.985||abs(b.u)>.985){b.x=1;if(b.al>.4)fall.push({n:b.n,x:p[3],y:p[4],v:b.v*.5,r:b.r})}else if(b.s<.05)b.x=1}
+  b.q.push([p[3],p[4],T]);while(b.q.length&&T-b.q[0][2]>.45)b.q.shift();
+  for(const c of bd)if(c!==b&&c.p&&!c.x&&c.n===b.n&&hypot(c.p[3]-p[3],c.p[4]-p[4])<(b.r+c.r)*.62){b.r=min(2.4,Math.cbrt(b.r**3+c.r**3));c.x=1;b.w=0}}
+ bd=bd.filter(b=>!b.x);
+ for(const f of fall){f.v+=620*d;f.y+=f.v*d;const g=Rain.deep(X+f.x);if(-f.y<=g){f.x0=1;Rain.hit(X+f.x,0);if(g>.7)Rain.ring(X+f.x,0)}}fall=fall.filter(f=>!f.x0);
+ for(const j of jl)j.t+=d;jl=jl.filter(j=>j.t<.42);
+ // 大雨掉花瓣
+ if(st=='bloom'&&on&&K.size>=.7&&Math.random()<d*.85*D.pet*on*1.6){const y=-rnd(130,225);pt.push({x:rnd(-26,26)+bend(-y),y,vx:rnd(-14,14),r:rnd(0,6),w:rnd(-5,5),p:rnd(0,6),t:0,g:0})}
+ for(const p of pt){p.t+=d;if(!p.g){p.x+=(p.vx+16*sin(p.t*4+p.p))*d;p.y+=(56+26*sin(p.t*5.1+p.p))*d;p.r+=p.w*d;if(-p.y<=Rain.deep(X+p.x)+.8){p.g=1;p.t=0;p.r=rnd(-.2,.2);if(Rain.deep(X+p.x)>.7)Rain.ring(X+p.x,0)}}else{const h=Rain.deep(X+p.x);p.y=-h-.8;if(h>.7)p.x+=1.6*sin(T*.8+p.p)*d}}pt=pt.filter(p=>!p.g||p.t<26);
+ // 枯茎：大雨里撑一会儿就断
+ if(st=='dry'&&K.size>=.7&&on>.2&&!br&&(heavyT+=d)>3.2)snap();
+ if(br){br.t+=d;if(br.on){br.av+=(11*sin(min(br.a,PI*.62)/.62*.5)+3)*d;br.a+=br.av*d;if(br.a>2.05){br.a=2.05;br.av*=-.28;if(++br.b>3)br.on=0}br.rel=min(1,br.t/.7);render(0)}for(const s of sd)if(!s.g){s.v+=(s.l?70:620)*d;if(s.l)s.v=min(s.v,60);s.y+=s.v*d;s.x+=s.u*d;s.u*=1-d;if(-s.y<=Rain.deep(X+s.x)*.3+2){s.g=1;s.y=-2;if(!s.l&&s.v>200&&!s.b){s.b=1;s.g=0;s.v=-70;s.u*=.5}}}if(br.t>16&&HOLD.on)set(kind,st,ref)}}
+const HOLD={on:true};
+function snap(){br={a:.2,av:2.2,t:0,b:0,on:1,rel:0};const L=[...tips].filter(t=>t.h!=null);for(let i=0;i<18;i++){const t=L.length?L[Math.random()*L.length|0]:{x:rnd(-20,20),y:-rnd(120,210)};sd.push({x:t.x,y:t.y,v:rnd(-70,20),u:rnd(-60,60),l:kind=='lettuce',r:rnd(0,6)})}}
+const bend=h=>h<70||st=='full'?0:D.sway*mix(.6,7,cl((Rain.K.size-.1)/.9))*cl(Rain.inten(X)*1.5)*(sin(T*2.3)+.5*sin(T*3.7+1)+.3*sin(T*6.1))*.7*((h-70)/180)**1.5;
+// ---- 画 ----
+let mk=null,tmp=null;
+function draw(g,H){const q=Math.round(wet*8);if(q!==wq){wq=q;if(!cur||cur.width!==sp.width||cur.height!==sp.height)cur=cvs(sp.width,sp.height);const c=cur.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(sp,0,0);if(q){c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(10,44,40,${(q/8*.2).toFixed(3)})`;c.fillRect(0,0,cur.width,cur.height)}}
+ g.save();g.translate(X,H);const hB=70;if(st=='full')g.drawImage(cur,-WD/2,-UP,WD,UP+DN);else{g.drawImage(cur,0,(UP-hB)*k,cur.width,(hB+DN)*k,-WD/2,-hB,WD,hB+DN);for(let h=hB;h<UP-1;h+=2){const y=UP-h-2;g.drawImage(cur,0,y*k,cur.width,2*k+1,-WD/2+bend(h+1),-h-2,WD,2+1/k)}}
+ // 局部轻颤：把雨点砸到的那一小块挪一点点，边上渐隐
+ const R=D.rad,S=Math.ceil(R*2*k);if(D.jig>0&&jl.length){if(!mk||mk.width!==S){mk=cvs(S,S);tmp=cvs(S,S);const c=mk.getContext('2d'),r=c.createRadialGradient(S/2,S/2,S*.14,S/2,S/2,S/2);r.addColorStop(0,'#000');r.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=r;c.fillRect(0,0,S,S)}const c=tmp.getContext('2d');for(const j of jl){const y=1.15*D.jig*j.a*exp(-j.t*9)*sin(j.t*j.f+.3);if(abs(y)<.04)continue;c.globalCompositeOperation='copy';c.drawImage(cur,(j.x+WD/2-R)*k,(j.y+UP-R)*k,S,S,0,0,S,S);c.globalCompositeOperation='destination-in';c.drawImage(mk,0,0);g.drawImage(tmp,j.x-R,j.y-R+y,R*2,R*2)}}
+ for(const b of bd){if(!b.p)continue;g.globalAlpha=b.al;if(b.v>4&&b.q.length>2){g.strokeStyle=`rgba(225,241,248,${B.trail*.55})`;g.lineWidth=b.r*.8*B.size;g.lineCap='round';g.beginPath();b.q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}drop(g,b.p[3],b.p[4],b.r,min(1,b.v/24))}g.globalAlpha=1;
+ for(const f of fall)if(!hid(f.n,f.x,f.y))drop(g,f.x,f.y,f.r*.85,1);
+ for(const p of pt){g.save();g.globalAlpha=p.g?cl((26-p.t)/5):1;g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle='#fad628';g.strokeStyle='#c4920e';g.lineWidth=.45;g.beginPath();g.ellipse(0,0,3.2,p.g?1.2:1.1+.9*abs(sin(p.t*6+p.p)),0,0,7);g.fill();g.stroke();g.restore()}
+ for(const s of sd){g.save();g.translate(s.x,s.y);if(s.l){g.strokeStyle='rgba(245,248,246,.9)';g.lineWidth=.7;g.beginPath();for(let i=-2;i<=2;i++){g.moveTo(0,-3);g.lineTo(sin(i*.35)*6,-3-cos(i*.35)*5)}g.stroke();g.fillStyle='#8d7650';g.beginPath();g.ellipse(0,-1,1,2.6,0,0,7);g.fill()}else{g.fillStyle='#8a4f2a';g.strokeStyle='#4f2c14';g.lineWidth=.5;g.beginPath();g.arc(0,0,2.1,0,7);g.fill();g.stroke()}g.restore()}
+ g.restore()}
+function drop(g,a,b,r0,st){const r=r0*B.size,rx=r*(1-.12*st),ry=r*(1+.32*st);g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fillStyle=`rgba(205,230,242,${B.op})`;g.fill();const q=g.createLinearGradient(0,b-ry,0,b+ry);q.addColorStop(0,`rgba(12,30,14,${.5*B.lens})`);q.addColorStop(.45,`rgba(12,30,14,${.08*B.lens})`);q.addColorStop(.6,'rgba(240,255,225,0)');q.addColorStop(1,`rgba(240,255,225,${.8*B.lens})`);g.fillStyle=q;g.fill();g.fillStyle=`rgba(255,255,255,${B.hi})`;g.beginPath();g.ellipse(a-rx*.34,b-ry*.42,rx*.2,ry*.16,-.5,0,7);g.fill()}
+const say=()=>{const r=Rain.R,s=Rain.K.size;if(!r)return wet>.05?'雨停了，叶子上还挂着水珠':'没下雨';if(br)return br.t<1?'“咔”，枯花茎被大雨打断了':'种子撒了一地';if(st=='bloom')return s<.34?'小雨，花几乎不动':s<.7?'中雨，花轻轻晃':'大雨，花瓣一片片掉下来';if(st=='dry')return s>=.7?'枯花茎在大雨里撑着':'枯花茎晃两下，断不了';return'雨点打得叶面轻轻颤，水珠顺着叶子滚下来'};
+return{D,HOLD,set,step,draw,say,scale,snap,get X(){return X},set X(v){X=v},get n(){return[bd.length,jl.length,pt.length,fall.length]},get bd(){return bd},get br(){return br},get st(){return st}}})();

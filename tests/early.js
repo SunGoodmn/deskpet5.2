@@ -1,0 +1,1 @@
+const fs=require('fs');module.exports=async T=>{const{wait}=T;const f=process.env.UD+'/world.json';T.W().sim.webContents.reload();await T.desk.pet.flush();await wait(200);console.log('没读完就存，菜还在',JSON.parse(fs.readFileSync(f)).plants.length)};

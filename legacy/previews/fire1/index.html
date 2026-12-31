@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>流火：火</title>
+<meta name="claude:search" content="桌宠 DeskPet 秋天的火，可以上手玩：点哪儿哪儿着。火苗、热浪、黑烟都是按热气怎么流算出来的，薄草一扫而过，草捆烧得久、冒黑烟，枫叶会被吸进火里。">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--ink:light-dark(#1c211d,#e9ede6);--mu:light-dark(#5a655b,#a3ada2);--ln:light-dark(#d5dbd2,#363c3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:0 auto;padding:0 18px 56px}h1{font-size:30px;line-height:1.2;margin:22px 0 6px}h2{font-size:18px;margin:22px 0 0}h3{font-size:16px;margin:20px 0 8px}p{margin:0 0 12px;color:var(--mu);max-width:46em}
+
+#bx{position:relative;height:clamp(320px,56vh,540px);background:#262a2e;overflow:hidden}body[data-bg=l] #bx{background:#fff;box-shadow:inset 0 -1px var(--ln)}body[data-bg=p] #bx{background:linear-gradient(#7FA6B8,#C9B79C 62%,#8C8A6B)}#bx>*{position:absolute;inset:0;width:100%;height:100%}#c2{pointer-events:none}#fc{touch-action:manipulation;cursor:crosshair}
+.g{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}button{font:inherit;font-size:15px;min-height:44px;padding:0 15px;border:1px solid var(--ln);border-radius:10px;background:none;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#a3551f;border-color:#a3551f;color:#fff}button:focus-visible,input:focus-visible{outline:3px solid #e0a04a;outline-offset:2px}
+#say{margin:0 0 4px;min-height:1.6em;color:var(--ink)}#sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 26px;margin-top:10px}label{font-size:15px;display:block}output{float:right;color:var(--mu);font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:30px;accent-color:#a3551f;display:block}
+</style></head><body data-bg="d"><div id="bx"><canvas id="fc" role="img" aria-label="枯草和草捆在烧"></canvas><canvas id="c2" aria-hidden="true"></canvas></div>
+<main><h1>火</h1><p id="say"></p><p>点一下草，点哪儿哪儿着。</p>
+<h2>烧什么</h2><div class="g"><button id="s_thin" aria-pressed="false">薄薄一层枯草</button><button id="s_sheaf" aria-pressed="false">稻草把</button><button id="s_pile" aria-pressed="false">一堆散草</button><button id="s_round" aria-pressed="true">圆草捆</button><button id="s_square" aria-pressed="false">方草捆</button><button id="s_many" aria-pressed="false">一起烧</button></div><div class="g"><button id="again">重来</button><button id="b_butt">扔个烟头</button><button id="b_leaf">吹来几片枫叶</button></div><h2>风</h2><div class="g"><button id="w0" aria-pressed="true">没风</button><button id="wl" aria-pressed="false">往左吹</button><button id="wr" aria-pressed="false">往右吹</button></div><h2>看法</h2><div class="g"><button id="z1" aria-pressed="true">看全景</button><button id="z2" aria-pressed="false">拉近</button><button id="play">暂停</button><button id="slow" aria-pressed="false">慢放</button><button id="bd" aria-pressed="true">深色桌面</button><button id="bl" aria-pressed="false">白色窗口</button><button id="bp" aria-pressed="false">壁纸</button></div><h2>可以调的数</h2><div id="sl"><label for="r_fh">火多高<output id="o_fh"></output><input type="range" id="r_fh" data-p="fh" min=".4" max="2" step=".05" value="0.75"></label><label for="r_red">多红<output id="o_red"></output><input type="range" id="r_red" data-p="red" min="0" max="1" step=".05" value="0"></label><label for="r_pa">多淡<output id="o_pa"></output><input type="range" id="r_pa" data-p="pa" min="0" max="1" step=".05" value="0.5"></label><label for="r_br">多亮<output id="o_br"></output><input type="range" id="r_br" data-p="br" min=".4" max="1.5" step=".05" value="0.6"></label><label for="r_sp">蔓延多快<output id="o_sp"></output><input type="range" id="r_sp" data-p="sp" min=".3" max="3" step=".1" value="1"></label><label for="r_la">草捆烧多久<output id="o_la"></output><input type="range" id="r_la" data-p="la" min=".3" max="3" step=".1" value="1"></label><label for="r_so">黑烟多浓<output id="o_so"></output><input type="range" id="r_so" data-p="so" min="0" max="2.5" step=".1" value="0.3"></label><label for="r_wh">白烟多浓<output id="o_wh"></output><input type="range" id="r_wh" data-p="wh" min="0" max="2.5" step=".1" value="1"></label><label for="r_sh">热浪多强<output id="o_sh"></output><input type="range" id="r_sh" data-p="sh" min="0" max="2.5" step=".1" value="0.3"></label><label for="r_pu">往火里吸多强<output id="o_pu"></output><input type="range" id="r_pu" data-p="pu" min="0" max="2.5" step=".1" value="0.8"></label><label for="r_as">灰多厚<output id="o_as"></output><input type="range" id="r_as" data-p="as" min="0" max="2.5" step=".1" value="1.6"></label></div><div class="g"><button id="copy">复制这组数</button><button id="reset">恢复默认</button></div></main>
+<script>
+// ================== 草和野菜（夏）：每片叶子、每根茎、每片花瓣、每粒种子都是单独一个零件 ==================
+// 单位 50 = 1 厘米，5 = 1 毫米。y 往下为正，植株根在 (0,0)。
+// 一片叶子 = {x,y 根的位置, a 朝向, len 长, w 半宽, cv 弯多少（正 = 往自己那边垂下去）, fl 侧过来多少 0–1, sh 叶形, c 颜色, bite 被啃掉多少 0–1}
+// 动画以后只要改这些数，不用换图。
+const Gs=(()=>{const{sin,cos,PI,abs,min,max,sqrt,floor,hypot,atan2}=Math,cl=(v,a=0,b=1)=>min(b,max(a,v)),mix=(a,b,u)=>a+(b-a)*u,ez=u=>{u=cl(u);return u*u*(3-2*u)};
+const hs=(i,j=0)=>{const v=sin(i*41.31+j*17.77+1.7)*43758.5453;return v-floor(v)},rg=(i,j,a,b)=>a+hs(i,j)*(b-a);
+// [正面, 背光那半, 边线, 叶脉]
+const C={g0:['#5E9A3C','#4B8431','#33611F','#9CC874'],g1:['#79B24A','#639B3B','#3F7326','#B4D98A'],g2:['#94C45C','#7CAE49','#50842F','#CBE6A2'],g3:['#4C8537','#3E722D','#2A541D','#86B566'],
+ dan:['#5F9A45','#4C8437','#2F5C23','#C6D99A'],ixe:['#7DAE7C','#67986A','#3F6C48','#CFE3C4'],fle:['#86B456','#6E9C44','#47722B','#C8E09E'],she:['#6BA350','#568C40','#35642A','#C3DDA0'],fer:['#7DB54A','#659D3A','#3E7024','#BFDD8C']};
+// ---------- 枯黄 ----------
+// 草：一片草叶只有一种颜色，枯多少看有几片变了（y0 刚黄 → y1 草黄 → y2 褐）。野菜：整株连着变，和白菜一样。
+Object.assign(C,{y0:['#C2B84E','#A59A3C','#6E6526','#E2DA8E'],y1:['#D2B066','#B5924C','#7A5E2C','#EBD49A'],y2:['#A87F4A','#8C6638','#5B4122','#CBA673'],y3:['#BFA36C','#A08551','#6A5430','#E0CB9C']});
+let DR=0;const HX=new Map,hx=h=>{let v=HX.get(h);if(!v)HX.set(h,v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));return v},dye=(h,d=DR)=>{if(d<=0||typeof h!='string'||h[0]!='#'||h.length!=7)return h;const c=hx(h),l=(c[0]*.35+c[1]*.55+c[2]*.1)/150,y=[208,180,84].map(v=>v*min(1.2,mix(.5,l,.8))),b=[158,120,76].map(v=>v*min(1.25,mix(.45,l,.85))),p=ez(d/.55),q=ez((d-.42)/.58);return'#'+c.map((v,i)=>Math.round(min(255,mix(mix(v,y[i],p),b[i],q))).toString(16).padStart(2,'0')).join('')},dyes=a=>DR>0&&Array.isArray(a)?a.map(h=>dye(h)):a;
+// 一片叶子枯到 d：先塌、再变窄、尖上卷起来
+const limp=(l,d)=>{if(d<=0)return l;const s=cos(l.a)>=0?1:-1,q=ez(d),dn=s>0?-.02:-PI+.02;return{...l,a:mix(l.a,dn,q*.72),cv:mix(l.cv||0,-.45,q),dir:l.dir??s,len:l.len*(1-.2*q),w:l.w*(1-.42*q),s:.35*q*(hs(l.id||1,77)-.5)*2}};
+// ---------- 叶形：一侧的轮廓 [沿叶子的位置, 半宽]，两侧各走一遍 ----------
+const lobes=(L,base,end)=>[...base,...L.flatMap(([a,b,h,back,s])=>[[a,s],[a-back,h],[mix(a,b,.45)-back*.35,h*.8],[b,s*1.15]]),...end];
+const SH={
+ blade:[[0,.62],[.15,.9],[.45,1],[.75,.74],[.92,.32],[1,0]],
+ // 蒲公英：裂片尖朝叶根倒着长，顶上一块大三角
+ dan:lobes([[.24,.32,.42,.05,.17],[.37,.47,.62,.06,.2],[.52,.62,.84,.07,.24]],[[0,.15],[.12,.12],[.2,.15]],[[.68,.3],[.63,1.02],[.78,.86],[.9,.5],[1,0]]),
+ // 苦荬菜：细长，靠近根的地方有几个小齿
+ ixe:lobes([[.26,.33,.62,.02,.42],[.42,.48,.74,.02,.56]],[[0,.26],[.15,.3]],[[.6,.8],[.78,.68],[.92,.32],[1,0]]),
+ // 一年蓬：根上的叶子像勺子，有柄，边上粗齿；茎上的叶子窄长
+ fleB:lobes([[.46,.54,.72,-.02,.6],[.58,.66,.98,-.02,.84],[.7,.78,.96,-.02,.8]],[[0,.13],[.2,.13],[.34,.3]],[[.84,.68],[.94,.36],[1,0]]),
+ fleS:lobes([[.4,.47,1,-.03,.84],[.58,.65,.86,-.03,.7]],[[0,.3],[.2,.72]],[[.8,.42],[1,0]]),
+ // 荠菜：一对对小裂片，顶上那片最大最圆
+ she:lobes([[.2,.27,.4,-.01,.13],[.31,.39,.54,-.01,.14],[.43,.51,.68,-.01,.16],[.55,.63,.82,-.01,.18]],[[0,.12],[.14,.1]],[[.67,.22],[.7,.8],[.8,1],[.91,.8],[.98,.36],[1,0]]),
+ // 荠菜茎上的叶子：箭头形，根部两个耳朵抱着茎
+ sheS:[[.1,.2],[-.08,.95],[.06,1],[.3,.78],[.7,.4],[1,0]],
+ // 蕨的小羽片：两边圆波浪
+ pin:[[0,.4],[.06,.95],[.16,1],[.22,.66],[.3,.94],[.4,.88],[.46,.56],[.54,.78],[.63,.7],[.69,.42],[.77,.56],[.86,.42],[.94,.24],[1,0]]};
+const SMOOTH={blade:1,ixe:0,pin:1,sheS:1};
+// 叶子和茎的中线：从根走到尖，边走边弯
+const N=14;function spine(l){const P=[],s=l.dir??(cos(l.a)>=0?1:-1);let x=l.x||0,y=l.y||0;for(let i=0;i<=N;i++){const u=i/N,a=l.a+s*(l.cv||0)*u**1.35+(l.bd||0)*u**1.2+(l.kk&&u>l.kk[0]?l.kk[1]*min(1,(u-l.kk[0])*N):0)+(l.s||0)*sin(u*PI*2);P.push([x,y,a]);x+=cos(a)*l.len/N;y+=sin(a)*l.len/N}return P}
+const on=(P,u)=>{const k=cl(u)*N,i=min(N-1,floor(k)),f=k-i,A=P[i],B=P[i+1];return[mix(A[0],B[0],f),mix(A[1],B[1],f),mix(A[2],B[2],f)]};
+const off=(P,u,v)=>{const p=on(P,u),e=u<0?u*30/N:0;return[p[0]-sin(p[2])*v+cos(p[2])*e,p[1]+cos(p[2])*v+sin(p[2])*e]};
+const poly=(g,L,smooth,close=1)=>{g.beginPath();if(smooth){const n=L.length;g.moveTo(...L[0]);for(let i=1;i<n-1;i++)g.quadraticCurveTo(...L[i],(L[i][0]+L[i+1][0])/2,(L[i][1]+L[i+1][1])/2);g.lineTo(...L[n-1])}else L.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));if(close)g.closePath()};
+function leaf(g,l){if(l.len<.3)return;const P=spine(l),S=SH[l.sh||'blade'],c=dyes(C[l.c]||l.c||C.g1),fl=l.fl??1,sd=l.id||1,lw=l.lw??.32,cut=1-(l.bite||0);
+ const side=(e,k)=>S.filter(p=>p[0]<=cut+.001).map(([u,h],i)=>off(P,u,e*l.w*h*k*(.93+.14*hs(sd*7+i,e))));
+ const A=side(-1,fl),B=side(1,mix(fl,1,.25)),up=cos(l.a)*(l.dir??1)>=0?A:B,dn=up===A?B:A;let end=[];if(cut<1){const m=on(P,cut-.06);end=[[m[0],m[1]]]}
+ const all=[...A,...end,...B.slice().reverse()],sm=SMOOTH[l.sh||'blade'];g.lineJoin=g.lineCap='round';
+ // 根部那一小截：颜色褪成 root 色，边线从没有慢慢变实，叶子和茎就长在一起了
+ const q0=on(P,0),q1=on(P,l.fade??.34),gr=(...S)=>{const G=g.createLinearGradient(q0[0],q0[1],q1[0],q1[1]);for(const[o,v]of S)G.addColorStop(o,v);return G},rt=dyes(l.root),F0=rt?gr([0,rt[0]],[.3,rt[0]],[1,c[0]]):c[0],F1=rt?gr([0,rt[1]],[.3,rt[1]],[1,c[1]]):c[1];
+ poly(g,all,sm);g.fillStyle=F0;g.fill();
+ // 背光的那半片
+ const mid=[];for(let i=0;i<=8;i++){const p=on(P,min(cut-(end.length?.15:0),i/8));mid.push([p[0],p[1]])}g.save();poly(g,all,sm);g.clip();poly(g,[...mid,...dn.slice().reverse()],0);g.fillStyle=F1;g.fill();g.restore();
+ if(K.edge){poly(g,all,sm);g.strokeStyle=gr([0,c[2]+'00'],[.42,c[2]+'00'],[1,c[2]]);g.lineWidth=lw;g.stroke()}
+ if(l.vein!==0){g.strokeStyle=c[3];g.lineWidth=max(lw*.9,l.w*(l.sh&&l.sh!='pin'?.1:.15));poly(g,mid.slice(0,-1),0,0);g.stroke();if(l.sh&&l.sh!='blade'&&l.sh!='pin'){g.save();poly(g,all,sm);g.clip();g.globalAlpha=.8;g.lineWidth=l.sh=='dan'?.2:.13;g.beginPath();S.forEach(([u,h],i)=>{if(!i||i>S.length-2||h<.36||u>cut-.05||h<=S[i-1][1]||h<S[i+1][1])return;const u0=u+(l.sh=='dan'?.085:-.045);for(const e of[-1,1]){const m=on(P,u0),q=off(P,mix(u0,u,.82),e*l.w*h*mix(1,fl,e<0?1:.75)*.7),z=off(P,mix(u0,u,.2),e*l.w*h*fl*.36);g.moveTo(m[0],m[1]);g.quadraticCurveTo(z[0],z[1],q[0],q[1])}});g.stroke();g.restore()}}}
+// 茎和叶轴：一整根，不描边，只在一侧压一道暗面。P = [[x,y,朝向,半宽]…]，e 暗面在哪侧（1 朝上看时在右）
+const K={edge:1};
+function axis(g,P,c,e=1,rt){c=dyes(c);rt=dyes(rt);if(rt){const a=P[0],b=P[min(P.length-1,5)],G=k=>{const q=g.createLinearGradient(a[0],a[1],b[0],b[1]);q.addColorStop(0,rt[k]);q.addColorStop(.25,rt[k]);q.addColorStop(1,c[k]);return q};c=[G(0),G(1)]}const at=(p,k)=>[p[0]-sin(p[2])*p[3]*k,p[1]+cos(p[2])*p[3]*k],z=P[P.length-1];g.fillStyle=c[0];poly(g,[...P.map(p=>at(p,1)),...P.map(p=>at(p,-1)).reverse()],0);g.fill();g.beginPath();g.arc(z[0],z[1],z[3],0,7);g.fill();poly(g,[...P.map(p=>at(p,e)),...P.map((p,i)=>at(p,e*mix(.3,.62,i/P.length))).reverse()],0);g.fillStyle=c[1];g.fill()}
+// 能弯的一根茎；返回顶端 [x,y,朝向]
+function stem(g,s){const P=spine(s),w0=s.w??.9,w1=s.w1??w0*.7,c=s.col||['#9CC06C','#7FA552'];
+ if(s.hair){g.strokeStyle=dye(s.hair);g.lineWidth=.16;g.beginPath();for(let i=2;i<N;i++)for(const e of[-1,1]){const q=P[i],w=mix(w0,w1,i/N),a=q[2]+e*1.3,x=q[0]-sin(q[2])*w*e,y=q[1]+cos(q[2])*w*e;g.moveTo(x,y);g.lineTo(x+cos(a)*w0*1.1,y+sin(a)*w0*1.1)}g.stroke()}
+ axis(g,P.map((p,i)=>[...p,mix(w0,w1,i/N)*(s.root?1+.45*(1-ez(i/N/.2)):1)]),c,1,s.root);return P[N]}
+// ---------- 花 ----------
+// 花盘是一个斜着看的圆面：k = 看到多扁（0 正侧面，1 正对着人）。每片花瓣各自算位置，后面的先画
+const FL={dan:{n:[20,16,11],R:[1,.76,.5],el:[.12,.5,.95],w:.125,sq:1,c:[['#F6C91F','#D9A40F','#A87408'],['#FBD73A','#E2B018','#AE7C0A'],['#FCE05A','#E8BC28','#B5850F']],cup:['#7FA84E','#628A39','#3F6427']},
+ ixe:{n:[13,9],R:[1,.62],el:[.1,.55],w:.17,sq:1,c:[['#F8D743','#DDB31F','#A9820F'],['#FBE36A','#E6C13A','#B08B17']],cup:['#7FA06C','#67885A','#40603C'],an:1},
+ fle:{n:[30,24],R:[1,.92],el:[.06,.22],w:.062,sq:0,c:[['#FFFFFF','#DCDDEA','#8F93AE'],['#FFFFFF','#E6E4F0','#9A9BB6']],cup:['#93B565','#789B4C','#4C6E30'],disc:.42}};
+function petal(g,f,r,phi,o){const k=o.k,c=f.c[r],R=o.R*f.R[r]*(.94+.12*hs(o.id+r*31,floor(phi*20))),e=mix(1.45,f.el[r],ez(o.open)),r0=o.R*(f.disc?f.disc*.8:.12),z=sqrt(1-k*k),pt=(d,s)=>{const q=r0+(d-r0)*cos(e),h=(d-r0)*sin(e),x=cos(phi)*q-sin(phi)*s,y=sin(phi)*q+cos(phi)*s;return[x,y*k-h*z]},w=o.R*f.w;
+ const L=f.sq?[pt(r0,-w*.5),pt(R*.7,-w),pt(R,-w*.95),pt(R*.95,-w*.45),pt(R*1.02,0),pt(R*.95,w*.45),pt(R,w*.95),pt(R*.7,w),pt(r0,w*.5)]:[pt(r0,-w*.7),pt(R*.6,-w),pt(R*.95,-w*.8),pt(R*1.03,0),pt(R*.95,w*.8),pt(R*.6,w),pt(r0,w*.7)];
+ poly(g,L,0);g.fillStyle=sin(phi)<-.15?c[1]:c[0];g.fill();g.strokeStyle=c[2];g.lineWidth=o.R*(f.sq?.032:.024);g.stroke()}
+function cup(g,f,o){const R=o.R,z=sqrt(1-o.k*o.k),w=R*(o.kind=='fle'?.42:o.kind=='ixe'?.2:.34),h=R*(o.kind=='fle'?.42:o.kind=='ixe'?.95:.72)*max(.35,z),c=f.cup,n=o.kind=='fle'?7:5;
+ g.beginPath();g.moveTo(-w,-.0);g.bezierCurveTo(-w*1.12,h*.6,-w*.7,h,0,h*1.04);g.bezierCurveTo(w*.7,h,w*1.12,h*.6,w,0);g.closePath();g.fillStyle=c[1];g.fill();g.strokeStyle=c[2];g.lineWidth=R*.05;g.stroke();
+ for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,x=u*w*.95,b=w*1.1/n;g.beginPath();g.moveTo(x*.55-b*.6,h*.92);g.quadraticCurveTo(x-b,h*.4,x*1.04,-h*(o.open<.5?.22:.04));g.quadraticCurveTo(x+b,h*.4,x*.55+b*.6,h*.92);g.closePath();g.fillStyle=c[0];g.fill();g.lineWidth=R*.032;g.stroke()}
+ // 蒲公英外面那圈苞片往下翻
+ if(o.kind=='dan')for(const e of[-1,-.45,.45,1]){g.beginPath();const x=e*w*.7;g.moveTo(x-.12*R,h*.55);g.quadraticCurveTo(x+e*R*.24,h*.6,x+e*R*.2,h*1.25);g.quadraticCurveTo(x+e*R*.04,h*.98,x+.1*R,h*.72);g.closePath();g.fillStyle=c[0];g.fill();g.stroke()}}
+// 一朵头花：at=[x,y,茎顶朝向]，open 0 花苞 – 1 全开
+function head(g,kind,at,o={}){let f=FL[kind];if(DR>0)f={...f,c:f.c.map(dyes),cup:dyes(f.cup)};o={R:6,k:.42,open:1,id:1,tilt:0,kind,...o};if(o.R<.2)return;g.save();g.translate(at[0],at[1]);g.rotate(at[2]+PI/2+o.tilt);const z=sqrt(1-o.k*o.k),h=o.R*(kind=='fle'?.42:kind=='ixe'?.95:.72)*max(.35,z);g.translate(0,-h*.95);g.lineJoin='round';
+ const Q=[];if(o.open>.04)f.n.forEach((n,r)=>{for(let i=0;i<n;i++)if(!(o.lost&&hs(o.id+i,r+50)<o.lost))Q.push([r,(i+r*.5+.35*(hs(o.id+i,r)-.5))/n*2*PI])});
+ const bk=Q.filter(q=>sin(q[1])<0).sort((a,b)=>a[0]-b[0]||sin(a[1])-sin(b[1])),fr=Q.filter(q=>sin(q[1])>=0).sort((a,b)=>a[0]-b[0]||sin(a[1])-sin(b[1]));
+ const at0=o.open<.5?1:0;if(at0){for(const q of[...bk,...fr])petal(g,f,q[0],q[1],o);cup(g,f,o)}else{cup(g,f,o);const R0=q=>petal(g,f,q[0],q[1],o);if(f.disc){bk.forEach(R0);fr.forEach(R0);disc(g,f,o)}else for(let r=0;r<f.n.length;r++){bk.filter(q=>q[0]==r).forEach(R0);fr.filter(q=>q[0]==r).forEach(R0)}if(f.an)anth(g,o)}g.restore()}
+// 一年蓬中间的黄心：一粒粒管状小花
+function disc(g,f,o){const r=o.R*f.disc,k=o.k,z=sqrt(1-k*k),dm=r*.5;g.beginPath();g.ellipse(0,-dm*z*.35,r,r*k+dm*z*.6,0,0,7);g.fillStyle=dye('#E9B21C');g.fill();g.strokeStyle='#9A6A0A';g.lineWidth=o.R*.045;g.stroke();for(let i=0;i<34;i++){const a=i*2.39996,q=sqrt((i+.5)/34)*.9,x=cos(a)*r*q,y=sin(a)*r*q*k-dm*z*(1-q*q)*.85-dm*z*.1;g.beginPath();g.arc(x,y,r*.12,0,7);g.fillStyle=dye(q>.7?'#D99A12':'#F7D040');g.fill();g.strokeStyle='#A87410';g.lineWidth=o.R*.014;g.stroke()}}
+// 苦荬菜的记号：中间一撮深色花药管
+function anth(g,o){const z=sqrt(1-o.k*o.k);g.lineCap='round';for(let i=0;i<9;i++){const a=i*2.4,q=.09+.2*sqrt(i/9),x=cos(a)*o.R*q,y=sin(a)*o.R*q*o.k;g.beginPath();g.moveTo(x,y);g.lineTo(x*1.2,y*1.2-o.R*.24*z);g.strokeStyle='#3E3A2C';g.lineWidth=o.R*.075;g.stroke();g.beginPath();g.arc(x*1.24,y*1.24-o.R*.28*z,o.R*.045,0,7);g.fillStyle='#F2D34A';g.fill()}}
+// ---------- 蒲公英绒球：一粒种子一把小伞 ----------
+function seed(g,x,y,n,r,s,o={}){const a=o.al??1,[nx,ny,nz]=n,L=hypot(nx,ny)||1e-3,tx=-ny/L,ty=nx/L,sx=-nx*nz/L,sy=-ny*nz/L,H=[],cw=o.cl||0,p1=s*(.34+.6*cw),p2=s*(1-.72*cw);for(let i=0;i<11;i++){const t=i/11*2*PI+.3;H.push([x+nx*p1+(cos(t)*tx+sin(t)*sx)*p2,y+ny*p1+(cos(t)*ty+sin(t)*sy)*p2])}
+ g.save();g.globalAlpha=a;g.lineCap='round';if(r){g.beginPath();g.moveTo(x-nx*r,y-ny*r);g.lineTo(x,y);g.strokeStyle='#93A07F';g.lineWidth=s*.05;g.stroke();g.beginPath();g.moveTo(x-nx*r,y-ny*r);g.lineTo(x-nx*r*.72,y-ny*r*.72);g.strokeStyle='#7A5A34';g.lineWidth=s*.14;g.stroke()}
+ const hair=()=>{g.beginPath();for(const h of H){g.moveTo(x,y);g.lineTo(...h)}g.stroke()};g.strokeStyle='rgba(96,112,138,.62)';g.lineWidth=s*.15;hair();g.strokeStyle='#FBFCFE';g.lineWidth=s*.075;hair();g.restore()}
+function clock(g,at,o={}){const R=o.R||7,gone=o.gone||0,n=o.n||46,id=o.id||1;g.save();g.translate(at[0],at[1]);g.rotate(at[2]+PI/2);g.lineJoin='round';for(const e of[-1,-.5,.5,1]){g.beginPath();g.moveTo(-.4,0);g.quadraticCurveTo(e*R*.3,R*.02,e*R*.24,R*.34);g.quadraticCurveTo(e*R*.1,R*.2,.4,0);g.closePath();g.fillStyle='#8AA95E';g.fill();g.strokeStyle='#52723A';g.lineWidth=.18;g.stroke()}g.translate(0,-R*.12);
+ const S=[];for(let i=0;i<n;i++){const y=1-(i+.5)/n*1.82,q=sqrt(max(0,1-y*y)),a=i*2.39996+id;S.push([cos(a)*q,-y,sin(a)*q,i])}S.sort((a,b)=>a[2]-b[2]);const has=s=>!((o.off&&o.off.has(s[3]))||hs(id+s[3],9)<gone||(o.side&&s[0]*o.side>1-gone*1.6));
+ for(const s of S)if(has(s)&&s[2]<=0)seed(g,s[0]*R*.74,s[1]*R*.74,s,R*.52,R*.3,{al:.55+.3*(1+s[2]),cl:o.wet});g.beginPath();g.ellipse(0,0,R*.17,R*.15,0,0,7);g.fillStyle='#D9DDBE';g.fill();g.strokeStyle='#87906A';g.lineWidth=R*.025;g.stroke();g.fillStyle='#8E9670';for(let i=0;i<9;i++){const a=i*2.4,q=sqrt(i/9)*R*.13;g.beginPath();g.arc(cos(a)*q,sin(a)*q*.85,R*.013,0,7);g.fill()}
+ for(const s of S)if(has(s)&&s[2]>0)seed(g,s[0]*R*.74,s[1]*R*.74,s,R*.52,R*.3,{cl:o.wet});g.restore()}
+// ---------- 荠菜的小白花和三角果 ----------
+function cress(g,x,y,r,a=0,k=.7){g.save();g.translate(x,y);g.rotate(a);g.lineJoin='round';for(let i=0;i<4;i++){const t=i*PI/2+PI/4,c=cos(t),s=sin(t)*k;g.beginPath();g.ellipse(c*r*.56,s*r*.56,r*.46,r*.33*(.75+.25*k),atan2(s,c),0,7);g.fillStyle=dye('#FFFFFF');g.fill();g.strokeStyle=dye('#8593A6');g.lineWidth=r*.09;g.stroke()}g.beginPath();g.arc(0,0,r*.2,0,7);g.fillStyle='#D9C94A';g.fill();g.restore()}
+function pod(g,x,y,r,a){g.save();g.translate(x,y);g.rotate(a);g.lineJoin='round';g.beginPath();g.moveTo(0,0);g.lineTo(r*1.5,-r*.72);g.quadraticCurveTo(r*1.72,-r*.4,r*1.46,0);g.quadraticCurveTo(r*1.72,r*.4,r*1.5,r*.72);g.closePath();g.fillStyle=dye('#A9C873');g.fill();g.strokeStyle=dye('#55793A');g.lineWidth=r*.15;g.stroke();g.beginPath();g.moveTo(r*.1,0);g.lineTo(r*1.44,0);g.strokeStyle=dye('#7FA352');g.lineWidth=r*.11;g.stroke();g.restore()}
+// ================== 一棵一棵 ==================
+// 每棵 = 零件清单；draw 按清单画。i 是种子，同一个 i 长得一样
+const ros=(n,i,o)=>{const L=[];for(let j=0;j<n;j++){const u=n>1?j/(n-1):.5,s=u<.5?-1:1,e=abs(u*2-1);L.push({id:i*20+j,a:-PI/2+s*mix(o.a0??.35,o.a1??1.42,e**.8)+rg(i,j,-.08,.08),len:o.len*mix(.78,1.05,e)*rg(i,j+40,.88,1.1),w:o.w,cv:mix(.5,o.cv??.35,e)*rg(i,j+60,.7,1.2),fl:mix(.62,.95,hs(i,j+80)),sh:o.sh,c:o.c,lw:o.lw,z:e})}return L.sort((a,b)=>a.z<.5&&b.z<.5?a.z-b.z:b.z-a.z)};
+const PLANT={
+ // 蒲公英：st bud 花苞 / open 开花 / clock 绒球 / half 散了一半 / bare 光杆
+ dandelion(i=1,o={}){const st=o.st||['open','clock'],L=ros(9,i,{len:15,w:2.7,sh:'dan',c:'dan',a1:1.36,cv:.34}),T=st.map((k,j)=>({kind:'stem',id:j,x:(j-(st.length-1)/2)*1.3,y:-1,a:-PI/2+(st.length<2?.08:({bud:-.42,open:-.1,clock:.42,half:.42,bare:.3})[k])+rg(i,j,-.04,.04),len:({bud:12,open:19,clock:25,half:23,bare:22})[k]*rg(i,j+5,.94,1.05),cv:.12,w:.78,w1:.58,col:['#BFC28A','#ABA069','#6A6A38'],top:k}));return{L,T}},
+ // 苦荬菜：几根细茎，上面分叉，每叉一朵；中间一撮深色花药
+ ixeris(i=1){const L=ros(7,i+3,{len:14.5,w:1.35,sh:'ixe',c:'ixe',a1:1.3,cv:.32}),T=[{kind:'stem',a:-PI/2-.1,len:15,cv:.06,w:.62,w1:.46,y:-1,br:[[.62,-.62,8.5,1],[.8,.55,8,1],[1,-.08,8.5,1],[1,.42,6,.12],[.45,.6,7.5,.35]]},{kind:'stem',a:-PI/2+.42,len:9,cv:.2,w:.55,w1:.42,y:-1,x:.8,br:[[1,.1,6.5,1],[.85,-.5,4,.1]]}];return{L,T}},
+ // 一年蓬：茎直，叶子一片片互生往上变小，顶上分几叉
+ fleabane(i=1){const L=ros(6,i+7,{len:9.5,w:2.1,sh:'fleB',c:'fle',a1:1.35,cv:.36}),T=[{kind:'stem',a:-PI/2+.03,len:22,cv:.06,w:.72,w1:.5,y:-1,hair:'#A9C487',lv:[[.2,-1,7.5],[.34,1,7],[.48,-1,6],[.6,1,5.2],[.72,-1,4.2],[.84,1,3.4]],br:[[.74,-.72,9,1],[.8,.7,8.5,1],[.9,-.32,7.5,1],[.94,.36,7,1],[1,.02,6.6,1],[.68,.95,6.5,.15]]}];return{L,T}},
+ // 荠菜：叶子贴地一圈，细高茎，顶上一簇小白花，下面一串三角果
+ shepherd(i=1){const L=ros(9,i+11,{len:11.5,w:2,sh:'she',c:'she',a0:.7,a1:1.5,cv:.12}),T=[{kind:'stem',a:-PI/2+.04,len:31,cv:.1,w:.55,w1:.32,y:-1,lv:[[.17,-1,4.4,'sheS'],[.27,1,4],[.36,-1,3.2]],rac:1}];return{L,T}},
+ // 蕨菜：u 0 卷着的拳头 – 1 三叉全展开；一根秆三个分支，每个小羽片单独一片
+ bracken(i=1,o={}){return{L:[],T:(o.u||[.06,.45,1]).map((u,j,A)=>({kind:'fern',id:j,x:(j-(A.length-1)/2)*(o.gap??5),y:0,u,a:-PI/2+(j-(A.length-1)/2)*.1,len:mix(14,20,u),cv:.06,w:mix(1,.72,u),w1:mix(.86,.5,u)}))}}};
+// 蕨的一叉。b=[x,y,朝向,长,弯,往哪边卷 ±1,根部半宽]，pre 是接在前面的茎（同一根画完，没有接缝）
+// 从根往尖松：先直起来的是靠根那段，尖上还卷着。小羽片自己也是卷的，轮到它那段直了才一片片打开。
+const FC=['#A3C566','#86A94C'];
+function frond(g,b,u,sd,pre=[]){const n=60,open=cl(u),e=b[5]||1,P=[],W0=b[6]||.72,L=b[3]*mix(.74,1,ez(open)),front=open*1.25-.12;let x=b[0],y=b[1],a=b[2];
+ // 每一小段弯多少：松到哪儿，哪儿就直
+ for(let i=0;i<=n;i++){const t=i/n,c=1-ez((front-t)/.42+.5),ds=L/n*mix(1,mix(1.6,.55,t),c);P.push([x,y,a,mix(W0,mix(.16,.34,c)*W0/.72,t**.7)]);x+=cos(a)*ds;y+=sin(a)*ds;a+=e*c*ds/mix(2.75,.5,t**.62)*(open>=1?0:1)*mix(1,.9,open)+(b[4]||0)*(1-c)/n*(cos(b[2])>=0?1:-1)}
+ const m=10,pins=[];for(let j=0;j<m;j++){const t=(j+.8)/(m+.1),k=cl((front-t)/.62+.62+.4*ez((open-.7)/.3)),q=P[Math.round(t*n)];for(const z of[-1,1])pins.push([q,z,k,t,j])}
+ for(const[q,z,k,t,j]of pins){if(k<=.03)continue;const v=ez(k),len=b[3]*.52*(1-t**1.3*.84)*mix(.16,1,v),w=q[3]*.5;leaf(g,{id:sd*30+j*2+(z>0),x:q[0]-sin(q[2])*w*z,y:q[1]+cos(q[2])*w*z,a:q[2]+z*mix(.5,1.1,v),dir:z,cv:mix(-3.6,-.14,v)-DR*1.5,len:len*(1-.2*DR),w:max(.3,len*mix(.26,.19,v)),sh:'pin',c:'fer',lw:.17,fl:.92})}
+ // 拳头外侧的细绒毛，松开就褪掉
+ if(open<.9){g.lineCap='round';g.strokeStyle=`rgba(176,146,96,${(.8*(1-open/.9)).toFixed(2)})`;g.lineWidth=.14;g.beginPath();for(let i=2;i<n;i+=2){const p=P[i],h=p[2]-e*PI/2,x=p[0]+cos(h)*p[3]*.9,y=p[1]+sin(h)*p[3]*.9;g.moveTo(x,y);g.lineTo(x+cos(h+e*.6)*.75,y+sin(h+e*.6)*.75)}g.stroke()}
+ axis(g,[...pre,...P],FC,e)}
+// 头花、绒球从这里画；程序里换成存小图的版本
+let HF={head,clock};const seedDir=(j,id,n=46)=>{const y=1-(j+.5)/n*1.82,q=sqrt(max(0,1-y*y)),a=j*2.39996+id;return[cos(a)*q,-y,sin(a)*q]};
+function top1(g,s,P,i){const e=P[N];
+ if(s.top=='live'){const t=s.tp;if(t.clock>.01)HF.clock(g,e,{R:7.4*mix(.3,1,ez(t.clock)),id:i+s.id*7,off:t.off,wet:t.wet});else HF.head(g,'dan',e,{R:6.4*t.size,k:mix(.2,.44,ez(t.open)),open:t.open,id:i*9+s.id});return}
+ if(s.top=='open')head(g,'dan',e,{R:6.4,k:.44,id:i*9});else if(s.top=='bud')head(g,'dan',e,{R:5,k:.2,open:.12,id:i*9});else if(s.top=='clock')clock(g,e,{R:7.4,id:i});else if(s.top=='half')clock(g,e,{R:7.4,id:i,gone:.5,side:1});else if(s.top=='bare')clock(g,e,{R:7.4,id:i,gone:1});}
+function drawT(g,s,i,kind){if(s.kind=='fern'){const u=s.u,sd=s.id+i*3,S=spine(s),n1=S.length-1,E=S[n1],w1=mix(.74,.5,u),pre=S.slice(0,-1).map((p,j)=>[...p,mix(s.w,w1,j/n1)]);g.save();if(hs(sd)<.5){g.translate(s.x,0);g.scale(-1,1);g.translate(-s.x,0)}const a=E[2],lw=w1*.8,k=mix(.62,1.12,u),l=12.8*mix(.86,1,u);
+  const B=on(S,.985);frond(g,[B[0],B[1],a-k,l,mix(.2,.35,u),-1,lw],cl(u*1.06),sd+1);frond(g,[B[0],B[1],a+k,l,mix(.2,.35,u),1,lw],cl(u*1.02),sd+2);frond(g,[E[0],E[1],a,16.4*mix(.86,1,u),.12,1,w1],u,sd,pre);g.restore();return}
+ const G=s.gw??1,gs=(a,b)=>ez((G-a)/(b-a));if(G<1)s={...s,len:max(.4,s.len*gs(0,.62)),w:(s.w??.9)*mix(.45,1,gs(0,.5)),w1:(s.w1??.6)*mix(.45,1,gs(0,.5))};
+ const P=spine(s),hk={ixeris:'ixe',fleabane:'fle'}[kind],R=kind=='ixeris'?4.5:3.7,lf=(s.lv||[]).map(([u,e,len,sh],j)=>{const p=on(P,u);len*=gs(.1+u*.55,.42+u*.55);return{id:i*50+j,x:p[0],y:p[1],a:p[2]+e*(kind=='shepherd'?.62:.95),cv:kind=='shepherd'?.2:.5,len,w:len*(kind=='shepherd'?.2:.17),sh:kind=='shepherd'?'sheS':'fleS',c:kind=='shepherd'?'she':'fle',fl:.9,e,root:['#9CC06C','#7FA552'],fade:.22}}).map(l=>s.dry?{...limp(l,ez(s.dry*1.1)),cv:(l.cv||0)+1.5*s.dry,a:l.a}:l);
+ const br=(s.br||[]).map(([u,da,len,open],j)=>{const p=on(P,u);return{x:p[0],y:p[1],a:p[2]+da,dir:da>=0?-1:1,cv:abs(da)*.7,len:len*gs(.4,.75),w:.42,w1:.34,open:open<.5?open:mix(.1,open,gs(.78,1)*(1-(s.shut||0))),id:j,big:open>=.5,bd:s.ld?.[j]||0}});
+ for(const l of lf)if(l.e<0&&l.len>.4)leaf(g,l);
+ if(s.rac){const M=17,Q=[];for(let j=0;j<M;j++){const u=mix(.42,.93,j/(M-1)),p=on(P,u),e=j%2?1:-1,ln=mix(4.6,1.6,(u-.42)/.51)*rg(i,j,.82,1.15)*gs(.3+u*.3,.6+u*.4);Q.push([p,e,ln,u])}for(const[p,e,ln,u]of Q){const a=p[2]+e*mix(1.12,.8,(u-.42)/.5)*(.85+.32*hs(u*90,i)),x=p[0]+cos(a)*ln,y=p[1]+sin(a)*ln;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(x,y);g.lineCap='round';g.strokeStyle=dye('#93B963');g.lineWidth=.34;g.stroke();if(ln<.3)continue;if(u<.8)pod(g,x,y,mix(1.55,.85,(u-.42)/.38)*gs(.62,1),a);else cress(g,x,y,1.45*gs(.5,.9),a,.75)}}
+ for(const b of br)stem(g,b);stem(g,s);for(const l of lf)if(l.e>0&&l.len>.4)leaf(g,l);
+ if(s.rac){const e=P[N];for(let j=0;j<8;j++){const a=-PI/2+(j/7*2-1)*1.25,r=2.3+(j%2)*.7;if(G>.5)cress(g,e[0]+cos(a)*r*gs(.5,.9),e[1]+sin(a)*r*.8*gs(.5,.9),1.5*gs(.5,.9),j,.72)}for(let j=0;j<6;j++){const a=j*2.4,q=sqrt(j/6)*1.2;g.beginPath();g.ellipse(e[0]+cos(a)*q,e[1]-1.3+sin(a)*q*.7,.5,.62,0,0,7);g.fillStyle=dye('#B9D48A');g.fill();g.strokeStyle=dye('#5F8440');g.lineWidth=.16;g.stroke()}}
+ for(const b of br){if(b.len<.4)continue;const e=spine(b)[N];s.out?.push({k:hk,b:b.id,x:e[0],y:e[1],a:e[2],R,open:b.open});const dd=s.dry||0;HF.head(g,hk,e,{R:(b.big?R:R*.8)*gs(.4,.8)*(1-.25*dd),k:[.5,.4,.62,.34,.46][b.id%5],open:b.open*(1-.62*ez(dd*1.5)),lost:dd>.45?ez((dd-.45)/.45)*.92:0,tilt:dd*.9*(b.id%2?1:-1),id:i*13+b.id*5})}
+ if(s.top)top1(g,s.dry&&s.top=='open'?{...s,top:'live',tp:{open:1-.8*ez(s.dry*1.4),size:1-.2*s.dry,clock:0}}:s.dry>.5&&s.top=='clock'?{...s,top:s.dry>.8?'bare':'half'}:s,P,i);if(s.tp&&s.out)s.out.push({k:'dan',b:-1,x:P[N][0],y:P[N][1],a:P[N][2],R:6.4,open:s.tp.clock>.01?0:s.tp.open,clock:s.tp.clock});}
+// 根颈：叶柄和花茎共用的一截，颜色按种类（蒲公英发白带红，苦荬菜、荠菜浅黄绿）
+const ROOT={dandelion:['#D3C3A0','#BC9F86'],ixeris:['#CBD6AE','#AEBE92'],fleabane:['#C3D592','#A3BB72'],shepherd:['#CCD6A0','#AFBE80'],bracken:['#A98F60','#8E7549']};
+// 根前面一小坨土，和白菜根下的是同一种颜色
+function soil(g,w=3.4,h=1.25,i=1){const n=9,U=[];for(let k=0;k<=n;k++){const u=k/n*2-1;U.push([u*w,.55-h*(1-u*u)**.7*(.82+.36*hs(i,k+200))])}g.beginPath();g.moveTo(-w,.6);for(let k=1;k<=n;k++)g.quadraticCurveTo(U[k-1][0],U[k-1][1],(U[k-1][0]+U[k][0])/2,(U[k-1][1]+U[k][1])/2);g.lineTo(w,.6);g.closePath();g.fillStyle='#7A5236';g.fill();g.save();g.clip();g.fillStyle='#67442C';g.fillRect(-w,.05,w*2,1);g.fillStyle='#9A6D49';for(let k=0;k<7;k++){g.beginPath();g.ellipse((hs(i,k+220)*1.7-.85)*w,-h*.75*hs(i,k+230)*.7,.32,.2,0,0,7);g.fill()}g.restore();for(const[e,k]of[[-1,1],[1,2]]){g.beginPath();g.ellipse(e*w*(1.12+.1*k),.38,.3,.22,0,0,7);g.fillStyle='#7C5435';g.fill()}}
+// 画一棵：叶子全在后面，茎在前，脚下都收到同一点，最后压一小坨土
+const each=(d,i,j,k=.35)=>cl(d*(1+k)-k*hs(i,j+400));
+function plant(g,kind,i=1,o={}){const p=PLANT[kind](i,o),rt=ROOT[kind],dr=o.dry||0;p.L.forEach((l,j)=>{const d=each(dr*1.15,i,j,.45);DR=d;leaf(g,{...limp(l,d),root:rt,x:(l.x||0)+cos(l.a)*.5,y:0})});for(const s0 of p.T){let s=s0;const d=dr?each(dr,i,s.id||0,.12):0;DR=d;if(d){const q=ez((d-.25)/.75),sd=hs(i,(s.id||0)+90)<.5?-1:1;s={...s,dry:d,bd:(s.bd||0)+sd*q*(kind=='bracken'?.5:.75),len:s.len*(1-.1*q),w:(s.w??.9)*(1-.3*q),w1:(s.w1??.6)*(1-.35*q)}}drawT(g,{...s,root:rt,y:s.kind=='fern'?s.y:-.25,x:s.kind=='fern'?s.x:(s.x||0)*.55},i,kind)}DR=0;if(kind=='bracken')for(const s of p.T){g.save();g.translate(s.x,0);soil(g,2.3,.95,s.id+i);g.restore()}else soil(g,kind=='dandelion'?3.7:2.8,1.35,i);return p}
+// ---------- 草 ----------
+// 一丛 = 5–9 片单独的草叶。hi 是高（毫米）
+const dryC=(h,dry,k)=>{const q=dry*1.28-h;return q<=0?null:q<.07?'y0':k<.55?'y1':k<.8?'y3':'y2'};
+function tuft(x,i,hi=2.5,d=1,dry=0){const n=5+floor(hs(i,1)*5),L=[];for(let j=0;j<n;j++){const u=(j+.5)/n*2-1+rg(i,j+9,-.2,.2),bk=hs(i,j+3)<.45;L.push({id:i*13+j,x:x+u*2.6*d,y:.5,a:-PI/2+u*.55+rg(i,j+20,-.16,.16),len:hi*5*rg(i,j+30,.72,1.22)*(1+.18*abs(u)),w:rg(i,j+40,.5,.82),cv:rg(i,j+50,.15,1.15)*(.4+abs(u)),fl:rg(i,j+60,.7,1),sh:'blade',root:bk?['#5F8A45','#4F7838']:['#A9C27A','#8FAE62'],fade:.3,c:bk?(hs(i,j+70)<.5?'g3':'g0'):(hs(i,j+70)<.55?'g1':'g2'),lw:.22,bk});const y=dry&&dryC(hs(i,j+110),dry,hs(i,j+120));if(y){const l=L[L.length-1];l.c=y;l.root=y=='y0'?['#A89C48','#8E8238']:['#A98D58','#8A7044'];l.w*=.88;l.cv*=1.25}}return L.sort((a,b)=>b.bk-a.bk)}
+return{K,ROOT,dryC,dye,limp,each,get DR(){return DR},set DR(v){DR=v},soil,drawT,seedDir,HF:o=>{HF={head,clock,...o}},C,SH,spine,on,leaf,stem,head,petal,seed,clock,cress,pod,frond,plant,PLANT,tuft,FL,hs,cup:(g,k,o)=>cup(g,FL[k],{R:6,k:.42,open:1,kind:k,...o}),one:(g,k,r,o)=>{const f=FL[k];petal(g,f,r,-PI/2,{R:6,k:1,open:1,id:1,...o})},disc:(g,o)=>disc(g,FL.fle,{R:6,k:.42,...o})}})();
+
+</script>
+<script>
+// ================== 草地（夏）：一丛丛单独的草，每片叶子自己弯 ==================
+// 世界端只管每丛几个数：g 长了多少、b 弯多少、fl 压倒多少、e 被吃掉多少。画的时候按颜色成批画，一屏两千多片也不卡。
+// 长法：lo(x) 是地势，低的地方先冒，再连成片；淋过雨的地方（wet）更密。
+const Turf=(()=>{const{sin,cos,PI,abs,min,max,sqrt,floor}=Math,cl=(v,a=0,b=1)=>min(b,max(a,v)),mix=(a,b,u)=>a+(b-a)*u,ez=u=>{u=cl(u);return u*u*(3-2*u)},hs=Gs.hs;
+const K={high:2.5,dens:.66,bend:1,up:12,wither:1500,delay:.2};let fallOn=0,deep=()=>0,rainAt=()=>0;const DC=['y0','y1','y3','y2'],dk=(q,dy)=>{const v=dy*1.28-q.h1;return v<=0?-1:v<.07?0:q.h2<.55?1:q.h2<.8?2:3};
+// 枯黄：一片草叶一种颜色，枯多少看变了几片。没枯死前下过雨，那一片就多撑一阵（K.delay 份），不返青。枯死的草叶泡在积水里就没了
+function wilt(o,d,pace){const r=rainAt(o.x)>.05;if(r&&o.dy<1)o.dl=K.wither*K.delay;if(!r){if(o.dl>0)o.dl-=d*pace;else o.dy=min(1,(o.dy||0)+d*pace/K.wither*(.75+.5*hs(o.id,31)))}if(deep(o.x)>1)for(const q of o.L)if(dk(q,o.dy)>0&&(q.gn>0||Math.random()<d*pace*.05))q.gn=min(1,q.gn+d*.5)}
+let W=0,H=0,T=[],C=0,fade=0,wet=[],BF=[],tt=0,lumps=()=>[],low=()=>1,plants=()=>0,body=()=>null;
+const lo=x=>cl(.5+.32*sin(x*.0131+1.7)+.2*sin(x*.031+.4)+.1*sin(x*.083)),hiOf=x=>.82+.38*(.5+.5*sin(x*.021+1)*cos(x*.0083)),wetAt=x=>wet.reduce((m,w)=>max(m,w[2]*(1-ez((abs(x-w[0])-w[1]*.6)/(w[1]*.4)))),0);
+// 养分：积过水的地方（中间最足）、淋过雨的地方、乌鸦屎周围。k 慢慢涨到 to，之后很慢地退
+const bfAt=x=>{let s=0;for(const b of BF){const q=(x-b.x)/b.r;if(abs(q)<1)s+=b.k*(1-q*q)}return min(1.25,s)};
+function feed(x,r,to,rate=.02){const o=BF.find(b=>abs(b.x-x)<min(b.r,r)*.5&&abs(b.r-r)<r*.5);if(o){o.to=min(1,o.to+to*.6);o.r=max(o.r,r);o.rate=rate;o.hold=900}else BF.push({x,r,k:0,to,rate,hold:900});if(BF.length>40)BF.shift()}
+function init(w,h){W=w;H=h;T=[];for(const[ly,st]of[[0,4.1],[1,4.7]])for(let x=1,i=0;x<w;x+=st,i++){const id=i+(ly?3000:0),X=x+hs(id,2)*3.4;T.push({x:X,ly,id,rk:hs(id,5),g:0,b:0,v:0,fl:0,fd:1,ft:0,fr:1,e:0,th:0,hg:hiOf(X)*(.86+.28*hs(id,6)),L:blades(id)})}}
+const blades=id=>{const n=5+floor(hs(id,1)*4),L=[];for(let j=0;j<n;j++){const u=(j+.5)/n*2-1+(hs(id,j+9)-.5)*.4;L.push({x:u*2.7,a:-PI/2+u*.55+(hs(id,j+20)-.5)*.32,l:(.72+.5*hs(id,j+30))*(1+.18*abs(u)),w:.5+.3*hs(id,j+40),c:hs(id,j+50)*(.4+abs(u))*1.1,k:floor(hs(id,j+70)*2),h1:hs(id,j+110),h2:hs(id,j+120),gn:0})}return L};
+function step(d,t,wind,pace=1){if(fallOn)for(const o of T)wilt(o,d,pace);for(const b of BF){if(b.k<b.to&&b.hold>0)b.k=min(b.to,b.k+b.rate*d*pace);else if((b.hold-=d*pace)<0)b.to=b.k=b.k-d*pace/1200}BF=BF.filter(b=>b.k>0||b.hold>0);for(const o of T){const bf=fallOn?0:bfAt(o.x);o.bf=(o.bf||0)+(bf-(o.bf||0))*min(1,d*2);const den=K.dens+(1-K.dens)*max(wetAt(o.x),min(1,bf*1.25)),on=o.rk<den,tg=on?ez((C*1.45-lo(o.x)*.92-o.rk*.12)/.34):0;o.g+=cl(tg-o.g,-d*.35*pace,d*.35*pace*(1+bf)/(C<1?1:14));
+ // 前排的草给身子让路：往两边歪
+ {let q=9;if(o.ly)for(const c of body()||[]){const z=(o.x-c[0])/c[1];if(abs(z)<abs(q))q=z}let m=abs(q)<1?cl((1-abs(q))*2.4):0,nr=0;for(const c of lumps()){const z=(o.x-c.x)/c.r;if(abs(z)<1.35&&c.k>0){const v=c.k*cl((1.35-abs(z))*2);if(v>m){m=v;q=z}if(c.bare)nr=max(nr,c.k*cl((1.05-abs(z))*4))}}o.nr=(o.nr||0)+(nr-(o.nr||0))*min(1,d*3);o.pt=(o.pt||0)+(m-(o.pt||0))*min(1,d*7);if(m>.05)o.pd=q>=0?1:-1}
+ o.v+=((wind(o.x,t)*K.bend-o.b)*95-o.v*7.5)*d;o.b+=o.v*d;
+ // 压倒：先趴一会儿，再慢慢立起来，最后轻轻弹一下
+ if(o.fl>0){if((o.ft-=d)<0){const w=o.fl;o.fl=max(0,o.fl-d/(K.up*o.fr*.55)*(.35+.9*(1-o.fl)));if(w>.02&&o.fl<=.02){o.fl=0;o.v-=o.fd*.9*o.fr**.5}}}
+ // 啃过的先秃着，过几分钟再慢慢长回来
+ if(o.hold)o.rs=200;else if((o.e>0||o.th>0)&&!fallOn){if(o.rs>0)o.rs-=d*pace*(1+2*bf);else{const q=d*pace/420*(1+2*bf);o.e=max(0,o.e-q);o.th=max(0,o.th-q)}}o.hold=0}}
+// k 压多平（壳 1，蜗牛身子一半），fr 恢复得多快（1 = K.up 秒，越小越快）
+const press=(x,r,dir,k=1,fr=1,q=.7)=>{for(const o of T)if(abs(o.x-x)<r&&o.fl<=k+.01){o.fl=min(k,o.fl+(k-o.fl)*q);o.fd=dir;o.fr=fr;o.ft=K.up*fr*(.25+.35*hs(o.id,8));o.b*=.3;o.v=0}};
+const kick=(x,r,v)=>{for(const o of T){const q=abs(o.x-x);if(q<r)o.v+=v*(1-q/r)*(o.x<x?-1:1)}};
+// 蜗牛啃：bare 啃光，short 矮一截，thin 稀疏。u 0–1 是这一口吃到几成
+const EAT={bare:[.96,.95],short:[.7,.1],thin:[.12,1]};
+const graze=(x,r,mode,u,d)=>{const[A,B]=EAT[mode];for(const o of T)if(abs(o.x-x)<r){const j=.9+.14*hs(o.id,12);o.hold=1;o.e=max(o.e,min(.96,A*j)*u);o.th=max(o.th,min(1,B*j)*u);o.v+=sin(u*40+o.id)*1.1*d*8}};
+const near=(x,ly=1)=>T.reduce((m,o)=>o.ly==ly&&o.g>.6&&o.e<.4&&o.th<.4&&!o.hold&&(!m||abs(o.x-x)<abs(m.x-x))?o:m,null);
+const top=x=>{let s=0,n=0;for(const o of T)if(abs(o.x-x)<9){s+=(o.dy>.02?1-o.L.reduce((m,q)=>m+q.gn,0)/o.L.length:1)*K.high*5*o.hg*o.g*(1+.75*(o.bf||0))*(1-o.e)*(1-o.th*.6)*(1-o.fl*.8);n++}return n?s/n*(T.length?min(1,n/3):0):0};
+// ---------- 画 ----------
+const COL=[[['#4C8537','#2A541D','#86B566','#3F6E2E'],['#5E9A3C','#33611F','#9CC874','#4D7F33']],[['#79B24A','#3F7326','#B4D98A','#93B566'],['#94C45C','#50842F','#CBE6A2','#A5C474']]];
+for(const[i,k]of[[0,.82],[1,1]])for(const n of DC){const c=Gs.C[n],m=h=>'#'+[1,3,5].map(j=>Math.round(parseInt(h.slice(j,j+2),16)*k).toString(16).padStart(2,'0')).join('');COL[i].push([m(c[0]),m(c[2]),m(c[3]),m(c[1])])}const NC=6;
+function draw(g,ly,x0=0,x1=1e9){const N=3,E=[],F=[],R=[];for(let i=0;i<N*NC;i++){E.push(new Path2D);R.push(new Path2D)}const al=1-fade;if(al<=0)return;
+ for(const o of T){if(o.ly!=ly||o.g<.03||o.x<x0-14||o.x>x1+14)continue;const sh=ly?1-.5*plants(o.x):1,hh=K.high*5*o.hg*(ly?.84:1)*o.g*sh*(1+.75*(o.bf||0))*(1-(o.nr||0))*low(o.x),z=o.id%N;
+  const pt=o.pt>.01?ez(o.pt):0,pd=o.pd||1;for(const q of o.L){let l=hh*q.l*(1-.36*pt),cut=0;if(o.e>0){const m=max(.1,1-o.e*(.86+.2*hs(o.id,q.k+q.x)));cut=m<.97;l*=m}const dd=o.dy>0?dk(q,o.dy):-1,cc=dd<0?q.k:2+dd;if(q.gn>0)l*=1-q.gn;if(dd>0)l*=.94;if(o.th>0&&hs(o.id*3.1,q.a*7)<.8){l*=1-.95*o.th;cut=1}if(l<.5)continue;const s=q.x>=0?1:-1,fa=o.fd>0?-.14-.22*hs(o.id,q.w):-PI+.14+.22*hs(o.id,q.w),f=ez(o.fl)*.95,a=mix(q.a+o.b*.75+pd*pt*.62,fa,f),a2=mix(q.a+o.b*1.7+s*q.c*(dd>0?1.3:1)*(1-pt*.6)+pd*pt*1.05,fa+.04*o.fd,f),x=o.x+q.x,y=H+.6,mx=x+cos(a)*l*.5,my=y+sin(a)*l*.5,tx=mx+cos(a2)*l*.52,ty=min(H+.2,my+sin(a2)*l*.52),w=q.w*min(1,.4+o.g*.6),nx=-sin(a),ny=cos(a),p=E[z*NC+cc],r=R[z*NC+cc];
+   if(cut){const nx2=-sin(a2)*w*.75,ny2=cos(a2)*w*.75;p.moveTo(x-nx*w*.6,y-ny*w*.6);p.quadraticCurveTo(mx-nx*w*1.1,my-ny*w*1.1,tx-nx2,ty-ny2);p.lineTo(tx+nx2,ty+ny2);p.quadraticCurveTo(mx+nx*w*1.1,my+ny*w*1.1,x+nx*w*.6,y+ny*w*.6)}
+   else{p.moveTo(x-nx*w*.6,y-ny*w*.6);p.quadraticCurveTo(mx-nx*w*1.45,my-ny*w*1.45,tx,ty);p.quadraticCurveTo(mx+nx*w*1.45,my+ny*w*1.45,x+nx*w*.6,y+ny*w*.6)}p.closePath();
+   r.moveTo(x,y);r.quadraticCurveTo(mx,my,mix(mx,tx,.8),mix(my,ty,.8))}}
+ g.save();g.globalAlpha=al;g.lineJoin='round';g.lineCap='round';for(let i=0;i<N*NC;i++){const c=COL[ly][i%NC],G=g.createLinearGradient(0,H,0,H-4.5);G.addColorStop(0,c[3]);G.addColorStop(1,c[0]);g.strokeStyle=c[1];g.lineWidth=.44;g.stroke(E[i]);g.fillStyle=G;g.fill(E[i]);g.strokeStyle=c[2];g.lineWidth=.17;g.stroke(R[i])}g.restore()}
+return{K,init,step,draw,press,kick,graze,near,top,lo,rain:(x,w)=>wet.push([x,w,1]),dry(){wet=[];BF=[]},feed,bfAt,get BF(){return BF},tap(x,v){for(const o of T)if(abs(o.x-x)<4)o.v+=v},get C(){return C},set C(v){C=v},get fade(){return fade},set fade(v){fade=v},set plants(f){plants=f},set autumn(v){fallOn=v;if(!v)for(const o of T){o.dy=o.dl=0;for(const q of o.L)q.gn=0}},set deep(f){deep=f},set rainAt(f){rainAt=f},set body(f){body=f},set lumps(f){lumps=f},set low(f){low=f},get T(){return T},full(){C=1;for(const o of T){o.e=o.fl=o.th=0;o.g=o.rk<K.dens+(1-K.dens)*wetAt(o.x)?1:0}},bare(){C=0;for(const o of T)o.g=o.e=o.fl=o.th=0}}})();
+
+</script>
+<script>
+// ================== 枫叶（秋）：整片一张，不描边，叶脉直接画在叶面上 ==================
+// 一片 = 立体的薄片：绕三个方向转、卷边，都只是给角度，翻滚时正反面、明暗自己变。
+// draw(g,{k 叶形, c 颜色, R 半径, rz 平面里转, rx ry 往里翻, curl 卷多少, id})，原点是叶柄接叶子的地方
+const Mp=(()=>{const{sin,cos,PI,abs,min,max,hypot,floor}=Math,D=PI/180,mix=(a,b,u)=>a+(b-a)*u,cl=(v,a=0,b=1)=>min(b,max(a,v)),hs=(i,j=0)=>{const v=sin(i*41.31+j*17.77+1.7)*43758.5453;return v-floor(v)};
+// 裂片 [朝向, 长]；sn 凹口多深；bw 裂片鼓多少；tooth 锯齿 [几个, 多大]
+const KIND={
+ jz:{n:'鸡爪枫',L:[[0,1],[37,.95],[75,.78],[116,.46]],sn:.25,bw:.06,tooth:[7,.02],pet:.62},
+ yb:{n:'元宝枫',L:[[0,1],[48,.93],[98,.68]],sn:.47,bw:.04,tooth:[0,0],pet:.7},
+ fx:{n:'枫香',L:[[0,1],[64,.96]],sn:.46,bw:.075,tooth:[9,.012],pet:.75},
+ tf:{n:'糖枫',L:[[0,1],[50,.95],[106,.6]],sn:.42,bw:.05,tooth:[2,.13],pet:.7}};
+// [靠叶心, 靠叶尖, 叶脉, 背面, 叶柄]
+const COL={red:['#D8432B','#B3221F','#F0A070','#D98B72','#8E2A20'],org:['#EFA02E','#DA5A1E','#FFD98C','#E3AE78','#A24A1E'],yel:['#EDBB35','#D9921B','#FBE79C','#E2C67E','#9A6A22'],dry:['#C08A4C','#8C5429','#DDB57E','#B79468','#6B4322'],half:['#D9A233','#A8431F','#F3D08A','#CDA06A','#7C3E1E']};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mc=(a,b,u)=>a.map((v,i)=>mix(v,b[i],u)),css=c=>`rgb(${c.map(v=>Math.round(cl(v,0,255)))})`;
+const cache={};function geo(k){if(cache[k])return cache[k];const q=KIND[k],A=[];for(const[a,l]of q.L)for(const e of a?[-1,1]:[1])A.push([a*e*D,l]);A.sort((a,b)=>a[0]-b[0]);const pt=(a,r)=>[sin(a)*r,-cos(a)*r],H=[];
+ A.forEach(([a,l],i)=>{for(const e of[-1,1]){const nb=A[i+e],S=nb?pt((a+nb[0])/2,q.sn*mix(1,min(l,nb[1])/max(l,nb[1]),.5)):[e*.03,.03],T=pt(a,l),dx=T[0]-S[0],dy=T[1]-S[1],L=hypot(dx,dy),nx=-dy/L*e,ny=dx/L*e,P=[],[tn,ta]=q.tooth,M=tn>3?tn*3:18;
+  for(let j=0;j<=M;j++){const t=j/M;let o=q.bw*sin(PI*t**.8)*(nb?1:1.5)*(l<.7?.8:1);if(tn>3)o+=ta*(1-(t*tn)%1)*(t<.96)*(t>.05);else if(tn)for(const c of nb?[.42,.7]:[.3,.52,.74]){const z=(t-c)/.13;if(z>-1.1&&z<=.28)o+=ta*(l<.8?.7:1)*(c>.6?.72:1)*(z<0?(1+z/1.1)**1.5:1-z/.28)}P.push([S[0]+dx*t+nx*o,S[1]+dy*t+ny*o])}H.push({P,T,a,e,l,S})}});
+ return cache[k]={H,q,A}}
+function draw(g,o){const{H,q,A}=geo(o.k||'jz'),R=o.R||40,C=(Array.isArray(o.c)?o.c:COL[o.c||'red']).map(hx),id=o.id||1,cu=o.curl??.25,cx=cos(o.rx||0),sx=sin(o.rx||0),cy=cos(o.ry||0),sy=sin(o.ry||0),cz=cos(o.rz||0),sz=sin(o.rz||0);
+ // 叶尖往上卷，每个裂片卷得不一样；靠中脉再折一点
+ const wr=(x,y,k=0)=>{const r=x*x+y*y,i=Math.round(Math.atan2(x,-y)*2.2);let z=cu*r*(.6+.7*hs(id,i+9))+.035*k,s=1-cu*.16*r;x*=s;y*=s;let X=x*cz-y*sz,Y=x*sz+y*cz;if(o.m){const p=o.m(X,Y,z);return[p[0]*R,p[1]*R,p[2]*R]}const Y1=Y*cx-z*sx,Z1=Y*sx+z*cx,X1=X*cy+Z1*sy,Z2=-X*sy+Z1*cy;return[X1*R,Y1*R,Z2*R]};
+ const O=wr(0,0),F=H.map(h=>{const P=h.P.map(p=>wr(p[0],p[1],1)),T=wr(h.T[0],h.T[1]),m=P[P.length>>1];let nx=(T[1]-O[1])*(m[2]-O[2])-(T[2]-O[2])*(m[1]-O[1]),ny=(T[2]-O[2])*(m[0]-O[0])-(T[0]-O[0])*(m[2]-O[2]),nz=(T[0]-O[0])*(m[1]-O[1])-(T[1]-O[1])*(m[0]-O[0]);const l=hypot(nx,ny,nz)||1,s=h.e;return{h,P,T,n:[nx/l*s,ny/l*s,nz/l*s],z:(T[2]+m[2])/2}}).sort((a,b)=>a.z-b.z);
+ g.save();g.lineJoin=g.lineCap='round';
+ const pet=()=>{const L=q.pet,b=.22*(hs(id,3)-.5),p=[0,.35,.7,1].map(u=>wr(b*u*u*L*2,L*u));g.beginPath();g.moveTo(...p[0]);g.bezierCurveTo(p[1][0],p[1][1],p[2][0],p[2][1],p[3][0],p[3][1]);g.strokeStyle=css(C[4]);g.lineWidth=R*.036;g.stroke();g.beginPath();g.arc(p[3][0],p[3][1],R*.028,0,7);g.fillStyle=css(C[4]);g.fill()};const pz=wr(0,q.pet)[2]<O[2];if(pz)pet();
+ for(const f of F){const bk=f.n[2]<0,lt=f.n.map(v=>bk?-v:v),li=-.42*lt[0]-.62*lt[1]+.66*lt[2]-.62,sh=c=>li>0?mc(c,[255,246,214],min(.3,li*.55)):mc(c,[52,16,24],min(.45,-li*.5)),a=hs(id,20+Math.round(f.h.a*9)),i=bk?mc(C[3],C[0],.15):C[0],e=bk?mc(C[3],C[1],.35):mc(C[1],C[0],a*.35),G=g.createLinearGradient(O[0],O[1],f.T[0]+.01,f.T[1]+.01);G.addColorStop(0,css(sh(i)));G.addColorStop(.28,css(sh(mc(i,e,.25))));G.addColorStop(.8,css(sh(e)));G.addColorStop(1,css(sh(mc(e,[96,52,26],.35+.3*(o.dry||0)))));
+  g.beginPath();g.moveTo(O[0],O[1]);for(const p of f.P)g.lineTo(p[0],p[1]);g.closePath();g.fillStyle=G;g.strokeStyle=G;g.lineWidth=R*.012;g.fill();g.stroke();
+  // 叶脉：中间一根，两边几根细的，都在这张叶面里
+  g.strokeStyle=css(mc(bk?C[4]:C[2],e,bk?.45:.42));g.lineWidth=R*.017;g.beginPath();g.moveTo(O[0],O[1]);g.lineTo(mix(O[0],f.T[0],.93),mix(O[1],f.T[1],.93));g.stroke();g.lineWidth=R*.009;g.beginPath();for(const u of[.4,.56,.72]){const p=f.P[Math.round(f.P.length*(u*.95))]||f.T,b=u-.12,x=mix(O[0],f.T[0],b),y=mix(O[1],f.T[1],b);g.moveTo(x,y);g.lineTo(mix(x,p[0],.74),mix(y,p[1],.74))}g.stroke()}
+ if(!pz)pet();g.restore()}
+return{draw,KIND,COL,geo}})();
+if(typeof module!='undefined')module.exports=Mp;
+
+</script>
+<script>
+// ================== 枫叶被风吹（秋）：风不画，全看叶子怎么走 ==================
+// 天上：一块薄片，迎风那面阻力大、侧着阻力小，歪了就往一边滑，滑快了又被掀起来——所以会一荡一荡、有时翻跟头。
+// 地上：风够大就翻着滚，竖起来那一下最吃风；风一小就塌平。挂住：枯菜的外沿、蜗牛壳。
+const Fall=(()=>{const{sin,cos,PI,abs,min,max,hypot,round,sign,exp}=Math,cl=(v,a=0,b=1)=>min(b,max(a,v)),mix=(a,b,u)=>a+(b-a)*u,ez=u=>{u=cl(u);return u*u*(3-2*u)},rnd=(a=0,b=1)=>a+Math.random()*(b-a);
+const K={size:6.5,max:15,wind:1,lie:[70,150],hang:[30,80]},KS=['jz','jz','yb','tf','fx'],CS=['red','red','org','org','yel','half'];let W=0,H=0,L=[],uid=1,env={wind:()=>0,top:()=>0,deep:()=>0,rain:()=>0,obs:[]};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hm=(a,b,u)=>'#'+hx(a).map((v,i)=>round(mix(v,hx(b)[i],u)).toString(16).padStart(2,'0')).join('');
+function add(x,y,o={}){const R=K.size*5/1.75*rnd(.82,1.18),l={id:uid++,k:KS[Math.random()*KS.length|0],c:CS[Math.random()*CS.length|0],s:R/(K.size*5/1.75),x,y,vx:0,vy:0,th:rnd(0,6.28),om:rnd(-3,3),ph:rnd(.45,.9),p1:rnd(0,9),rz:rnd(0,6.28),rv:rnd(-.8,.8),cu:rnd(.15,.4),st:'fly',t:0,age:0,al:1,wet:0,ly:Math.random()<.35?0:1,sk:rnd(),life:rnd(...K.lie),seen:new Set,...o};L.push(l);return l}
+const Rof=l=>K.size*5/1.75*l.s,flat=l=>round(l.th/PI)*PI;
+// 从上风那头进来几片
+function gust(n,dir){for(let i=0;i<n;i++)Q.push({t:rnd(.1,2.6),d:dir})}let Q=[];
+const room=()=>{const A=L.filter(l=>!l.out);if(A.length>=K.max){const o=A.filter(l=>l.st=='lie').sort((a,b)=>b.age-a.age)[0];if(o)o.out=1}};
+function step(d,t,pace=1){for(const q of Q)if((q.t-=d)<0){room();if(L.length<K.max+4)add(q.d>0?-22:W+22,H-rnd(14,min(150,H*.42)),{vx:q.d*rnd(150,240),vy:rnd(-30,30),om:q.d*rnd(2,9)})}Q=Q.filter(q=>q.t>=0);
+ const n=max(1,Math.ceil(d/.009));for(const l of L){for(let i=0;i<n;i++)one(l,d/n,t);l.age+=d*pace;l.rot=cl(l.age/260);if(l.st=='lie'&&l.age>l.life)l.out=1;if(l.out&&l.st!='drag')l.al-=d/2.5;if(l.x<-50||l.x>W+50)l.al=0}L=L.filter(l=>l.al>0)}
+function one(l,d,t){const R=Rof(l),w=env.wind(l.x,t)*K.wind,U=w*430;l.t+=d;l.wet=cl(l.wet+(env.rain(l.x)>.05?d*.5:-d/40));if(l.st=='drag'||l.st=='held')return;
+ const g0=max(env.top(l.x)*.42,env.deep(l.x));
+ if(l.st=='hang'){const o=l.at;if(o.gone&&o.gone()){loose(l,0);return}const p=o.pos(l),s=sin(t*6.3+l.p1)*abs(w)*1.3+w*.9;l.x+=(p[0]-l.x)*min(1,d*14);l.y+=(p[1]-l.y)*min(1,d*14);l.om+=((l.a0+s*.8-l.th)*60-l.om*6)*d;l.th+=l.om*d;l.ph+=(l.p0+.18*sin(t*4+l.p1)*abs(w)*2-l.ph)*min(1,d*5);if((l.hold-=d)<0){if(abs(w)>.2&&Math.random()<d*2)loose(l,U)}if(abs(w)>.5&&Math.random()<d*.7)loose(l,U);if(l.hold<-25)l.out=1;return}
+ const lo=abs(sin(l.th))*R*.82+1.2,ht=H-l.y;
+ if(l.st=='fly'){// 薄片：n 法向、s 顺着叶面。气流里带旋涡：一边往前一边打圈，叶子就画出一道道弧
+  const gust=1+.35*sin(t*3.1+l.p1)+.2*sin(t*7.7+l.p1*2),pw=t*(2.2+.9*l.sk)+l.p1+l.x*.006,au=abs(U),ax=U*gust+au*.42*cos(pw)-l.vx,ay=-au*(.2+.1*l.sk)+au*.46*sin(pw)-l.vy,c=cos(l.th),s=sin(l.th),vn=-ax*s+ay*c,vt=ax*c+ay*s,kn=4.6+l.wet*-1.6,kt=.75;l.vx+=(-s*vn*kn+c*vt*kt)*d;l.vy+=(265+c*vn*kn+s*vt*kt)*d;const sp=hypot(ax,ay);
+  l.om+=(-vn*vt*.0026*sign(1)-l.om*1.5+sin(t*2.7+l.p1*3)*(2+sp*.03))*d;l.om=cl(l.om,-15,15);l.th+=l.om*d;l.x+=l.vx*d;l.y+=l.vy*d;l.rz+=l.rv*d*(.5+sp*.008);l.ph+=(.7+.45*sin(t*1.3+l.p1*5)-l.ph)*min(1,d*2);catchOn(l,R);
+  if(H-l.y<lo+g0&&l.vy>-20){l.y=H-lo-g0;l.st='roll';l.t=0;l.vy=0;l.vx*=.8}return}
+ // 贴地
+ const thr=(.13+.12*l.sk)*(1+1.3*l.wet)*(env.deep(l.x)>1?.6:1),up=abs(sin(l.th)),go=abs(w)>thr;
+ if(go){if(l.st=='lie'){l.st='roll';l.t=0}const tv=U*(.42+.5*up);l.vx+=(tv-l.vx)*min(1,d*(1.4+3.4*up));const wv=l.vx/(R*.78);l.om+=(wv-l.om)*min(1,d*(3+4*up));if(!l.wet&&up>.8&&abs(l.vx)>85&&Math.random()<d*2.2){l.st='fly';l.t=0;l.vy=-rnd(60,165)*min(1.3,abs(w)*1.7);l.y-=1;return}}
+ else{l.vx*=exp(-d*(env.deep(l.x)>1?1.2:5.5));const f=flat(l);l.om+=((f-l.th)*46-l.om*6.5)*d;if(l.st=='roll'&&abs(l.vx)<3&&abs(l.th-f)<.06){l.st='lie';l.t=0}}
+ // 小风里只掀一下边
+ if(l.st=='lie')l.om+=w*sin(t*9+l.p1)*22*d*(1-l.wet);
+ l.th+=l.om*d;l.x+=l.vx*d;l.rz+=l.vx*.002*d;const deep=env.deep(l.x),q=abs(sin(l.th))*R*.82+1.2+g0+(deep>1?.7*sin(t*1.8+l.p1):0);l.y+=(H-q-l.y)*min(1,d*(l.st=='lie'?7:22));l.ph+=((l.st=='lie'?.3+.12*l.sk:.62)-l.ph)*min(1,d*3.5);catchOn(l,R)}
+function loose(l,U){l.st='fly';l.t=0;l.vx=U*.3;l.vy=-20;l.at=null;l.ly=1;l.age=max(l.age,l.life*.3)}
+// 碰到枯菜、蜗牛壳：每样东西只试一次，没挂住就过去
+function catchOn(l,R){for(const o of env.obs){if(l.seen.has(o.id))continue;const dx=l.x-o.x;if(abs(dx)>o.w)continue;const s=l.vx>=0?-1:1;if(dx*s>o.w*.98)continue;const h=o.top(dx);if(H-l.y>h+4||h<6)continue;l.seen.add(o.id);if(Math.random()>o.p||L.filter(q=>q.at&&q.at.id==o.id).length>=(o.max||3))continue;l.st='hang';l.t=0;l.ly=1;l.hold=rnd(...K.hang);const u=dx,hh=max(5,min(h-1,H-l.y+2)),sl=(o.top(dx+3)-o.top(dx-3))/6;l.at={id:o.id,gone:o.gone,pos:()=>[o.x+u,H-hh]};l.a0=flat(l)-Math.atan(cl(sl,-2,2))*.8+rnd(-.2,.2);l.p0=rnd(.55,.95);l.om*=.3;return}}
+function draw(g,l,o={}){const R=Rof(l),ct=cos(l.th),st=sin(l.th),cp=cos(l.ph),sp=sin(l.ph),q=round(l.rot*8)/8,B=Mp.COL[l.c],D=Mp.COL.dry,c=q?(l.pq===q?l.pc:(l.pq=q,l.pc=B.map((v,i)=>hm(v,D[i],q*.8)))):l.c;g.save();g.globalAlpha*=cl(l.al);g.translate(l.x,l.y);
+ // 叶面 (X, Y, 法向 Z) → 侧面歪 th → 从斜上方看下去 ph
+ Mp.draw(g,{k:l.k,c,R,rz:l.rz,curl:l.cu+.45*l.rot,id:l.id,m:(X,Y,Z)=>{const x=X*ct-Z*st,y=X*st+Z*ct;return[x,-y*cp+Y*sp,y*sp+Y*cp]}});g.restore()}
+return{K,add,gust,step,draw,Rof,init(w,h){const dy=h-H;W=w;H=h;for(const l of L)l.y+=dy},set env(e){env=e},get env(){return env},get L(){return L},clear(){L=[];Q=[]},kick(x,r,v){for(const l of L)if(abs(l.x-x)<r&&(l.st=='lie'||l.st=='roll'||l.st=='hang')){l.st='fly';l.at=null;l.vx=v*rnd(.5,1);l.vy=-rnd(40,90);l.om=sign(v)*rnd(4,9);l.y-=2}}}})();
+if(typeof module!='undefined')module.exports=Fall;
+
+</script>
+<script>
+// ================== 大草捆的样子：圆草捆（断面一圈圈盘着，侧面裹灰网）、方草捆（压实的一块，两道绳） ==================
+// 贴图只画一次，转动时转贴图；侧面、明暗按当时的角度现画，所以滚起来是一个有厚度的东西。
+const Bale=(()=>{const{sin,cos,PI,abs,min,max,hypot,floor,sqrt}=Math,mix=(a,b,u)=>a+(b-a)*u,hs=(i,j=0)=>{const v=sin(i*41.31+j*17.77+1.7)*43758.5453;return v-floor(v)};
+const ST=['#C99C56','#DDB774','#A97B3D','#EBCF97','#8C6330','#D2A862','#B98B49','#F3DFB2'],TX=new Map,Q=6;
+const tex=(key,w,h,f)=>{let c=TX.get(key);if(!c){c=document.createElement('canvas');c.width=Math.ceil(w*Q);c.height=Math.ceil(h*Q);const g=c.getContext('2d');g.scale(Q,Q);g.translate(w/2,h/2);g.lineCap='round';f(g);TX.set(key,c);if(TX.size>14)TX.delete(TX.keys().next().value)}return c};
+// 圆草捆的断面：干草绕着中心盘，越往外越松，边上支出来几根
+const face=(R,id)=>tex('r'+R.toFixed(1)+id,R*2+16,R*2+16,g=>{let G=g.createRadialGradient(0,0,0,0,0,R);G.addColorStop(0,'#8A602E');G.addColorStop(.2,'#A87B40');G.addColorStop(.8,'#B78A4A');G.addColorStop(1,'#7D5628');g.beginPath();for(let i=0;i<=90;i++){const a=i/90*PI*2,r=R*(.985+.022*sin(a*9+id)+.018*hs(i,id));g.lineTo(cos(a)*r,sin(a)*r)}g.closePath();g.fillStyle=G;g.fill();g.strokeStyle='#5E4119';g.lineWidth=1;g.stroke();
+ const n=R*R*.95|0;for(let i=0;i<n;i++){const r=R*sqrt(hs(i,1+id))*.985+.5,a=hs(i,2+id)*PI*2,l=mix(3,11,hs(i,3+id))/max(6,r),t=(hs(i,4+id)-.5)*2.6,c=ST[floor(hs(i,5+id)*8)];g.beginPath();const r1=min(R*.99,r+t);g.moveTo(cos(a)*r,sin(a)*r);g.quadraticCurveTo(cos(a+l/2)*(r+r1)/2*1.02,sin(a+l/2)*(r+r1)/2*1.02,cos(a+l)*r1,sin(a+l)*r1);if(i%4==0){g.strokeStyle='rgba(74,48,18,.55)';g.lineWidth=1.25;g.stroke()}g.strokeStyle=c;g.lineWidth=mix(.35,.7,hs(i,6+id));g.stroke()}
+ // 一圈圈的缝
+ for(let k=1;k<9;k++){g.beginPath();for(let i=0;i<=60;i++){const a=i/60*PI*2,r=R*(k/9+.018*sin(a*3+k)+.014*sin(a*7+k*2))+a/(PI*2)*R/9;if(hs(i,k+20)<.28)g.moveTo(cos(a)*r,sin(a)*r);else g.lineTo(cos(a)*r,sin(a)*r)}g.strokeStyle='rgba(84,54,20,.42)';g.lineWidth=.6;g.stroke()}
+ for(let i=0;i<46;i++){const a=hs(i,31+id)*PI*2,l=mix(2,6.5,hs(i,32)),d=(hs(i,33)-.5)*2.4,x=cos(a)*R*.97,y=sin(a)*R*.97;g.beginPath();g.moveTo(x,y);g.lineTo(x+cos(a+d)*l,y+sin(a+d)*l);g.strokeStyle='#6B4A1E';g.lineWidth=1.15;g.stroke();g.strokeStyle=ST[i%8];g.lineWidth=.62;g.stroke()}});
+const slab=(w,h,id)=>tex('s'+w.toFixed(1)+'_'+h.toFixed(1)+id,w+16,h+16,g=>{const W=w/2,H=h/2,P=[];for(let i=0;i<=26;i++)P.push([mix(-W,W,i/26),-H+(hs(i,1+id)-.5)*2.2]);for(let i=1;i<=14;i++)P.push([W+(hs(i,2+id)-.5)*2.4,mix(-H,H,i/14)]);for(let i=1;i<=26;i++)P.push([mix(W,-W,i/26),H+(hs(i,3+id)-.5)*1.6]);for(let i=1;i<14;i++)P.push([-W+(hs(i,4+id)-.5)*2.4,mix(H,-H,i/14)]);const pa=()=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath()};pa();g.fillStyle='#A97C40';g.fill();g.strokeStyle='#5E4119';g.lineWidth=1;g.stroke();g.save();g.clip();
+ const n=w*h*.4|0;for(let i=0;i<n;i++){const x=mix(-W,W,hs(i,5+id)),y=mix(-H,H,hs(i,6+id)),a=(hs(i,7+id)-.5)*(hs(i,8)<.7?1.1:3),l=mix(4,14,hs(i,9+id)),c=cos(a)*l/2,s=sin(a)*l/2,b=(hs(i,10)-.5)*3;g.beginPath();g.moveTo(x-c,y-s);g.quadraticCurveTo(x+b*.4,y+b,x+c,y+s);if(i%4==0){g.strokeStyle='rgba(74,48,18,.5)';g.lineWidth=1.3;g.stroke()}g.strokeStyle=ST[floor(hs(i,11+id)*8)];g.lineWidth=mix(.35,.72,hs(i,12+id));g.stroke()}
+ // 一瓣一瓣压出来的缝
+ for(let k=1;k<7;k++){const x0=mix(-W,W,k/7)+(hs(k,id)-.5)*4;g.beginPath();for(let i=0;i<=8;i++)g.lineTo(x0+(hs(k*9+i,id)-.5)*2.6,mix(-H,H,i/8));g.strokeStyle='rgba(78,50,18,.4)';g.lineWidth=.85;g.stroke()}g.restore();
+ // 两道绳子勒进去
+ for(const v of[-.36,.36]){const y=v*h;g.beginPath();g.moveTo(-W,y+1.1);g.quadraticCurveTo(0,y+1.9,W,y+1.1);g.strokeStyle='rgba(60,38,12,.6)';g.lineWidth=1.8;g.stroke();g.beginPath();g.moveTo(-W-.4,y);g.quadraticCurveTo(0,y+.9,W+.4,y);g.strokeStyle='#5F3F16';g.lineWidth=1.2;g.stroke();g.strokeStyle='#C9A25C';g.lineWidth=.6;g.stroke()}
+ for(let i=0;i<54;i++){const u=hs(i,41+id),sd=i%4,x=sd<2?mix(-W,W,u):sd==2?-W:W,y=sd==0?-H:sd==1?H:mix(-H,H,u),a=(sd==0?-PI/2:sd==1?PI/2:sd==2?PI:0)+(hs(i,42)-.5)*2.2,l=mix(2,6.5,hs(i,43));g.beginPath();g.moveTo(x,y);g.lineTo(x+cos(a)*l,y+sin(a)*l);g.strokeStyle='#6B4A1E';g.lineWidth=1.15;g.stroke();g.strokeStyle=ST[i%8];g.lineWidth=.62;g.stroke()}});
+// 整个草捆。sq 落地压扁多少（按竖直方向，脚不动）
+function draw(g,b){const D=b.kind=='round'?[-.4*b.R,-.1*b.R]:[-.24*b.h,-.2*b.h];g.save();const sq=b.sq||0,low=b.low||0;g.translate(b.x,b.y+low);g.scale(1+sq*.55,1-sq);g.translate(0,-low);
+ if(b.kind=='round'){const R=b.R,a0=Math.atan2(D[1],D[0]);
+  // 侧面：裹着灰网的一圈，网线跟着滚
+  g.beginPath();g.arc(D[0],D[1],R*.985,a0-PI/2,a0+PI/2);g.arc(0,0,R*.985,a0+PI/2,a0-PI/2,false);g.closePath();const G=g.createLinearGradient(0,-R,0,R);G.addColorStop(0,'#C6BBA2');G.addColorStop(.45,'#A0937A');G.addColorStop(1,'#5E5240');g.fillStyle=G;g.fill();g.save();g.clip();for(let i=0;i<64;i++){const a=i/64*PI*2+b.th,c=cos(a),s=sin(a);if(c*D[0]+s*D[1]<-R*.02*hypot(...D))continue;const k=hs(i,b.id);g.beginPath();g.moveTo(c*R,s*R);g.lineTo(c*R+D[0],s*R+D[1]);g.strokeStyle=k<.18?'#C9A05A':k<.5?'rgba(74,64,48,.55)':'rgba(222,214,194,.42)';g.lineWidth=k<.18?2.3:.7;g.stroke()}for(const u of[.22,.45,.7,.93]){g.beginPath();g.arc(D[0]*u,D[1]*u,R*.985,a0-PI/2,a0+PI/2);g.strokeStyle=u>.9?'rgba(200,160,94,.9)':'rgba(66,56,40,.4)';g.lineWidth=u>.9?2.2:.7;g.stroke()}g.restore();g.beginPath();g.arc(D[0],D[1],R*.985,a0-PI/2,a0+PI/2);g.strokeStyle='#4B3A20';g.lineWidth=.9;g.stroke();
+  const c=face(R,b.id%3),w=R*2+16;g.save();g.rotate(b.th);g.drawImage(c,-w/2,-w/2,w,w);g.restore();
+  const S=g.createLinearGradient(-R*.4,-R,R*.3,R);S.addColorStop(0,'rgba(255,238,196,.26)');S.addColorStop(.42,'rgba(255,238,196,0)');S.addColorStop(.62,'rgba(50,30,8,0)');S.addColorStop(1,'rgba(50,30,8,.42)');g.beginPath();g.arc(0,0,R*.99,0,7);g.fillStyle=S;g.fill()}
+ else{const W=b.w/2,H=b.h/2,c=cos(b.th),s=sin(b.th),P=[[-W,-H],[W,-H],[W,H],[-W,H]].map(([x,y])=>[x*c-y*s,x*s+y*c]);
+  for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4],nx=q[1]-p[1],ny=p[0]-q[0],l=hypot(nx,ny);if((nx*D[0]+ny*D[1])/l<=.2)continue;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.lineTo(q[0]+D[0],q[1]+D[1]);g.lineTo(p[0]+D[0],p[1]+D[1]);g.closePath();const up=-ny/l,k=mix(.62,1.12,(up+1)/2);g.fillStyle=`rgb(${[186,142,80].map(v=>min(255,v*k)|0)})`;g.fill();g.save();g.clip();const m=l*3.2|0;for(let j=0;j<m;j++){const u=hs(j,i+50),v=hs(j,i+60),x=mix(p[0],q[0],u)+D[0]*v,y=mix(p[1],q[1],u)+D[1]*v,e=mix(1.2,5,hs(j,61)),t=(hs(j,62)-.5)*2.4,dx=(q[0]-p[0])/l*e,dy=(q[1]-p[1])/l*e;if(j%3==0){g.beginPath();g.moveTo(x,y+.5);g.lineTo(x+dx,y+dy+.5);g.globalAlpha=.5;g.strokeStyle='#5E4119';g.lineWidth=.9;g.stroke()}g.beginPath();g.moveTo(x,y);g.lineTo(x+dx-dy*t*.3,y+dy+dx*t*.3);const C=ST[j%8];g.strokeStyle=C;g.globalAlpha=min(1,k*.85);g.lineWidth=.6;g.stroke()}g.restore();g.strokeStyle='#5E4119';g.lineWidth=.8;g.stroke()}
+  const t=slab(b.w,b.h,b.id%3),w=b.w+16,h=b.h+16;g.save();g.rotate(b.th);g.drawImage(t,-w/2,-h/2,w,h);
+  const lx=-.35*c-.94*s,ly=.35*s-.94*c,L=max(W,H),S=g.createLinearGradient(lx*L,ly*L,-lx*L,-ly*L);S.addColorStop(0,'rgba(255,238,196,.22)');S.addColorStop(.45,'rgba(255,238,196,0)');S.addColorStop(1,'rgba(50,30,8,.34)');g.fillStyle=S;g.fillRect(-W,-H,b.w,b.h);g.restore()}
+ g.restore()}
+// 一大堆散草的里子：密密的草，左右能接上
+const tile=()=>tex('tile',160,64,g=>{g.fillStyle='#7C5826';g.fillRect(-80,-32,160,64);for(let i=0;i<1500;i++){const x=mix(-80,80,hs(i,71)),y=mix(-34,34,hs(i,72)),a=(hs(i,73)-.5)*1.7,l=mix(8,24,hs(i,74)),c=cos(a)*l/2,s=sin(a)*l/2,b=(hs(i,75)-.5)*5,d=.55+.45*i/1500;for(const o of[-160,0,160]){if(abs(x+o)>95)continue;g.beginPath();g.moveTo(x+o-c,y-s);g.quadraticCurveTo(x+o,y+b,x+o+c,y+s);if(i%2==0){g.globalAlpha=.6;g.strokeStyle='#4E3512';g.lineWidth=1.7;g.stroke()}g.globalAlpha=d;g.strokeStyle=ST[floor(hs(i,76)*8)];g.lineWidth=mix(.7,1.25,hs(i,77));g.stroke()}}});
+return{draw,tile,ST}})();
+
+</script>
+<script>
+// ================== 草垛（秋）：三种。sheaf 稻草把（几十根单独的稻草用草绳扎着）、round 圆草捆、square 方草捆（样子在 bale.js） ==================
+// 照田里立着晒的稻草把：靠稻穗那头扎一道，根那头旋开成圆锥，像穿长裙的人。
+// 每根稻草四个点，自己会弯。还捆着的时候大家一起贴着“捆好的样子”走（形状匹配），绳一松就各走各的。
+// 扔进来三种结果：burst 一落地绳断、全散开；half 松了一半、歪着；roll 还捆着，翻着跟头滚两圈停住。
+const Hay=(()=>{const{sin,cos,PI,abs,min,max,hypot,atan2,sqrt,floor,sign}=Math,cl=(v,a=0,b=1)=>min(b,max(a,v)),mix=(a,b,u)=>a+(b-a)*u,rnd=(a=0,b=1)=>a+Math.random()*(b-a);
+const K={size:1.6,fat:[1.25,1.34],bale:1.6,n:46,g:820,burst:1,band:.68};let HG=new Float32Array(1),DU=[],CH=[];// HG 每一小段地上摞了多高；DU 扬起的灰；CH 崩飞的碎草
+const GX=5,ph=x=>HG[cl(Math.round(x/GX),0,HG.length-1)]||0;
+let W=0,H=0,L=[],uid=1,env={top:()=>0,obs:()=>[],land(){},wind:()=>0};
+// [正面, 暗面边线, 亮边]
+const COL=[['#DDB860','#7A5724','#F3DB98'],['#CFA24A','#6E4C1E','#EBCB82'],['#E6CB82','#86652E','#F8E9B8'],['#B98A40','#5E4119','#D9B26A'],['#C7A864','#6B5128','#E6D09A']];
+const wid=f=>f<K.band?mix(12.5,3.1,(f/K.band)**.8):mix(3.1,8.5,((f-K.band)/(1-K.band))**1.2);
+function mk(x,y,mode='roll',o={}){const S=50*K.size,U=S/50,ft=rnd(...K.fat),n0=Math.round(K.n*ft),b={id:uid++,mode,S,U,ft,n0,st:[],on:1,k:.62,hit:0,sl:0,rest:0,th:0,x,y,age:0,...o};for(let i=0;i<n0;i++){const z=Math.random(),e=rnd(-1,1),lat=e*sqrt(1-(z-.5)**2*1.4),len=rnd(.86,1.07),jt=rnd(0,3),F=[0,.36,K.band,1],R=F.map((f,j)=>[(wid(f)*ft*lat+(j==3?rnd(-2.4,2.4):j==0?rnd(-1.4,1.4):0))*U,(-f*50*len+(j==0?jt*.6:0)+(j==3?abs(lat)*7+rnd(-1,3):0))*U]);
+  b.st.push({z,on:1,R,p:R.map(r=>[x+r[0],y+r[1],x+r[0],y+r[1]]),l:[0,1,2].map(j=>hypot(R[j+1][0]-R[j][0],R[j+1][1]-R[j][1])),c:floor(Math.random()*COL.length),w:rnd(1.05,1.6)*U**.6,lf:Math.random()<.3?rnd(.3,.62):0,ls:Math.random()<.5?-1:1,tas:Math.random()<.42?1+floor(rnd(0,3)):0,sd:Math.random()*9,h:0,hd:rnd(-1,1),bn:rnd(-1,1)})}
+ b.st.sort((a,c)=>a.z-c.z);// 重心挪到原点
+ let cx=0,cy=0,n=0;for(const s of b.st)for(const r of s.R){cx+=r[0];cy+=r[1];n++}b.cx=cx/n;b.cy=cy/n;for(const s of b.st)s.R=s.R.map(r=>[r[0]-b.cx,r[1]-b.cy]);b.vx=b.vy=b.om=0;iner(b);hull(b);place(b,x,y,o.th||0);L.push(b);return b}
+// 圆草捆、方草捆：一整块，外面一圈点用来碰地；摔下来的草另外一根根生出来
+function mkB(kind,x,y,mode,o={}){const D=K.bale*50,b={id:uid++,kind,mode,U:1,st:[],body:1,on:1,hit:0,sl:0,th:0,x,y,vx:0,vy:0,om:0,age:0,cx:0,cy:0,sq:0,sv:0,...o};if(kind=='round')b.R=D/2*rnd(.94,1.06);else{b.w=D*rnd(1.18,1.32);b.h=D*rnd(.58,.66)}hull(b);L.push(b);return b}
+const hull=b=>{b.hp=[];if(b.kind=='round'){for(let i=0;i<40;i++){const a=i/40*PI*2;b.hp.push([cos(a)*b.R,sin(a)*b.R])}b.I=b.R*b.R*.5}else if(b.kind){const W=b.w/2,H=b.h/2;for(const u of[-1,-.5,0,.5,1]){b.hp.push([u*W,-H],[u*W,H])}b.hp.push([-W,0],[W,0]);b.I=(b.w*b.w+b.h*b.h)/12}else for(const s of b.st)if(s.on)b.hp.push(...s.R)};
+// 从草捆里崩出 n 根：圆的顺着圈，方的顺着压的方向
+function spill(b,n,pw,f=0){const c=cos(b.th),z=sin(b.th);for(let i=0;i<n;i++){let x,y,a;if(b.kind=='round'){const q=rnd(0,PI*2),r=b.R*(f?sqrt(Math.random()):rnd(.7,1));x=b.x+cos(q)*r;y=b.y+sin(q)*r;a=q+PI/2+rnd(-.5,.5)*(f&&r<b.R*.5?5:1)}else{const u=(f?rnd(-.5,.5):rnd(.2,.5)*(b.cut||1))*b.w,v=rnd(-.5,.5)*b.h;x=b.x+u*c-v*z;y=b.y+u*z+v*c;a=b.th+rnd(-.7,.7)+(Math.random()<.2?1.4:0)}const l=rnd(17,40),k=rnd(-.3,.3),dx=x-b.x,dy=y-b.y,q=hypot(dx,dy)||1,v=pw*rnd(.1,1)*K.burst,vx=b.vx*(f?.25:.3)+dx/q*v*(f?.62:.7)+rnd(-22,22),vy=min(0,b.vy)*.3+dy/q*v*.3-rnd(0,pw*(f?.3:.42)),om=rnd(-8,8);const s={z:Math.random(),on:0,R:[],p:[-.5,-.17,.17,.5].map(f=>{const X=x+cos(a+k*f*2)*l*f,Y=min(H-1,y+sin(a+k*f*2)*l*f);return[X,Y,X-(vx-om*(Y-y))/240,Y-(vy+om*(X-x))/240]}),l:[l*.33,l*.34,l*.33],c:floor(Math.random()*COL.length),w:rnd(.85,1.45),lf:Math.random()<.18?rnd(.3,.6):0,ls:Math.random()<.5?-1:1,tas:Math.random()<.12?1:0,sd:Math.random()*9,h:0,hd:rnd(-1,1),bn:0};b.st.push(s)}b.cv=null}
+const dust=(x,n,k)=>{for(let i=0;i<n;i++)DU.push({x:x+rnd(-26,26)*k,y:H-rnd(2,9),vx:rnd(-62,62)*k,vy:-rnd(6,34)*k,t:0,T:rnd(1,2.3),r:rnd(7,15)*k});for(let i=0;i<n*2.4;i++)CH.push({x:x+rnd(-20,20)*k,y:H-rnd(2,12),vx:rnd(-150,150)*k,vy:-rnd(40,235)*k,a:rnd(0,6),o:rnd(-14,14),l:rnd(2,5.5),t:0,T:rnd(1.6,3),c:floor(Math.random()*COL.length)})};
+// 转动惯量；散掉一些以后重心也要重新找
+const iner=b=>{let s=0,n=0;for(const q of b.st)if(q.on)for(const r of q.R){s+=r[0]*r[0]+r[1]*r[1];n++}b.I=max(60,s/max(1,n))},recen=b=>{let x=0,y=0,n=0;for(const q of b.st)if(q.on)for(const r of q.R){x+=r[0];y+=r[1];n++}if(!n)return;x/=n;y/=n;const c=cos(b.th),z=sin(b.th);for(const q of b.st)if(q.on)for(const r of q.R){r[0]-=x;r[1]-=y}b.x+=x*c-y*z;b.y+=x*z+y*c;b.cx+=x;b.cy+=y;iner(b)};
+const place=(b,x,y,th)=>{const c=cos(th),z=sin(th);for(const s of b.st)s.p=s.R.map(r=>{const X=x+r[0]*c-r[1]*z,Y=y+r[0]*z+r[1]*c;return[X,Y,X,Y]});b.x=x;b.y=y;b.th=th};
+// 给整捆一个速度和转速（prev 往回挪）
+const vel=(b,vx,vy,om,d=1/240)=>{b.vx=vx;b.vy=vy;b.om=om;for(const s of b.st)for(const p of s.p){p[2]=p[0]-(vx-om*(p[1]-b.y))*d;p[3]=p[1]-(vy+om*(p[0]-b.x))*d}b.sl=0};
+// 从侧边扔进来，落到 tx 附近
+function toss(tx,mode,side,kind){mode=mode||['burst','half','roll'][Math.random()*3|0];if(kind&&kind!='sheaf'){// 沉的：抛得低、转得慢
+  const s=side||(Math.random()<.5?1:-1),rd=kind=='round';if(rd&&mode=='roll'){tx-=s*110;tx=cl(tx,60,W-60)}const x0=s>0?-90:W+90,y0=H-rnd(95,150),D=abs(tx-x0),T=cl(D/520,.6,1.3),b=mkB(kind,x0,y0,mode,{th:rnd(-.5,.5)}),lo=rd?b.R:b.h*.6;b.vx=(tx-x0)/T;b.vy=(H-lo-y0-K.g*T*T/2)/T;b.om=rd?b.vx/b.R*rnd(.35,.6):s*rnd(.8,2.6);if(!rd&&mode!='roll'){const e=b.th+b.om*T;b.om=(Math.round(e/PI)*PI+rnd(-.2,.2)-b.th)/T}b.fly=1;return b}let s=side||(Math.random()<.5?1:-1);const rl=mode=='roll';/* 要滚的往前让出一段 */if(rl){tx-=s*150;if(tx<90||tx>W-90){s=-s;tx-=s*300}tx=cl(tx,70,W-70)}const x0=s>0?-46:W+46,y0=H-rnd(70,140),D=abs(tx-x0),T=cl(D/(rl?560:480),.55,1.35),b=mk(x0,y0,mode,{th:rnd(-1,1)});vel(b,(tx-x0)/T,(H-22-y0-K.g*T*T/2)/T,s*(rl?rnd(9,14):rnd(3.5,8.5)));b.fly=1;return b}
+// 绳子松了：frac 是散出去多少
+function loosen(b,frac,pw){const c=cos(b.th),z=sin(b.th),O=[...b.st].sort((p,q)=>abs(q.R[0][0])+q.z*6-abs(p.R[0][0])-p.z*6);let n=Math.round(O.length*frac);for(const s of O){if(!s.on||n--<=0)continue;s.on=0;const a=rnd(-PI*.98,-.02),v=pw*rnd(.15,1)*K.burst,vx=cos(a)*v+sign(s.R[0][0])*pw*.35,vy=sin(a)*v*.75,om=rnd(-9,9)*K.burst,m=s.p[1];for(const p of s.p){const bx=(p[0]-p[2])*.55,by=(p[1]-p[3])*.2;p[2]=p[0]-bx-(vx-om*(p[1]-m[1]))/240;p[3]=p[1]-by-(vy+om*(p[0]-m[0]))/240}}
+ if(frac>.95){b.on=0;b.rope=[0,1,2,3,4].map(i=>{const r=[(i-2)*2.6*b.U,-K.band*50*b.U-b.cy],X=b.x+r[0]*c-r[1]*z,Y=b.y+r[0]*z+r[1]*c;return[X,Y,X-rnd(-.3,.3),Y+rnd(.1,.5)]})}else{b.k=.3;b.loose=1;recen(b);hull(b);b.vx*=.6;b.om*=.6}}
+// 散草堆多高：附近压着多少根
+const pile=x=>{let n=0;for(const b of L)for(const s of b.st)if(!s.on&&s.lay)n+=max(0,1-abs((s.p[1][0]+s.p[2][0])/2-x)/22);return n};
+let ac=0;function step(d,t){ac=min(.1,ac+d);const e=1/240,n=floor(ac/e);ac-=n*e;/* 固定小步，慢放也一样走 */if(n){const N=Math.ceil(W/GX)+2;if(HG.length!=N)HG=new Float32Array(N);else HG.fill(0);for(const b of L)if(!b.out)for(const s of b.st)if(!s.on&&s.lay){let a=1e9,c=-1e9;for(const p of s.p){a=min(a,p[0]);c=max(c,p[0])}const i0=max(0,Math.round(a/GX)),i1=min(N-1,Math.round(c/GX));for(let i=i0;i<=i1;i++)HG[i]+=s.w*(b.kind?.95:.52)}for(const s of DU){s.t+=d;s.vx*=1-1.9*d;s.vy=(s.vy-7*d)*(1-1.1*d);s.x+=(s.vx+env.wind(s.x,t)*120)*d;s.y+=s.vy*d}DU=DU.filter(s=>s.t<s.T);for(const s of CH){s.t+=d;if(s.y<H-1.5){s.vy+=560*d;s.vx*=1-1.6*d;s.vy*=1-1.3*d;s.x+=s.vx*d;s.y+=s.vy*d;s.a+=s.o*d}else s.y=H-1.5}CH=CH.filter(s=>s.t<s.T)}for(const b of L){b.age+=d;if(b.out)b.al=(b.al??1)-d/1.5;/* 停稳的也要能淡掉 */if(b.sl>.7&&!b.held){const w=abs(env.wind(b.x,t));if(w>.42&&!b.on)b.sl=0;else{for(const o of env.obs())if(o.v&&abs(o.x-b.x)<o.r+34*b.U){b.sl=0}if(b.sl>.7)continue}}for(let i=0;i<n;i++)sub(b,e,t);let m=0;for(const s of b.st)for(const p of s.p)m=max(m,abs(p[0]-p[2])+abs(p[1]-p[3]));if(n)if(b.kind&&b.body)m=max(m,(abs(b.vx)+abs(b.vy)+abs(b.om)*20)/240);b.sl=m*240<9&&abs(b.sq||0)<.01?b.sl+d:0;// 几捆挤在一起会互相顶着微微抖，一直算不上“停稳”：一秒里几乎没挪窝，就让它停下
+ if(!b.held&&(b.hit||b.age>4)&&(b.st1=(b.st1||0)+d)>.8){const q=b.ps1,s0=b.st.length?b.st[b.st.length>>1].p[1]:[b.x,b.y];if(q&&hypot(b.x-q[0],b.y-q[1])<1.4&&abs(b.th-q[2])<.035&&hypot(s0[0]-q[3],s0[1]-q[4])<6){b.sl=max(b.sl,1);b.vx=b.vy=b.om=0;b.sq=0;b.sv=0;for(const s of b.st)for(const p of s.p){p[2]=p[0];p[3]=p[1]}}b.ps1=[b.x,b.y,b.th,s0[0],s0[1]];b.st1=0}
+ if(b.kind){b.sv+=(-(b.sq||0)*900-b.sv*20)*d;b.sq=cl(b.sq+b.sv*d,-.05,b.kind=='round'?.15:.09)}}L=L.filter(b=>(b.al??1)>0&&b.x>-200&&b.x<W+200)}
+function sub(b,e,t){const g=K.g*e*e,on=b.st.filter(s=>s.on),f=.9992;for(const s of b.st){const w=s.on?0:env.wind(s.p[1][0],t);for(const p of s.p){let vx=(p[0]-p[2])*f,vy=(p[1]-p[3])*f;if(!s.on){vx*=.9965;vy*=.9965;if(abs(w)>.3)vx+=w*e*e*260}p[2]=p[0];p[3]=p[1];p[0]+=vx;p[1]+=vy+g}}
+ let imp=0,ix=0;const hs=b.held;if(hs&&!hs.s.on){const p=hs.s.p[hs.j];p[0]+=(hs.x-p[0])*.16;p[1]+=(hs.y-p[1])*.16}
+ // 还捆着的部分是一个整体：重心、转角、速度；碰地碰壳都按撞击和摩擦算，稻草软软地跟着
+ if(b.kind?b.body:on.length){b.vy+=K.g*e;const kg=b.kind?110:260,kd=b.kind?15:22;if(hs&&hs.s.on){const q=hs.s.R[hs.j],c=cos(b.th),z=sin(b.th),rx=q[0]*c-q[1]*z,ry=q[0]*z+q[1]*c,ax=(hs.x-b.x-rx)*kg-(b.vx-b.om*ry)*kd,ay=(hs.y-b.y-ry)*kg-(b.vy+b.om*rx)*kd-K.g;b.vx+=ax*e;b.vy+=ay*e;b.om+=((rx*ay-ry*ax)/b.I)*.8*e;b.om*=1-2.2*e}
+  b.x+=b.vx*e;b.y+=b.vy*e;b.th+=b.om*e;const G0=H-(b.kind?env.top(b.x)*.1+min(10,ph(b.x)*.35):env.top(b.x)*.22+min(16,ph(b.x)*.6)+.8*b.U),c0=cos(b.th),z0=sin(b.th),O=[...env.obs(b),...solids(b)];
+  const push=(rx,ry,nx,ny,pen,mu,ov=0)=>{b.x+=nx*pen*.6;b.y+=ny*pen*.6;const vx=b.vx-b.om*ry-ov,vy=b.vy+b.om*rx,vn=vx*nx+vy*ny;if(vn>=0)return 0;const rn=rx*ny-ry*nx,jn=-(1+(vn<-70?(b.kind?.13:.3):0))*vn/(1+rn*rn/b.I),tx=-ny,ty=nx,rt=rx*ty-ry*tx,vt=vx*tx+vy*ty,jt=cl(-vt/(1+rt*rt/b.I),-mu*jn,mu*jn);b.vx+=nx*jn+tx*jt;b.vy+=ny*jn+ty*jt;b.om+=(rn*jn+rt*jt)/b.I;return-vn};
+  let tch=0;for(let it=0;it<3;it++){let m=0,q=null;for(const h of b.hp){const y=b.y+h[0]*z0+h[1]*c0-G0;if(y>m){m=y;q=h}}if(!q)break;tch=1;const v=push(q[0]*c0-q[1]*z0,q[0]*z0+q[1]*c0,0,-1,m,.62);if(v>imp){imp=v;ix=b.x}}
+  for(const o of O){let m=0,q=null,N=null;for(const h of b.hp){const X=b.x+h[0]*c0-h[1]*z0-o.x,Y=b.y+h[0]*z0+h[1]*c0-o.y,l=hypot(X,Y);if(o.r-l>m&&l>.1){m=o.r-l;q=h;N=[X/l,Y/l]}}if(q){const v=push(q[0]*c0-q[1]*z0,q[0]*z0+q[1]*c0,N[0],N[1],min(m,6),.35,o.v||0);if(v>imp){imp=v;ix=b.x}if(o.b){if(v>45){o.b.vx=(o.b.vx||0)-N[0]*v*.45;o.b.sl=0}}else if(o.v)b.ram=max(b.ram||0,abs(o.v)),b.rs=sign(o.v);tch=1}}
+  if(b.hit)b.ht=(b.ht||0)+e;if(tch){const w=b.kind=='round'?mix(2.8,5,cl((b.ht||0)/1.4)):b.mode=='roll'?mix(.7,3.4,cl((b.ht||0)-.6)):3.2,q=b.ht>3&&!hs?5:0;b.om*=1-(w+q)*e;b.vx*=1-(w*.5+q)*e;b.cal=abs(b.vx)+abs(b.vy)+abs(b.om)*14<17?(b.cal||0)+e:0;if(b.cal>.25){b.vx*=.9;b.om*=.9}}
+  const c=cos(b.th),z=sin(b.th);let lw=0;for(const h of b.hp)lw=max(lw,h[0]*z+h[1]*c);b.low=lw;for(const s of on)for(let j=0;j<4;j++){const U=s.R[j][0],V=s.R[j][1],k=j==2?b.k:b.k*(j==1?.5:.2);s.p[j][0]+=(b.x+U*c-V*z-s.p[j][0])*k;s.p[j][1]+=(b.y+U*z+V*c-s.p[j][1])*k}}else if(b.st.length){let x=0;for(const s of b.st)x+=s.p[1][0];b.x=x/b.st.length;b.y=H-6}
+ const gl=H-env.top(b.x)*.22,O=[...env.obs(),...solids(null)];for(const s of b.st){for(let it=0;it<(s.on?1:3);it++){for(let j=0;j<3;j++)lk(s.p[j],s.p[j+1],s.l[j],1);lk(s.p[0],s.p[2],(s.l[0]+s.l[1])*.996,s.on?.2:.4);lk(s.p[1],s.p[3],(s.l[1]+s.l[2])*.985,s.on?.2:.4)}
+  if(!s.on){const mx=(s.p[1][0]+s.p[2][0])/2;if(!s.lay){const q=min(b.kind?64:46,ph(mx));if(s.p[1][1]>H-q-7&&s.p[2][1]>H-q-9){s.lay=1;s.h=q*rnd(.72,1);HG[cl(Math.round(mx/GX),0,HG.length-1)]+=s.w*(b.kind?.9:.5)}}}
+  for(let j=0;j<4;j++){const p=s.p[j],h=s.on?s.w*.5:s.w*.5+(s.lay?s.h*(1+.35*s.hd*(j-1.5)/1.5):0),G=gl-h;if(p[1]>G){const v=(p[1]-p[3])*240;if(!s.on&&!b.kind&&v>imp){imp=v;ix=p[0]}p[1]=G;p[3]=G+(s.on?min(3.2,v/240*.32):min(.32,v/240*.12));const fr=s.on?.2:.34;p[2]+=(p[0]-p[2])*fr}for(const o of O){const dx=p[0]-o.x,dy=p[1]-o.y,q=hypot(dx,dy);if(q<o.r&&q>.01){const k=(o.r-q)/q*(o.b?.16:.6);p[0]+=dx*k;p[1]+=dy*k;if(o.b){p[2]+=dx*k*.92;p[3]+=dy*k*.92}p[2]+=(p[0]-p[2])*.12}}}}
+ if(b.rope)for(let i=0;i<5;i++){const p=b.rope[i],vx=(p[0]-p[2])*.995,vy=(p[1]-p[3])*.995;p[2]=p[0];p[3]=p[1];p[0]+=vx;p[1]+=vy+g;if(i)lk(b.rope[i-1],p,3.4*b.U,1);const G=gl-3*b.U-pile(p[0])*.3;if(p[1]>G){p[1]=G;p[2]+=(p[0]-p[2])*.3}}
+ // 落地那一下决定散不散
+ if(b.kind){if(b.body&&imp>70){const x=b.x;env.land(x,imp,b);if(imp>90){b.sv+=min(6.5,imp*.017);dust(x,min(24,imp/17|0),min(1.35,.55+imp/520))}if(!b.hit){b.hit=1;crack(b,b.mode,min(210,imp*.4))}else if(b.drop&&imp>330&&!b.held){b.drop=0;crack(b,Math.random()<.4?'burst':'half',min(200,imp*.36))}else if(imp>150&&b.age-(b.sp||0)>.3&&b.st.length<150){b.sp=b.age;spill(b,3+imp/70|0,imp*.25)}}if(b.body&&b.ram>90){b.vx+=b.rs*34;crack(b,'half',b.ram*.7);b.ram=0}return}
+ if(imp>120){if(!b.hit){b.hit=1;env.land(ix,imp,b);if(b.mode=='burst')loosen(b,1,min(250,imp*.42));else if(b.mode=='half')loosen(b,rnd(.38,.55),min(170,imp*.3))}else if(imp>240)env.land(ix,imp,b);if(b.hit&&b.drop&&imp>430&&b.on&&!b.held){b.drop=0;loosen(b,Math.random()<.5?1:.5,min(230,imp*.4))}}
+ if(b.ram>90&&b.on){b.hit=1;loosen(b,b.loose||Math.random()<.6?1:.55,min(220,b.ram*1.1));b.ram=0}}
+// 草捆裂开：half 掉一大片，burst 整捆塌成一堆
+function crack(b,mode,pw){if(!b.body)return;if(mode=='burst'){spill(b,260,pw,1);b.body=0;b.on=0;b.held=null;dust(b.x,14,1.2);return}if(mode=='half'){b.loose=1;const n=(b.lost||0)>1?0:62;b.lost=(b.lost||0)+1;b.cut=Math.random()<.5?1:-1;spill(b,n,pw*.8);if(n){if(b.kind=='round')b.R*=.87;else{const c=cos(b.th),z=sin(b.th),dw=b.w*.24;b.w-=dw;b.x-=b.cut*dw/2*c;b.y-=b.cut*dw/2*z}hull(b)}else spill(b,20,pw);return}spill(b,16,pw*.7)}
+// 别的东西撞上草捆：圆的一个圆，方的一排圆
+const solids=me=>{const o=[];for(const b of L){if(b===me||!b.kind||!b.body||b.out||b.nb/* 烧塌了，不挡东西 */||b.fly&&!b.hit)continue;if(b.kind=='round')o.push({x:b.x,y:b.y,r:b.R*.97,v:0,b});else{const c=cos(b.th),z=sin(b.th),r=b.h/2,n=3;for(let i=0;i<n;i++){const u=mix(-(b.w/2-r),b.w/2-r,i/(n-1));o.push({x:b.x+u*c,y:b.y+u*z,r,v:0,b})}}}return o};
+const lk=(a,b,l,k)=>{const dx=b[0]-a[0],dy=b[1]-a[1],q=hypot(dx,dy)||1e-4,f=(q-l)/q*.5*k;a[0]+=dx*f;a[1]+=dy*f;b[0]-=dx*f;b[1]-=dy*f};
+// ---------- 画 ----------
+const curve=(g,P)=>{g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length-1;i++){const e=i==P.length-2;g.quadraticCurveTo(P[i][0],P[i][1],e?P[i+1][0]:(P[i][0]+P[i+1][0])/2,e?P[i+1][1]:(P[i][1]+P[i+1][1])/2)}};
+function straw(g,b,s){const C=COL[s.c],P=s.p,U=b.U,e=P[3],m=P[2],dx=e[0]-m[0],dy=e[1]-m[1],q=hypot(dx,dy)||1,ux=dx/q,uy=dy/q;g.lineCap='round';
+ g.beginPath();curve(g,P);
+ // 空稻穗：尖上几根细枝垂着
+ if(s.tas)for(let i=0;i<=s.tas+1;i++){const a=(i-(s.tas+1)/2)*.42+.12*sin(s.sd+i),c=cos(a),z=sin(a),X=ux*c-uy*z,Y=ux*z+uy*c,l=(6.5+2*sin(s.sd*3+i))*U;g.moveTo(e[0],e[1]);g.quadraticCurveTo(e[0]+X*l*.6,e[1]+Y*l*.6,e[0]+X*l,e[1]+Y*l+1.8*U)}
+ // 干叶片：从杆中间撇出去
+ let lf=null;if(s.lf){const i=1,A=P[1],B=P[2],o=[mix(A[0],B[0],s.lf),mix(A[1],B[1],s.lf)],vx=(B[0]-A[0]),vy=(B[1]-A[1]),l=hypot(vx,vy)||1,nx=-vy/l*s.ls,ny=vx/l*s.ls;lf=[o,[o[0]+vx/l*9*U+nx*3.4*U,o[1]+vy/l*9*U+ny*3.4*U],[o[0]+vx/l*13*U+nx*9.5*U,o[1]+vy/l*13*U+ny*9.5*U+3*U]]}
+ g.strokeStyle=C[1];g.lineWidth=s.w+.62*U;g.stroke();if(lf){g.beginPath();g.moveTo(...lf[0]);g.quadraticCurveTo(...lf[1],...lf[2]);g.lineWidth=2.1*U;g.stroke()}g.beginPath();curve(g,P);g.strokeStyle=C[0];g.lineWidth=s.w;g.stroke();
+ if(s.tas){g.beginPath();for(let i=0;i<=s.tas+1;i++){const a=(i-(s.tas+1)/2)*.42+.12*sin(s.sd+i),c=cos(a),z=sin(a),X=ux*c-uy*z,Y=ux*z+uy*c,l=(6.5+2*sin(s.sd*3+i))*U;g.moveTo(e[0],e[1]);g.quadraticCurveTo(e[0]+X*l*.6,e[1]+Y*l*.6,e[0]+X*l,e[1]+Y*l+1.8*U)}g.lineWidth=.62*U;g.stroke()}
+ if(lf){g.beginPath();g.moveTo(...lf[0]);g.quadraticCurveTo(...lf[1],...lf[2]);g.lineWidth=1.45*U;g.stroke()}
+ g.beginPath();curve(g,P);g.strokeStyle=C[2];g.lineWidth=s.w*.3;g.stroke()}
+function rope(g,P,U,w=2.1){for(const[c,k]of[['#5A3D16',w+.8],['#A87A34',w]]){g.beginPath();curve(g,P);g.strokeStyle=c;g.lineWidth=k*U;g.stroke()}
+ // 草绳的拧纹
+ g.beginPath();for(let i=0;i<P.length-1;i++)for(const f of[.2,.55,.9]){const x=mix(P[i][0],P[i+1][0],f),y=mix(P[i][1],P[i+1][1],f),dx=P[i+1][0]-P[i][0],dy=P[i+1][1]-P[i][1],l=hypot(dx,dy)||1,X=dx/l,Y=dy/l;g.moveTo(x-(X*.5-Y*.9)*U*.9,y-(Y*.5+X*.9)*U*.9);g.lineTo(x+(X*.5-Y*.9)*U*.9,y+(Y*.5+X*.9)*U*.9)}g.strokeStyle='#E0BC74';g.lineWidth=.42*U;g.stroke()}
+function draw0(g,b){if(b.kind){const S=[...b.st].sort((p,q)=>p.h-q.h),n=b.body?S.length*.55|0:0;g.save();g.lineJoin='round';heap(g,b,S);for(let i=0;i<n;i++)straw(g,b,S[i]);if(b.body)Bale.draw(g,b);for(let i=n;i<S.length;i++)straw(g,b,S[i]);g.restore();return}g.save();g.lineJoin='round';const back=b.st.filter(s=>!s.on).sort((p,q)=>p.h-q.h);
+ const half=back.length>>1;if(!b.on){for(const s of back)straw(g,b,s);if(b.rope)rope(g,b.rope,b.U,1.7);g.restore();return}
+ for(let i=0;i<half;i++)straw(g,b,back[i]);for(const s of b.st)if(s.on)straw(g,b,s);
+ // 两道草绳，一个结，两根绳头
+ const c=cos(b.th),z=sin(b.th),U=b.U,by=-K.band*50*U-b.cy,on=b.st.filter(s=>s.on),r=max(3.4,mix(2.4,4.2,on.length/b.n0)*b.ft)*U,at=(x,y)=>{x-=b.cx;return[b.x+x*c-y*z,b.y+x*z+y*c]},sg=b.loose?1.9*U:0;for(const k of[-1,1])rope(g,[at(-r,by+k*1.15*U-sg*.5),at(-r*.4,by+(k*1.15+1.3)*U+sg*.3),at(r*.4,by+(k*1.15+1.3)*U+sg*.8),at(r,by+k*1.15*U+sg)],U,1.9);
+ const kn=at(r*.35,by+1.4*U+sg*.6);for(const e of[-1,1]){const q=at(r*.35+e*4.6*U,by+7.5*U+sg);rope(g,[kn,[mix(kn[0],q[0],.6)+e*U,mix(kn[1],q[1],.4)],q],U,1.15)}g.beginPath();g.arc(kn[0],kn[1],1.75*U,0,7);g.fillStyle='#A87A34';g.fill();g.strokeStyle='#5A3D16';g.lineWidth=.6*U;g.stroke();
+ for(let i=half;i<back.length;i++)straw(g,b,back[i]);g.restore()}
+// 一大堆散草底下是实的，不能从缝里看穿
+function heap(g,b,S){if(S.length<60)return;let a=1e9,c=-1e9,n=0;const N=30;for(const s of S)if(s.lay){n++;a=min(a,s.p[1][0]);c=max(c,s.p[2][0])}if(n<50||c-a<20)return;const h=new Float32Array(N+1);for(const s of S)if(s.lay&&s.p[1][1]>H-s.h-14)for(const p of s.p){const k=Math.round((p[0]-a)/(c-a)*N);if(k>=0&&k<=N)h[k]=max(h[k],min(s.h+4,H-p[1]))}const sm=[...h].map((v,i)=>i==0||i==N?0:min(h[i-1],v,h[i+1],h[max(0,i-2)],h[min(N,i+2)])*.92);{const m=(c-a)/N*.75;for(let i=1;i<=N;i++)sm[i]=min(sm[i],sm[i-1]+m);for(let i=N-1;i>=0;i--)sm[i]=min(sm[i],sm[i+1]+m)}g.beginPath();g.moveTo(a,H+1);sm.forEach((v,i)=>g.lineTo(mix(a,c,i/N),H-v));g.lineTo(c,H+1);g.closePath();const G=g.createLinearGradient(0,H-max(...sm),0,H);G.addColorStop(0,'#B48743');G.addColorStop(1,'#6E4C1E');g.fillStyle=G;g.fill();const T=Bale.tile();g.save();g.clip();for(let y=H;y>H-max(...sm);y-=62)for(let x=Math.floor(a/160)*160;x<c;x+=160)g.drawImage(T,x,y-64,160,64);g.fillStyle=G;g.globalAlpha*=.28;g.fill();g.restore()}
+function draw(g,b){g.save();g.globalAlpha*=cl(b.al??1);if(b.sl>.6&&!b.held||b.al<1&&b.cv){const z=g.getTransform().a,sc=z<=1.3?1.3:z<=2.6?2.6:z<=4.5?4.5:7;/* 分档存，镜头推拉时不用每帧重画 */if(!b.cv||b.cs!==sc){let a=1e9,c=-1e9,u=H;const ex=(x,y)=>{a=min(a,x);c=max(c,x);u=min(u,y)};for(const s of b.st)for(const p of s.p)ex(p[0],p[1]);if(b.kind&&b.body){const r=b.R||hypot(b.w,b.h)/2;ex(b.x-r*1.5,b.y-r*1.3);ex(b.x+r*1.1,b.y)}a-=18;c+=18;u-=18;const w=c-a,h=H+6-u;b.cb=[a,u,w,h];const k=b.cv=document.createElement('canvas');k.width=Math.ceil(w*sc);k.height=Math.ceil(h*sc);const q=k.getContext('2d');q.scale(sc,sc);q.translate(-a,-u);draw0(q,b);b.cs=sc}g.drawImage(b.cv,...b.cb)}else{b.cv=null;draw0(g,b)}g.restore()}
+let bl=null;function dusts(g){if(!bl){bl=document.createElement('canvas');bl.width=bl.height=48;const q=bl.getContext('2d'),G=q.createRadialGradient(24,24,0,24,24,24);G.addColorStop(0,'rgba(196,168,120,1)');G.addColorStop(.5,'rgba(196,168,120,.4)');G.addColorStop(1,'rgba(196,168,120,0)');q.fillStyle=G;q.fillRect(0,0,48,48)}g.save();for(const s of DU){const u=s.t/s.T,r=s.r*(1+1.5*u);g.globalAlpha=.24*(1-u)**1.4*min(1,s.t*12);g.drawImage(bl,s.x-r,s.y-r*.8,r*2,r*1.6)}g.lineCap='round';for(const s of CH){g.globalAlpha=min(1,(s.T-s.t)*2);const c=cos(s.a)*s.l/2,z=sin(s.a)*s.l/2;g.beginPath();g.moveTo(s.x-c,s.y-z);g.lineTo(s.x+c,s.y+z);g.strokeStyle=COL[s.c][1];g.lineWidth=1.15;g.stroke();g.strokeStyle=COL[s.c][0];g.lineWidth=.7;g.stroke()}g.restore()}
+// 离 (x,y) 最近的一捆、一根
+const pick=(x,y,r=9)=>{for(const b of [...L].reverse())if(b.kind&&b.body&&!b.out&&!b.nb){const c=cos(b.th),z=sin(b.th),X=x-b.x,Y=y-b.y,u=X*c+Y*z,v=-X*z+Y*c;if(b.kind=='round'?hypot(X,Y)<b.R:abs(u)<b.w/2&&abs(v)<b.h/2)return{b,s:{on:1,R:[[u,v]],p:[[x,y,x,y]]},j:0}}let m=null,bd=r;for(const b of L)for(const s of b.st)for(let j=0;j<4;j++){const p=s.p[j],q=hypot(p[0]-x,p[1]-y);if(q<bd){bd=q;m={b,s,j}}}return m};
+// 这里有多厚的草（给烟头、火用），草垛顶有多高（给乌鸦站）
+const topAt=(x,loose)=>{let h=0;for(const b of L){if(b.out||b.nb)continue;if(b.kind&&b.body&&!loose&&!(b.fly&&!b.hit)){if(b.kind=='round'){const q=b.R*b.R-(x-b.x)**2;if(q>0)h=max(h,H-b.y+sqrt(q))}else{const c=cos(b.th),z=sin(b.th);for(let i=-6;i<=6;i++)for(const v of[-1,1]){const X=b.x+i/12*b.w*c-v*b.h/2*z;if(abs(X-x)<b.w/20)h=max(h,H-(b.y+i/12*b.w*z+v*b.h/2*c))}}}for(const s of b.st)for(const p of s.p)if(abs(p[0]-x)<5)h=max(h,H-p[1])}return h};
+return{K,mk,mkB,toss,step,draw,dusts,solids,loosen,pick,place,vel,topAt,pile,grab(m,x,y){m.b.held={s:m.s,j:m.j,x,y};m.b.sl=0},move(b,x,y){if(b.held){b.held.x=x;b.held.y=y}},drop(b){b.held=null;b.drop=1;b.sl=0;b.ht=0},init(w,h){const dy=h-H;W=w;H=h;for(const b of L){b.y+=dy;for(const s of b.st)for(const p of s.p){p[1]+=dy;p[3]+=dy}if(b.rope)for(const p of b.rope){p[1]+=dy;p[3]+=dy}}},set env(e){env=e},get L(){return L},clear(){for(const b of L)b.out=1},wipe(){L=[];DU=[];CH=[]}}})();
+
+</script>
+<script>
+// ================== 烟头：从侧边扔进来，弹两下停住，一头还红着，冒一缕细烟 ==================
+// 烟是一粒粒往上走的软团：刚出来细细一条，越高越散、越飘。火星、红头、烟都在这里。
+const Butt=(()=>{const{sin,cos,PI,abs,min,max,hypot,atan2,sign}=Math,cl=(v,a=0,b=1)=>min(b,max(a,v)),mix=(a,b,u)=>a+(b-a)*u,ez=u=>{u=cl(u);return u*u*(3-2*u)},rnd=(a=0,b=1)=>a+Math.random()*(b-a);
+const K={len:5,smoke:1,g:820,burn:75};let W=0,H=0,L=[],SM=[],SP=[],uid=1,env={top:()=>0,hay:()=>0,obs:()=>[],wet:()=>0,fuel:()=>0,wind:()=>0,land(){}};
+function toss(tx,side,o={}){const s=side||(Math.random()<.5?1:-1),x0=s>0?-24:W+24,y0=H-rnd(80,150),D=abs(tx-x0),T=cl(D/540,.55,1.35),ty=o.y??H-6,vx=(tx-x0)/T,vy=(ty-y0-K.g*T*T/2)/T,a=rnd(0,6.3),l=K.len*5,b={id:uid++,l,r:l*.125,p:[],t:0,lit:1,sl:0,hit:0,sm:0,sd:rnd(0,9),fl:Math.random()<.5?1:-1};const om=s*rnd(9,17);for(const e of[-1,1]){const X=x0+cos(a)*l*.42*e,Y=y0+sin(a)*l*.42*e;b.p.push([X,Y,X-(vx-om*(Y-y0))/240,Y-(vy+om*(X-x0))/240])}L.push(b);if(L.length>8)L[0].out=1;return b}
+const mid=b=>[(b.p[0][0]+b.p[1][0])/2,(b.p[0][1]+b.p[1][1])/2],spd=b=>hypot(b.p[0][0]-b.p[0][2],b.p[0][1]-b.p[0][3])*240;
+function puff(x,y,vx,vy,k=1,dk=0){if(SM.length>520)SM.shift();SM.push({x,y,vx,vy,t:0,T:rnd(2.1,3.1),k,p:rnd(0,9),dk})}
+const spark=(x,y,vx,vy)=>SP.push({x,y,vx,vy,t:0,T:rnd(.25,.7)});
+let ac=0;function step(d,t){ac=min(.1,ac+d);const n0=Math.floor(ac*240);ac-=n0/240;for(const b of L){b.t+=d;if(b.sl<.5){for(let i=0;i<n0;i++)sub(b,1/240);if(n0)b.sl=spd(b)<7?b.sl+d:0}else{const m=mid(b);let on=H-max(env.top(m[0])*.3,env.hay(m[0])*.82)-b.r-max(b.p[0][1],b.p[1][1])<2.2;for(const o of env.obs()){if(o.v&&abs(o.x-m[0])<o.r+b.l)b.sl=0;if(!on)for(const p of b.p)if(hypot(p[0]-o.x,p[1]-o.y)<o.r+b.r+1.6)on=1}/* 底下的东西没了就接着往下掉 */if(!on)b.sl=0}
+  if(b.lit){const e=b.p[1],m=mid(b),v=spd(b);if(env.wet(m[0])>1&&m[1]>H-env.wet(m[0])-3){b.lit=0;for(let i=0;i<14;i++)puff(e[0]+rnd(-2,2),e[1],rnd(-14,14),rnd(-40,-12),1.5)}
+   if(b.sl>.3&&env.fuel(m[0]))b.sm=min(1,b.sm+d/9);
+   // 自己抽完就灭
+   if(b.t>K.burn&&!b.sm)b.lit=max(0,b.lit-d/6);
+   const n=(v>80?46:34)*(1+1.7*b.sm)*K.smoke*b.lit*d;for(let i=Math.floor(n)+(Math.random()<n%1?1:0);i>0;i--)puff(e[0]+rnd(-.5,.5),e[1]-1,(e[0]-e[2])*240*.12,-rnd(24,30)-(v>80?0:4),(.8+.75*b.sm)*(v>80?.7:1),b.sm*.4);if(v>140&&Math.random()<d*26)spark(e[0],e[1],(e[0]-e[2])*70+rnd(-14,14),(e[1]-e[3])*70+rnd(-20,8))}
+  if(b.out)b.al=(b.al??1)-d}
+ L=L.filter(b=>(b.al??1)>0);const wd=x=>env.wind(x,t);for(const s of SM){s.t+=d;const u=s.t/s.T,h=ez((s.t-.35)/1.3),w=wd(s.x)*230;
+  // 底下直直一缕，往上开始拧、散
+  s.vx+=((w+h*(17*sin(s.y*.055+t*1.7)+11*sin(s.y*.11-t*2.3+1)+5*sin(s.p*5+t*3)))-s.vx)*min(1,d*3.4);s.vy+=(-31*(1-.35*u)-s.vy)*min(1,d*2.6);s.x+=s.vx*d;s.y+=s.vy*d}SM=SM.filter(s=>s.t<s.T);for(const s of SP){s.t+=d;s.vy+=420*d;s.vx*=.985;s.x+=s.vx*d;s.y+=s.vy*d;if(s.y>H-2){s.y=H-2;s.vy*=-.3}}SP=SP.filter(s=>s.t<s.T)}
+function sub(b,e){let imp=0;for(const p of b.p){const vx=(p[0]-p[2])*.9995,vy=(p[1]-p[3])*.9995;p[2]=p[0];p[3]=p[1];p[0]+=vx;p[1]+=vy+K.g*e*e}
+ const[a,c]=b.p,dx=c[0]-a[0],dy=c[1]-a[1],q=hypot(dx,dy)||1,f=(q-b.l*.84)/q*.5;a[0]+=dx*f;a[1]+=dy*f;c[0]-=dx*f;c[1]-=dy*f;const x=(a[0]+c[0])/2,G=H-max(env.top(x)*.3,env.hay(x)*.82)-b.r;for(const p of b.p){if(p[1]>G){const v=(p[1]-p[3]);imp=max(imp,v*240);p[1]=mix(p[1],G,.7);const soft=env.hay(x)>6||env.top(x)>5?.22:.42;p[3]=p[1]+(v>.12?v*soft:0);p[2]+=(p[0]-p[2])*(v>.12?.2:.1)}for(const o of env.obs()){const X=p[0]-o.x,Y=p[1]-o.y,z=hypot(X,Y);if(z<o.r+b.r&&z>.01){const k=(o.r+b.r-z)/z,vx=p[0]-p[2],vy=p[1]-p[3],nx=X/z,ny=Y/z,vn=vx*nx+vy*ny;p[0]+=X*k;p[1]+=Y*k;if(vn<0){p[2]=p[0]-(vx-1.45*vn*nx);p[3]=p[1]-(vy-1.45*vn*ny);if(vn*-240>60)imp=max(imp,-vn*240),b.ob=o}}}}
+ if(imp>90){const m=mid(b);env.land(m[0],imp,b);if(b.lit)for(let i=0;i<min(9,imp/45);i++)spark(c[0],c[1],rnd(-70,70),rnd(-120,-20))}b.hit=b.hit||imp>0?1:0}
+// ---------- 画 ----------
+let bl=null;const blob=dark=>{bl=bl||[0,1].map(k=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),G=g.createRadialGradient(32,32,0,32,32,32),v=k?'96,100,108':'206,212,222';G.addColorStop(0,`rgba(${v},1)`);G.addColorStop(.45,`rgba(${v},.45)`);G.addColorStop(1,`rgba(${v},0)`);g.fillStyle=G;g.fillRect(0,0,64,64);return c});return bl[dark]};
+function smoke(g,light){const c=blob(light?1:0);g.save();for(const s of SM){const u=s.t/s.T,r=mix(1.15,9.5,u**1.15)*(.75+.35*s.k),a=(light?.3:.24)*s.k*(1-u)**1.5*min(1,s.t*9)*mix(1,.42,cl(u*2.2));g.globalAlpha=min(.6,a);g.drawImage(c,s.x-r,s.y-r,r*2,r*2)}g.restore()}
+function draw(g,b,t){const[a,e]=b.p,m=mid(b),an=atan2(e[1]-a[1],e[0]-a[0]),l=b.l,r=b.r;g.save();g.globalAlpha*=cl(b.al??1);g.translate(m[0],m[1]);g.rotate(an);g.scale(1,b.fl);g.lineJoin='round';const box=(x0,x1,c)=>{const G=g.createLinearGradient(0,-r,0,r);G.addColorStop(0,c[1]);G.addColorStop(.3,c[0]);G.addColorStop(1,c[2]);g.fillStyle=G;g.fillRect(x0,-r,x1-x0,r*2)},h=l/2,x1=h*.12,x2=h*.62;
+ // 外框，踩瘪了一点，不是笔直的圆筒
+ g.beginPath();g.moveTo(-h,-r*.95);g.quadraticCurveTo(-h*.2,-r*1.08,x2,-r*.98);g.lineTo(h*.86,-r*.8);g.lineTo(h*.98,-r*.15);g.lineTo(h*.88,r*.7);g.lineTo(x2,r);g.quadraticCurveTo(-h*.3,r*1.06,-h,r*.95);g.quadraticCurveTo(-h*1.1,0,-h,-r*.95);g.closePath();g.save();g.clip();
+ box(-h*1.2,x1,['#D9954A','#F0BD7C','#A9672A']);g.fillStyle='#F3D9A8';for(let i=0;i<26;i++){const u=(sin(b.sd+i*7.13)*.5+.5),v=(sin(b.sd*2+i*3.77)*.5+.5);g.globalAlpha=.75;g.fillRect(mix(-h,x1,u),mix(-r*.85,r*.8,v),.62,.36)}g.globalAlpha=cl(b.al??1);g.fillStyle='#C98A3C';g.fillRect(x1-.9,-r,.55,r*2);g.fillStyle='#E9D9B4';g.fillRect(-h*1.2,-r,h*.17,r*2);box(x1,x2,['#F1EEE6','#FFFFFF','#BDB8AC']);
+ // 纸烧到的那一圈发黄发黑，再往前是灰
+ let G=g.createLinearGradient(x2-h*.24,0,x2,0);G.addColorStop(0,'rgba(120,84,40,0)');G.addColorStop(.6,'rgba(110,70,30,.75)');G.addColorStop(1,'#2A201A');g.fillStyle=G;g.fillRect(x2-h*.24,-r,h*.24,r*2);G=g.createLinearGradient(0,-r,0,r);G.addColorStop(0,'#B9B7B4');G.addColorStop(.5,'#8A8683');G.addColorStop(1,'#57524F');g.fillStyle=G;g.fillRect(x2,-r,h,r*2);const k=b.lit*(.72+.2*sin(t*2.1+b.sd)+.08*sin(t*7+b.sd));if(k>.02)for(let i=0;i<9;i++){const x=x2+(sin(b.sd+i*2.3)*.5+.5)*h*.3,y=(sin(b.sd*3+i*4.1))*r*.8,q=k*(.6+.4*sin(t*3+i*1.7));G=g.createRadialGradient(x,y,0,x,y,r*.75);G.addColorStop(0,`rgba(255,${150+q*70|0},70,${q.toFixed(2)})`);G.addColorStop(.5,`rgba(232,62,18,${(q*.85).toFixed(2)})`);G.addColorStop(1,'rgba(150,20,0,0)');g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)}g.fillStyle='rgba(60,54,50,.55)';for(let i=0;i<7;i++)g.fillRect(x2+(sin(b.sd*5+i*3.1)*.5+.5)*h*.34,sin(i*5+b.sd)*r*.8,.9,.4);g.restore();g.strokeStyle='#5B4632';g.lineWidth=.42;g.stroke();
+ if(k>.02){g.globalCompositeOperation='lighter';const R=r*5.2;G=g.createRadialGradient(h*.76,0,0,h*.76,0,R);G.addColorStop(0,`rgba(255,92,24,${(.42*k).toFixed(3)})`);G.addColorStop(.35,`rgba(255,60,10,${(.13*k).toFixed(3)})`);G.addColorStop(1,'rgba(255,40,0,0)');g.fillStyle=G;g.fillRect(h*.76-R,-R,R*2,R*2)}g.restore()}
+const sparks=g=>{g.save();g.lineCap='round';for(const s of SP){const u=1-s.t/s.T;g.strokeStyle=`rgba(255,${120+100*u|0},50,${u.toFixed(2)})`;g.lineWidth=.75;g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.x-s.vx*.02,s.y-s.vy*.02);g.stroke()}g.restore()};
+return{K,toss,step,draw,smoke,sparks,mid,spd,init(w,h){const dy=h-H;W=w;H=h;for(const b of L)for(const p of b.p){p[1]+=dy;p[3]+=dy}},set env(e){env=e},get L(){return L},get SM(){return SM},clear(){for(const b of L)b.out=1}}})();
+
+</script>
+<script>
+// ================== 火（秋）：不画火苗。Burn 管什么东西烧到几成，Flame 让热气、火、烟自己流 ==================
+// Burn（世界端，普通计算）：把草和草捆切成 3 单位一格，一格烤热了就着，烧完变黑、往下塌。哪儿在烧、烧多猛、地上的风往哪儿吸都从这里问。
+// Flame（画面端，显卡算）：每格放出来的是可燃气，碰到热就烧，烧就发热，热就往上冲，冲上去底下的空气就补进来。气太多、烧不透就成黑烟。
+const Burn=(()=>{const{sin,abs,min,max,exp,sqrt,floor,ceil,round}=Math,cl=(v,a=0,b=1)=>min(b,max(a,v)),ez=u=>{u=cl(u);return u*u*(3-2*u)};
+const D=3,TOP=132,K={speed:30,last:1,wind:0,ash:1.6,jump:50,keep:60,fade:240};
+// 1 草 2 散稻草 3 草捆：tau 烧多少秒，hard 多难点着，gas 放多少气，sag 烧完塌多少，em 余烬红多久
+const KD=[null,{tau:2,hard:1,gas:.62,sag:.8,em:.7},{tau:4.2,hard:1.15,gas:.72,sag:.86,em:4},{tau:17,hard:1.9,gas:.8,sag:.8,em:26}];
+let W=0,nx=0,ny=0,k,q,m,e,g,r,ash,S,lift,AH,AD,pit,wt,sm,quiet=0,fd=1,Q=[],mat,src,col,live=0,ac=0,age=0,any=0;
+function init(w){W=w;nx=ceil(w/D);ny=ceil(TOP/D);const n=nx*ny;k=new Uint8Array(n);q=new Float32Array(n);m=new Float32Array(n);e=new Float32Array(n);g=new Float32Array(n);r=new Float32Array(n);ash=new Float32Array(n);wt=new Float32Array(n);sm=new Float32Array(n);quiet=0;fd=1;S=new Float32Array(nx);lift=new Float32Array(nx);Q=new Float32Array(nx);mat=new Uint8Array(n*4);src=new Uint8Array(n*4);col=new Uint8Array(nx*8);AH=new Float32Array(nx);AD=new Float32Array(nx);pit=Array.from({length:nx},Math.random);for(let i=0;i<n;i++)r[i]=.65+.7*Math.random();live=any=0}
+// 哪儿有东西能烧：f(格子横, 格子竖) 给 0–3。已经烧过的格子不动
+// 新草捆落在烧过、或正在烧的地方：它占的那几列整个从头算；底下还有火的，先烤着
+function fresh(a,b){for(let x=max(0,floor(a/D));x<=min(nx-1,floor(b/D));x++){let hot=lift_(x);for(let y=0;y<ny&&!hot;y++)if(g[y*nx+x]>.3)hot=1;S[x]=0;for(let y=0;y<ny;y++){const i=y*nx+x;k[i]=0;m[i]=0;e[i]=0;g[i]=0;ash[i]=0;q[i]=hot&&y<8?.7:0}}}
+function fuel(f){for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=y*nx+x;if(q[i]>=1)continue;const v=f(x,y);if(v!=k[i]){k[i]=v;m[i]=v?1:0;if(v)ash[i]=0;if(!v)q[i]=0}else if(v&&!m[i])m[i]=1}}
+const lift_=x=>{for(let y=0;y<ny;y++)if(e[y*nx+x]>.05)return 1;return 0};
+function ignite(x,y,R=6){let c=0;for(let j=max(0,floor((y-R)/D));j<=min(ny-1,(y+R)/D);j++)for(let i=max(0,floor((x-R)/D));i<=min(nx-1,(x+R)/D);i++){const n=j*nx+i;if(k[n]&&m[n]>.9&&wt[n]<.25&&(i*D-x)**2+(j*D-y)**2<R*R){q[n]=1;c++}}if(c){any=1;quiet=0;fd=1}return c}
+function smoulder(x,v){const i=cl(round(x/D),0,nx-1);for(let j=0;j<3;j++)for(let a=-1;a<2;a++){const n=j*nx+cl(i+a,0,nx-1);if(k[n]&&q[n]<1&&wt[n]<.2)q[n]=max(q[n],v)}}
+const NB=[[-1,0,1],[1,0,1],[0,-1,2.1],[0,1,.55],[-1,-1,1.1],[1,-1,1.1],[-1,1,.3],[1,1,.3],[-2,0,.45],[2,0,.45]];
+function sub(d){live=0;age+=d;let hot=0;const v=K.speed/D*d;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=y*nx+x,t=k[i];if(!t)continue;const P=KD[t];if(wt[i]>0)wt[i]=max(0,wt[i]-d*.045);if(sm[i]>0)sm[i]=max(0,sm[i]-d*.9);
+  if(q[i]<1){let s=0;for(const[a,b,w]of NB){const X=x+a,Y=y+b;if(X<0||Y<0||X>=nx||Y>=ny)continue;const j=Y*nx+X;if(t>1&&k[j]>1&&g[j]>.25&&wt[j]<.2)s+=.3*g[j]*min(1,w);if(e[j]>.12)s+=w*min(1,e[j]*1.6)*(a?max(.12,1-K.wind*1.7*Math.sign(a)):1)}if(s)q[i]=min(1,q[i]+v*min(s,2.4)/P.hard*r[i]*max(0,1-wt[i]*2.6));else if(q[i]>.65&&t>1&&wt[i]<.15)q[i]=min(1,q[i]+d*.14*r[i]);/* 底下有火烤着的，焖一会儿自己着 */else q[i]=max(0,q[i]-d*.02);e[i]=0;continue}
+  if(m[i]>0){const tau=P.tau*(t>1?K.last:1);m[i]=max(0,m[i]-d/tau*r[i]);const u=1-m[i];e[i]=min(1,u*tau/.35)*(t==3?(.35+.65*exp(-u*2.2))*min(1,m[i]*5):min(1,m[i]*2.4))*max(.15,1-wt[i]*1.5);g[i]=1;if(e[i]>.05)live++}else{e[i]=0;g[i]=max(0,g[i]-d/P.em*r[i]);if(g[i]>.03)hot=1;if(g[i]<=0)ash[i]=min(1,ash[i]+d/(t==3?22:12))}}
+ gap(d);if(!live&&!hot){quiet+=d;if(quiet>K.keep)fd=max(0,fd-d/K.fade)}
+ // 每一列塌多少；每一列烧多猛
+ const s0=[],w=nx;for(let x=0;x<w;x++){let a=0,b=0,c=0;for(let y=0;y<ny;y++){const i=y*w+x;if(k[i]){a+=(1-m[i])*KD[k[i]].sag;b++;c+=e[i]*KD[k[i]].gas}}s0.push(b?a/b:0);Q[x]=c}
+ for(let x=0;x<w;x++){let a=0,b=0;for(let z=-4;z<=4;z++){const X=x+z;if(X>=0&&X<w){a+=s0[X]*(5-abs(z));b+=5-abs(z)}}S[x]=max(S[x],a/b)}
+ // 烧完的灰：薄草只剩白白一层；草捆塌下去的地方堆得厚，里头是黑炭
+ for(let x=0;x<w;x++){let a=0,thick=0,left=0;for(let y=0;y<ny;y++){const i=y*w+x;if(!k[i])continue;const v=(1-m[i])*(1-g[i]*.8);if(k[i]==1)a=max(a,v);else{thick+=v;left+=1}}const h=a*3.1+thick*(left>12?.42:.6);s0[x]=h;AD[x]+=(cl((thick-1.5)/9)-AD[x])*d*.8}
+ for(let x=0;x<w;x++){let a=0,b=0;for(let z=-5;z<=5;z++){const X=x+z;if(X>=0&&X<w){a+=s0[X]*(6-abs(z));b+=6-abs(z)}}AH[x]+=(max(AH[x],a/b*(.72+.56*pit[x]))-AH[x])*min(1,d*1.6)}}
+// 空地：没草的地方窄于 1 厘米（K.jump），火舌舔得过去；再宽就断了
+function gap(d){const on=x=>{for(let y=0;y<5;y++)if(k[y*nx+x])return 1;return 0},N=floor(K.jump/D);for(let x=0;x<nx;x++){if(Q[x]<.12)continue;for(const s of[-1,1]){if(x+s<0||x+s>=nx||on(x+s))continue;let j=x+s,c=0;while(j>=0&&j<nx&&!on(j)&&c<=N){j+=s;c++}if(j<0||j>=nx||c>N||c<2)continue;const w=max(.15,1+K.wind*1.7*s);for(let y=0;y<3;y++){const i=y*nx+j;if(k[i]&&q[i]<1){q[i]=min(1,q[i]+d*.9*w*max(0,1-wt[i]*2.6));break}}}}}
+// 水：雨 f(x) 给 0–1，积水 p(x) 给多深。浇在火上冒白汽，浇透就灭；草捆要浇久一点
+function water(f,p,d){for(let x=0;x<nx;x++){const X=(x+.5)*D,I=f(X),dp=p(X);if(I<=.02&&dp<=1)continue;for(let y=0;y<ny;y++){const i=y*nx+x;if(!k[i])continue;const hot=q[i]>=1&&m[i]>0;if(dp>1&&y*D<dp+6&&k[i]==1)wt[i]=1.4;wt[i]=min(1.4,wt[i]+I*d*[0,4.5,1.6,.55][k[i]]);if(hot||g[i]>.08){sm[i]=max(sm[i],min(1.3,.35+I*1.2));if(I>0||dp>1)g[i]=max(0,g[i]-(I+.4)*d*.7)}if(hot&&wt[i]>.55){q[i]=0;e[i]=0;g[i]=min(g[i],.35)}else if(!hot&&q[i]<1)q[i]*=1-min(1,I*d*2)}}}
+const puff=(x,y,w,R=5)=>{for(let j=max(0,floor((y-R)/D));j<=min(ny-1,(y+R)/D);j++)for(let i=max(0,floor((x-R)/D));i<=min(nx-1,(x+R)/D);i++)sm[j*nx+i]=max(sm[j*nx+i],w)};
+function step(d){if(!any)return;ac=min(.1,ac+d);while(ac>1/60){ac-=1/60;sub(1/60)}}
+// 给画面端的三张小图
+function pack(){src.fill(0);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=y*nx+x,o=i*4;if(!k[i]){mat[o]=mat[o+1]=mat[o+2]=mat[o+3]=0;if(sm[i]>0){src[o+2]=max(src[o+2],min(255,sm[i]*200));sm[i]=max(0,sm[i]-.015)}continue}const P=KD[k[i]];mat[o]=q[i]*255;mat[o+1]=(1-m[i])*255;mat[o+2]=g[i]*255;mat[o+3]=k[i]==1?255*(1-m[i]):ash[i]*255;
+  const Y=min(ny-1,round(y*(1-S[x])));const O=(Y*nx+x)*4;src[O]=min(255,src[O]+e[i]*P.gas*(k[i]==1?120:k[i]==2?26:23));src[O+1]=max(src[O+1],e[i]>.05?min(255,e[i]*255+40):0);/* 白烟：没烧透的才白。快着还没着时冒一口；火苗下去、里头还闷着红的时候冒得最久 */const wh=(q[i]>.12&&q[i]<1?q[i]*(k[i]==1?.35:.75):0)+(q[i]>=1&&g[i]>.04?(1-min(1,e[i]*3.5))*g[i]*(k[i]==1?.18:1):0)+sm[i];src[O+2]=max(src[O+2],min(255,wh*255));if(k[i]>1)src[O+3]=min(255,src[O+3]+e[i]*(k[i]==3?42:30))}
+ for(let x=0;x<nx;x++){let a=0,b=0;for(let z=-7;z<=7;z++){const X=x+z;if(X>=0&&X<nx){const w=8-abs(z);a+=Q[X]*w;b+=w}}lift[x]+=(a/b-lift[x])*.12;col[x*4]=S[x]*255;col[x*4+1]=min(255,255*(1-exp(-lift[x]*2.4)));/* 这一列往上抽的劲 */col[x*4+2]=min(255,lift[x]*14);const o=(nx+x)*4;col[o]=min(255,AH[x]*K.ash*fd*12);col[o+1]=AD[x]*255}return{nx,ny,mat,src,col}}
+// 火把地上的空气往自己这边吸：x 处的风，正数往右。离得越近吸得越紧，到火边就往上走
+function draw(x){let s=0;for(let i=0;i<nx;i+=2){const c=Q[i];if(c<.05)continue;const dx=i*D-x,a=abs(dx);if(a<260)s+=Math.sign(dx)*c*min(1,a/14)/(1+a/38)}return cl(s*.011,-1.2,1.2)}
+const heat=x=>{const i=round(x/D);let s=0;for(let a=-4;a<=4;a++){const j=i+a;if(j>=0&&j<nx)s+=Q[j]}return s/9};
+return{fresh,water,puff,wet:x=>{const i=cl(round(x/D),0,nx-1);return wt?max(wt[i],wt[i+nx]):0},get hot(){let h=0;for(let i=0;i<g.length;i++)if(g[i]>.05)h++;return h},get fd(){return fd},K,D,TOP,KD,init,fuel,ignite,smoulder,step,pack,draw,heat,get live(){return live},get any(){return any},get nx(){return nx},get ny(){return ny},get S(){return S},ashAt:x=>AH?AH[cl(round(x/D),0,nx-1)]:0,burnt:x=>S?S[cl(round(x/D),0,nx-1)]:0,cell:(x,y)=>{const i=floor(y/D)*nx+floor(x/D);return{g:g[i],k:k[i],q:q[i],m:m[i],e:e[i]}},spots(f){for(let i=0;i<nx*ny;i++)if(e[i]>.1)f((i%nx+.5)*D,(floor(i/nx)+.5)*D*(1-S[i%nx]),e[i],k[i])},douse(x,R){let c=0;for(let i=0;i<nx*ny;i++)if(abs((i%nx)*D-x)<R&&q[i]>=1&&m[i]>0){if(e[i]>0)c++;q[i]=0;e[i]=0;wt[i]=max(wt[i],.75);g[i]*=.3;sm[i]=1}return c}}})();
+
+const Flame=(()=>{
+const VS=`#version 300 es
+in vec2 p;out vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}`,HD=`#version 300 es
+precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform vec2 W;uniform float dt,t;const float swell=34.;
+#define tx(s,p) textureLod(s,p,0.)
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return ns(p)*.55+ns(p*2.1+7.)*.28+ns(p*4.3+19.)*.17;}
+`;
+// W 是场地多大（单位），速度按单位/秒存
+const FS={
+adv:`uniform sampler2D V,A;uniform float sg;void main(){o=tx(A,u-sg*dt*tx(V,u).xy/W);}`,
+// 来回各走一遍，把走糊的那点补回来，火舌的边才利落
+mac:`uniform sampler2D V,A,F,B;void main(){vec2 c=u-dt*tx(V,u).xy/W;vec2 s=vec2(textureSize(A,0));vec2 q=(floor(c*s-.5)+.5)/s,d=1./s;vec4 a=tx(A,q),b=tx(A,q+vec2(d.x,0)),e=tx(A,q+vec2(0,d.y)),f=tx(A,q+d);vec4 v=tx(F,u)+vec4(.4)*(tx(A,u)-tx(B,u));o=clamp(v,min(min(a,b),min(e,f)),max(max(a,b),max(e,f)));if(c.x<0.||c.x>1.||c.y>1.)o=vec4(0);}`,
+// x 热 y 黑烟 z 白烟 w 还没烧的气
+react:`uniform sampler2D A,E,C;uniform float eh,gasK,sootK,whK;void main(){vec4 d=tx(A,u);vec2 P=u*W;if(P.y<eh){vec4 s=tx(E,vec2(u.x,P.y/eh));float n=fb(vec2(P.x*.085,P.y*.06-t*2.2)+vec2(0,t*.7)),n2=ns(vec2(P.x*.03+3.,t*1.9)),k=smoothstep(.36,.74,n*.8+n2*.32);d.w+=s.r*gasK*dt*k*44.;d.x=max(d.x,s.g*(.12+.62*k));d.z+=s.b*dt*whK*3.*(.25+k);d.y+=s.a*sootK*dt*(.15+k)*30.;}
+ float b=d.w*(1.-exp(-dt*smoothstep(.03,.2,d.x)*(3.4+7.*min(d.x,1.))));d.w-=b;d.x+=b*1.75;d.y+=b*sootK*.02;
+ float big=smoothstep(.04,.42,tx(C,vec2(u.x,.25)).b);d.x-=dt*(.75*d.x+d.x*d.x*(1.7+2.4*smoothstep(.0,.3,.3-d.w))+4.2*(1.-big)*max(0.,d.x-.13));/* 小火的火苗短，离开火堆的火团很快就灭 */d.w*=exp(-dt*.25);d.y*=exp(-dt*.22);d.z*=exp(-dt*.38);float e=smoothstep(1.,.86,u.y);d.yz*=mix(exp(-dt*3.),1.,e);o=clamp(d,vec4(0),vec4(2.2,4,3,4));}`,
+force:`uniform sampler2D V,A,C;uniform float up,vort,wind;float cu(vec2 q){vec2 d=1./vec2(textureSize(V,0));return tx(V,q+vec2(d.x,0)).y-tx(V,q-vec2(d.x,0)).y-tx(V,q+vec2(0,d.y)).x+tx(V,q-vec2(0,d.y)).x;}
+ void main(){vec2 d=1./vec2(textureSize(V,0)),v=tx(V,u).xy;vec4 a=tx(A,u);float c=cu(u);vec2 g=vec2(abs(cu(u+vec2(d.x,0)))-abs(cu(u-vec2(d.x,0))),abs(cu(u+vec2(0,d.y)))-abs(cu(u-vec2(0,d.y))));g/=length(g)+6.;v+=dt*vort*c*vec2(g.y,-g.x);v.y+=dt*up*(min(a.x,1.3)+.075*min(a.z,1.4)+.05*min(a.y,2.));
+ float hot=smoothstep(.04,.35,a.x);vec2 Q=u*W;
+ // 火里的乱流：大中小三层，跟着往上走；没有它，火就成了一个个蘑菇
+ vec2 n1=vec2(ns(Q*.032+vec2(0,-t*2.3)),ns(Q*.032+vec2(31,-t*2.3)))-.5,n2=vec2(ns(Q*.085+vec2(5,-t*7.)),ns(Q*.085+vec2(47,-t*7.)))-.5,n3=vec2(ns(Q*.19+vec2(9,-t*17.)),ns(Q*.19+vec2(77,-t*17.)))-.5;v+=dt*hot*(900.*n1+1500.*n2+1500.*n3)*vec2(1.,.7);
+ if(v.y<0.)v.y*=exp(-dt*5.);v.y*=exp(-dt*1.1);v.x*=exp(-dt*.9);
+ // 一直在烧的地方，头顶早有一股气稳稳往上抽，火舌是被它拉长的
+ vec4 cl=tx(C,vec2(u.x,.25));float tall=26.+cl.b*255./14.*7.,ug=(105.+58.*sqrt(cl.b*18.))*(.6+.8*ns(vec2(Q.x*.06,t*1.7)))*smoothstep(0.,14.,Q.y+5.)*exp(-max(0.,Q.y-tall)/90.);v.y+=(max(v.y,ug)-v.y)*min(1.,dt*13.)*cl.g;v.x+=(wind*smoothstep(0.,60.,u.y*W.y+12.)-v.x)*dt*(.55+min(2.2,abs(wind)*.018));v*=exp(-dt*.35);float l=length(v);if(l>520.)v*=520./l;o=vec4(v,0,1);}`,
+div:`uniform sampler2D V,A;void main(){vec2 d=1./vec2(textureSize(V,0));float l=tx(V,u-vec2(d.x,0)).x,r=tx(V,u+vec2(d.x,0)).x,b=tx(V,u-vec2(0,d.y)).y,c=tx(V,u+vec2(0,d.y)).y;if(u.y<d.y)b=-tx(V,u).y;vec4 a=tx(A,u);o=vec4(.5*(r-l+c-b)-swell*min(a.w,1.)*min(a.x,1.2),0,0,1);}`,
+jac:`uniform sampler2D P,Dv;void main(){vec2 d=1./vec2(textureSize(P,0));float l=u.x<d.x?0.:tx(P,u-vec2(d.x,0)).x,r=u.x>1.-d.x?0.:tx(P,u+vec2(d.x,0)).x,b=tx(P,u-vec2(0,d.y)).x,c=u.y>1.-d.y?0.:tx(P,u+vec2(0,d.y)).x;o=vec4((l+r+b+c-tx(Dv,u).x)*.25,0,0,1);}`,
+grad:`uniform sampler2D P,V,C;void main(){vec2 d=1./vec2(textureSize(P,0));float l=tx(P,u-vec2(d.x,0)).x,r=tx(P,u+vec2(d.x,0)).x,b=tx(P,u-vec2(0,d.y)).x,c=tx(P,u+vec2(0,d.y)).x;vec2 v=mix(tx(V,u).xy,.25*(tx(V,u+vec2(d.x,0)).xy+tx(V,u-vec2(d.x,0)).xy+tx(V,u+vec2(0,d.y)).xy+tx(V,u-vec2(0,d.y)).xy),.16)-.5*vec2((r-l)*.38,(c-b)*.5)*(1.-.72*tx(C,vec2(u.x,.25)).g*exp(-u.y*W.y/110.));/* 真的火前后也有空气补进来，横着吸的劲要小一点 */if(u.y<d.y)v.y=max(0.,v.y);o=vec4(v,0,1);}`,
+show:`uniform sampler2D A,Sc,M,C;uniform vec4 vw;uniform float eh,red,shim,smk,bright,pale;
+ vec4 scene(vec2 P){float s=tx(C,vec2(P.x/W.x,.25)).r;P.y=P.y>0.?P.y/(1.-s):P.y;vec2 q=(P-vw.xy)/vw.zw;if(q.y>1.||q.x<0.||q.x>1.)return vec4(0);vec4 c=tx(Sc,q);if(c.a<.004)return vec4(0);vec3 k=c.rgb/c.a;
+  vec2 w=(vec2(ns(P*.55),ns(P*.55+40.))-.5)*5.;vec4 m=P.y<eh?tx(M,vec2((P.x+w.x)/W.x,max(P.y+w.y,1.)/eh)):vec4(0);float n=fb(P*.35),lum=dot(k,vec3(.3,.6,.1));
+  k=mix(k,k*vec3(.62,.42,.24),smoothstep(.25,.95,m.r));float ch=smoothstep(.0,.34,m.g*1.25-n*.32+.06*step(.01,m.g));k=mix(k,vec3(.062,.054,.05)+lum*lum*vec3(.13,.12,.115),ch);k=mix(k,vec3(.36,.35,.34)*(.55+.7*n),min(m.a,.45)*.55*ch);
+  // 余烬：黑的缝里透红，一明一暗
+  float v=smoothstep(.42,.75,ns(P*.42+vec2(t*.05,-t*.09))*.6+ns(P*1.1)*.4+.12*sin(t*2.3+P.x*.09));k+=vec3(1.25,.27,.03)*m.b*ch*v*1.1;
+  // 着火的那条边
+  float ed=m.g*(1.-m.g)*4.;k+=vec3(1.3,.42,.06)*ed*m.b*(.25+.6*n)*.55;
+  float al=c.a;if(m.a>.02)al*=1.-smoothstep(n-.12,n+.12,m.a*.78-.06);return vec4(k,al);}
+ // 灰：凹凸不平的薄薄一层，像积水干了留下的土
+ vec4 ashes(vec2 P){vec4 A=tx(C,vec2(P.x/W.x,.75));float h0=A.r*255./12.;if(h0<.12)return vec4(0);float X=P.x,big=ns(vec2(X*.075,3.)),mid=ns(vec2(X*.24,9.)),fin=ns(vec2(X*.8,17.)),h=h0*(.42+.62*big+.42*mid)+(.9*fin-.35)*min(1.,h0*.5);
+  float a=smoothstep(h+.45,h-.45,P.y)*smoothstep(.1,.7,h);if(a<.01)return vec4(0);float dep=(h-P.y)/max(h,1.),g=fb(P*.5),gr=ns(P*2.1);
+  vec3 w=mix(vec3(.74,.725,.705),vec3(.97,.96,.945),g*.75+.42*(1.-dep));w*=.9+.16*gr;w=mix(w,vec3(.22,.20,.19),smoothstep(.74,.86,ns(P*vec2(.62,.9)+31.))*.7);
+  float dk=clamp(A.g*(.35+1.15*dep)*(.55+1.*ns(P*vec2(.16,.3)+5.))+.32*(1.-smoothstep(.0,.8,P.y/max(h,1.)))*.6,0.,1.);dk=smoothstep(.12,.72,dk);vec3 k=vec3(.075,.068,.064)*(.6+1.1*gr)+vec3(.05)*g;return vec4(mix(w,k,dk),a);}
+ vec3 ramp(float x){vec3 c=mix(vec3(.28,.012,.004),vec3(.86,.085,.012),smoothstep(.12,.42,x));c=mix(c,vec3(1.2,.225,.022),smoothstep(.36,.78,x));c=mix(c,vec3(1.34,.6,.12),smoothstep(.72,1.25,x)*(1.-.72*red));return mix(c,vec3(1.4,1.05,.52),smoothstep(1.15,1.9,x)*(1.-.88*red));}
+ void main(){vec2 P=vw.xy+u*vw.zw,q=P/W;if(P.y<0.){o=vec4(0);return;}vec2 d=1.6/W;
+  // 热空气把后面的东西折弯
+  vec2 G=vec2(tx(A,q+vec2(d.x,0)).x-tx(A,q-vec2(d.x,0)).x,tx(A,q+vec2(0,d.y)).x-tx(A,q-vec2(0,d.y)).x),G2=vec2(textureLod(A,q+vec2(d.x*3.,0),2.).x-textureLod(A,q-vec2(d.x*3.,0),2.).x,textureLod(A,q+vec2(0,d.y*3.),2.).x-textureLod(A,q-vec2(0,d.y*3.),2.).x);float air=textureLod(A,q,2.).x;vec2 rip=(vec2(ns(P*.13+vec2(0,-t*5.)),ns(P*.13+vec2(9,-t*5.)))-.5)*min(air*3.,.6);
+  vec2 of=clamp((G*1.1+G2*2.6)+rip*1.9,-2.2,2.2)*shim;vec4 s=scene(P+of);float fr=smoothstep(2.,46.,P.y);vec2 wp=(vec2(ns(P*.10+vec2(0,-t*8.)),ns(P*.10+vec2(23,-t*8.)))-.5)*vec2(7.,9.)*fr+(vec2(ns(P*.27+vec2(3,-t*19.)),ns(P*.27+vec2(51,-t*19.)))-.5)*2.*fr;vec4 a=tx(A,q),a1=tx(A,q+wp/W);a.x=mix(a.x,a1.x,smoothstep(.02,.12,max(a.x,a1.x)));
+  float gl=textureLod(A,q,4.).x*.5+textureLod(A,q,5.).x*.5,gl2=textureLod(A,q-vec2(0,10./W.y),6.).x;vec3 warm=vec3(1.25,.40,.09);
+  vec3 c=s.rgb*(1.+warm*gl*1.5);float al=s.a;c*=al;vec4 as=ashes(P);as.rgb*=1.+warm*gl*.8;c=mix(c,as.rgb,as.a);al=al+(1.-al)*as.a;
+  // 空的地方扭不了桌面，只留很淡的一明一暗
+  float sc=dot(G*1.2+G2,vec2(.75,.5))*smoothstep(.0,.05,air)*(1.-smoothstep(.18,.45,a.x))*(1.-al)*shim;sc=clamp(sc,-.11,.11);c+=max(sc,0.)*vec3(.95,.92,.88)*.4;al+=(1.-al)*abs(sc)*.4;
+  // 白烟、黑烟
+  float wz=a.z*(1.-.8*smoothstep(.16,.5,a.x)),wg=textureLod(A,q+vec2(-2.,5.)/W,1.).z,wa=(1.-exp(-wz*.95))*.74,wl=clamp(.55+(wz-wg)*.9,0.,1.);c=mix(c,mix(vec3(.50,.505,.52),vec3(.86,.86,.865),wl)+warm*gl*.45,wa);al=al+(1.-al)*wa;
+  float so=a.y*smk*(1.-.82*smoothstep(.16,.55,a.x)),sg=textureLod(A,q+vec2(-2.,5.)/W,1.).y*smk,sa=1.-exp(-so*1.6),lit=clamp(.4+(so-sg)*1.,0.,1.);vec3 sm=mix(vec3(.012,.011,.011),vec3(.085,.074,.07),lit)+warm*(gl*.20+gl2*.16)*(.35+.65*lit);sa=min(sa,.94);c=c*(1.-sa)+sm*sa;al=al*(1.-sa)+sa;
+  // 火：薄的地方透，厚的地方亮
+  vec2 wq=vec2(textureLod(A,q+vec2(5./W.x,0),1.).x-textureLod(A,q-vec2(5./W.x,0),1.).x,0);float str=fb(vec2(P.x*.15+wq.x*2.5,P.y*.034-t*3.3)),x=a.x*(.5+1.02*str),f=max(0.,x-.15),fa=1.-exp(-pow(f,1.2)*3.1);vec3 rc=ramp(x*bright);rc=mix(rc,vec3(1.2,.80,.46)*(.42+.8*dot(rc,vec3(.5,.4,.1))),pale*.75);fa*=1.-.42*pale;vec3 E=rc*1.65*fa*exp(-so*.14);float cov=fa*.76;c=c*(1.-cov)+E;al=al*(1.-cov)+min(1.,cov+.28*fa);
+  vec3 ha=warm*(gl*.055+gl2*.05);c+=ha*(1.-fa);al=max(al,min(1.,max(c.r,max(c.g,c.b))*.0+al+(1.-al)*max(ha.r,0.)));
+  c=1.-exp(-c*1.18);c=mix(c,c*c*(3.-2.*c),.18);al=clamp(al,0.,1.);o=vec4(min(c,vec3(al)),al);}`};
+let gl=null,PR={},V,A,Pp,T0,Dv,W=0,H=0,TX={},quad=0;const K={up:1700,vort:5,gas:.75,soot:.3,red:0,shim:.3,smoke:1,white:1,pale:.5,bright:.6,/* 用户 2026-12-31 定的 */cell:4.4,dye:1.5};
+const sh=(ty,s)=>{const x=gl.createShader(ty);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x)+s.slice(0,80));return x};
+function tex(w,h,f,l=1,mip=0){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);const F={4:[gl.RGBA16F,gl.RGBA],2:[gl.RG16F,gl.RG],1:[gl.R16F,gl.RED]}[f],L=mip?Math.min(7,Math.floor(Math.log2(Math.max(w,h)))+1):1;gl.texStorage2D(gl.TEXTURE_2D,L,F[0],w,h);const p=(a,b)=>gl.texParameteri(gl.TEXTURE_2D,a,b);p(gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:l?gl.LINEAR:gl.NEAREST);p(gl.TEXTURE_MAG_FILTER,l?gl.LINEAR:gl.NEAREST);p(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);p(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);return{t,b,w,h}}
+const kill=o=>{if(o)for(const x of[].concat(o)){gl.deleteTexture(x.t);gl.deleteFramebuffer(x.b)}};
+function start(cv){gl=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,antialias:false,preserveDrawingBuffer:false});if(!gl||!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))){gl=null;return false}const v=sh(gl.VERTEX_SHADER,VS);for(const k in FS){const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HD+FS[k]));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)-1;i>=0;i--){const a=gl.getActiveUniform(p,i);u[a.name]=[gl.getUniformLocation(p,a.name),a.type]}PR[k]={p,u}}quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return true}
+function size(w,h){if(!gl||w==W&&h==H)return;W=w;H=h;kill(V);kill(A);kill(Pp);kill(T0);kill(Dv);const a=Math.ceil(w/K.cell),b=Math.ceil(h/K.cell),c=Math.ceil(w/K.dye),d=Math.ceil(h/K.dye);V=[tex(a,b,2),tex(a,b,2)];Pp=[tex(a,b,1),tex(a,b,1)];Dv=tex(a,b,1);A=[tex(c,d,4,1,1),tex(c,d,4,1,1)];T0=[tex(c,d,4),tex(c,d,4)]}
+function run(k,to,U){const P=PR[k];gl.useProgram(P.p);let n=0;for(const i in P.u){const[l,ty]=P.u[i],v=i=='W'?[W,H]:U[i];if(ty==gl.SAMPLER_2D){gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,v.t);gl.uniform1i(l,n++)}else if(ty==gl.FLOAT)gl.uniform1f(l,v);else if(ty==gl.FLOAT_VEC2)gl.uniform2f(l,...v);else gl.uniform4f(l,...v)}gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.b:null);gl.viewport(0,0,to?to.w:gl.canvas.width,to?to.h:gl.canvas.height);gl.drawArrays(gl.TRIANGLES,0,3)}
+const up=(k,w,h,d,flip)=>{let o=TX[k];if(!o){o=TX[k]={t:gl.createTexture()};gl.bindTexture(gl.TEXTURE_2D,o.t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b)}gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,!!flip);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!flip);if(d instanceof Uint8Array)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,d);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,d);return o};
+const sw=a=>{const x=a[0];a[0]=a[1];a[1]=x};
+function step(dt,t,B,wind=0){if(!gl)return;gl.disable(gl.BLEND);const eh=B.ny*Burn.D,cu={dt:dt,t:t%600},E=up('src',B.nx,B.ny,B.src),Co=up('col',B.nx,2,B.col);
+ run('adv',V[1],{...cu,V:V[0],A:V[0],sg:1});sw(V);run('force',V[1],{...cu,V:V[0],A:A[0],C:Co,up:K.up,vort:K.vort,wind});sw(V);
+ run('div',Dv,{...cu,V:V[0],A:A[0]});for(let i=0;i<34;i++){run('jac',Pp[1],{...cu,P:Pp[0],Dv});sw(Pp)}run('grad',V[1],{...cu,P:Pp[0],V:V[0],C:Co});sw(V);
+ run('adv',T0[0],{...cu,V:V[0],A:A[0],sg:1});run('adv',T0[1],{...cu,V:V[0],A:T0[0],sg:-1});run('mac',A[1],{...cu,V:V[0],A:A[0],F:T0[0],B:T0[1]});sw(A);run('react',A[1],{...cu,A:A[0],E,C:Co,eh,gasK:K.gas,sootK:K.soot,whK:K.white});sw(A);}
+function show(t,B,scene,view){if(!gl)return;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,A[0].t);gl.generateMipmap(gl.TEXTURE_2D);const M=up('mat',B.nx,B.ny,B.mat),C=up('col',B.nx,2,B.col),Sc=up('sc',0,0,scene,1);run('show',null,{dt:0,t:t%600,A:A[0],Sc,M,C,vw:view,eh:B.ny*Burn.D,red:K.red,shim:K.shim,smk:K.smoke,pale:K.pale,bright:K.bright})}
+function clear(){if(gl)for(const x of[...V,...A,...Pp]){gl.bindFramebuffer(gl.FRAMEBUFFER,x.b);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}}
+return{K,start,size,step,show,clear,get ok(){return !!gl}}})();
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),{sin,cos,PI,min,max,abs,hypot,sign,round,floor}=Math,cl=(v,a=0,b=1)=>min(b,max(a,v)),ez=u=>{u=cl(u);return u*u*(3-2*u)},mix=(a,b,u)=>a+(b-a)*u,rnd=(a=0,b=1)=>a+Math.random()*(b-a);
+const fc=$('fc'),c2=$('c2'),h2=c2.getContext('2d'),sc=document.createElement('canvas'),g=sc.getContext('2d'),fu=document.createElement('canvas'),fg=fu.getContext('2d',{willReadFrequently:true});let W=0,H=0,Z=1,dpr=1,t=0,run=true,slow=1,zoom=1,cam=null,note='',nT=0,said='',wd=0,wT=0,kind='round',later=[],act=0;
+const say=(m,T=5)=>{note=m;nT=T},after=(s,f)=>later.push({t:s,f});
+// ---------- 风：自己的风 + 火往里吸的风 ----------
+const breeze=(x,t)=>.045*sin(t*1.25+x*.011)+.03*sin(t*2.3+x*.027+1)+wT*(.85+.15*sin(t*3+x*.01)),PU={k:1},pull=x=>Burn.any?Burn.draw(x)*PU.k:0,wind=(x,t)=>breeze(x,t)+pull(x);
+Turf.low=()=>1;Hay.env={top:x=>Turf.top(x),obs:()=>[],wind:()=>0,land(x,v,b){Turf.press(x,b.kind?30:18,Math.random()<.5?1:-1,1,b.kind?1:.8);Turf.kick(x,b.kind?105:46,min(4,v/90))}};
+Butt.env={top:x=>Turf.top(x),hay:x=>min(34,Hay.topAt(x,1)),obs:()=>Hay.solids(null),wind:(x,t)=>breeze(x,t),wet:()=>0,fuel:x=>Burn.burnt(x)<.2&&(Turf.top(x)>3||Hay.topAt(x)>3),land(x){Turf.kick(x,14,1.3)}};
+Fall.env={wind:(x,t)=>breeze(x,t)*.8+pull(x)*1.25,top:x=>Turf.top(x)*(1-Burn.burnt(x)),deep:()=>0,rain:()=>0,obs:[]};Fall.K.lie=[400,600];
+// ---------- 把台上能烧的东西读成格子 ----------
+const inBale=(x,y)=>Hay.L.some(b=>{if(!b.kind||!b.body||b.out)return 0;const X=x-b.x,Y=H-y-b.y,c=cos(b.th),z=sin(b.th);return b.kind=='round'?X*X+Y*Y<(b.R+2)**2:abs(X*c+Y*z)<b.w/2+2&&abs(-X*z+Y*c)<b.h/2+2});
+const read=()=>{const D=Burn.D,nx=Burn.nx,ny=Burn.ny,one=f=>{fg.setTransform(1,0,0,1,0,0);fg.clearRect(0,0,nx,ny);fg.setTransform(1/D,0,0,1/D,0,ny-H/D);f(fg);return fg.getImageData(0,0,nx,ny).data};fu.width=nx;fu.height=ny;const a=one(g=>{Turf.draw(g,0);Turf.draw(g,1)}),b=one(g=>{for(const b of Hay.L)if(!b.out)Hay.draw(g,b)});Burn.fuel((x,y)=>{const i=((ny-1-y)*nx+x)*4+3;return b[i]>14?(inBale((x+.5)*D,(y+.5)*D)?3:2):a[i]>16||y==0&&a[i]>4?1:0})};
+const lit=(x,y,R)=>{read();const n=Burn.ignite(x,y,R);if(n)act=1;return n};
+// ---------- 火星、纸灰：跟着热气往上 ----------
+let EM=[];const embers=d=>{let n=0;Burn.spots((x,y,e,k)=>{n++;if(Math.random()<d*(k==3?.16:.10)*e&&EM.length<260)EM.push({x,y:H-y,vx:rnd(-20,20),vy:-rnd(60,190),t:0,T:rnd(.7,2.6),r:rnd(.35,.95),a:Math.random()<.3,p:rnd(0,9),s:rnd(.7,1.3)})});for(const o of EM){o.t+=d;const h=Burn.heat(o.x),u=o.t/o.T,bz=breeze(o.x,t)*230;const tx=bz+pull(o.x)*90+70*sin(o.y*.03+o.p+t*2.4)*o.s+35*sin(o.y*.081-t*4+o.p*3),ty=-(120+30*min(4,h))*(1-.75*u)*o.s+45*sin(t*3+o.p);o.vx+=(tx-o.vx)*min(1,d*3.2);o.vy+=(ty-o.vy)*min(1,d*2.4);o.x+=o.vx*d;o.y+=o.vy*d}EM=EM.filter(o=>o.t<o.T&&o.y>-10)};
+const drawEm=g=>{g.save();g.lineCap='round';for(const o of EM){const u=o.t/o.T;if(o.a){g.globalAlpha=.75*(1-u);g.fillStyle='#2a2624';g.save();g.translate(o.x,o.y);g.rotate(o.t*5+o.p);g.fillRect(-1.1*o.s,-.45,2.2*o.s,.9);g.restore();continue}const k=(1-u)*(.75+.25*sin(o.t*23+o.p));g.globalAlpha=k;g.strokeStyle=u<.35?'#FFC46A':u<.7?'#FF7A28':'#D8330E';g.lineWidth=o.r;g.beginPath();g.moveTo(o.x,o.y);g.lineTo(o.x-o.vx*.012,o.y-o.vy*.012);g.stroke();g.globalAlpha=k*.16;g.lineWidth=o.r*5;g.stroke()}g.restore()};
+// ---------- 枫叶进了火：先被抽起来，边飞边烧 ----------
+const leaves=d=>{for(const l of Fall.L){const h=Burn.heat(l.x),near=H-l.y<70;if(l.fire==null&&near&&h>.25){l.hp=(l.hp||0)+d*h;if(l.hp>.35){l.fire=0;l.st='fly';l.t=0;l.ly=1;l.y-=2;l.vy=-rnd(60,130)}}if(l.fire!=null){l.fire+=d/2.2;l.vy+=(-190*max(.1,1-l.fire)-l.vy)*min(1,d*3.4);l.vx+=(70*sin(t*2.6+l.p1)-l.vx)*min(1,d*2);l.rot=1;if(l.fire>.72)l.al=max(0,1-(l.fire-.72)/.28);if(l.fire>=1)l.al=0;if(Math.random()<d*14)EM.push({x:l.x+rnd(-4,4),y:l.y+rnd(-3,3),vx:l.vx,vy:l.vy,t:0,T:rnd(.4,1.1),r:rnd(.4,.9),a:0,p:rnd(0,9),s:1})}}};
+const tintLeaf=(g,l)=>{if(l.fire>0){g.save();g.filter=`brightness(${(1-.8*l.fire).toFixed(2)}) sepia(${(.5*l.fire).toFixed(2)})`;Fall.draw(g,l);g.restore()}else Fall.draw(g,l);if(l.fire>0){const R=Fall.Rof(l);g.save();g.globalCompositeOperation='source-atop';g.restore();const G=g.createRadialGradient(l.x,l.y,0,l.x,l.y,R*1.05);G.addColorStop(0,`rgba(255,150,50,${.38*(1-l.fire)})`);G.addColorStop(.6,`rgba(220,60,14,${.14*(1-l.fire)})`);G.addColorStop(1,'rgba(200,40,0,0)');g.fillStyle=G;g.fillRect(l.x-R*1.4,l.y-R*1.4,R*2.8,R*2.8)}};
+// ---------- 镜头、画 ----------
+const fit=()=>{const r=$('bx').getBoundingClientRect(),o=W;dpr=min(2,devicePixelRatio||1);Z=max(.62,min(1,r.width/900));for(const c of[fc,c2,sc]){c.width=round(r.width*dpr);c.height=round(r.height*dpr)}const w=round(r.width/Z);H=r.height/Z;if(abs(w-o)>2){W=w;reset()}Hay.init(W,H);Butt.init(W,H);Fall.init(W,H);Flame.size(W,H)};
+const reset=()=>{Turf.init(W,H);Turf.autumn=1;Turf.full();for(const o of Turf.T)o.dy=1;Burn.init(W);if(Flame.ok&&act)Flame.clear();act=0;EM=[];Hay.wipe();Butt.clear();later=[];Hay.init(W,H)};
+const show=d=>{const z=zoom,vw=W/z,vh=H/z,fx=cl((act&&cam?cam:cam||W/2)-vw/2,0,W-vw);const k=dpr*Z*z;for(const c of[g,h2]){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,sc.width,sc.height);c.setTransform(k,0,0,k,-fx*k,sc.height-H*k)}
+ const x0=fx,x1=fx+vw;Turf.draw(g,0,x0,x1);for(const b of Hay.L)Hay.draw(g,b);for(const l of Fall.L)if(!l.ly)Fall.draw(g,l);Turf.draw(g,1,x0,x1);const B=Burn.pack();Flame.show(t,B,sc,[fx,0,vw,vh]);
+ for(const l of Fall.L)if(l.ly)tintLeaf(h2,l);for(const b of Butt.L)Butt.draw(h2,b,t);Hay.dusts(h2);Butt.sparks(h2);Butt.smoke(h2,document.body.dataset.bg=='l');drawEm(h2);
+ h2.setTransform(dpr,0,0,dpr,0,0);const c=50*Z*z,l=document.body.dataset.bg!='l';h2.strokeStyle=h2.fillStyle=l?'rgba(255,255,255,.7)':'rgba(30,40,50,.75)';h2.lineWidth=1.5;h2.beginPath();h2.moveTo(16,14);h2.lineTo(16,22);h2.lineTo(16+c,22);h2.lineTo(16+c,14);h2.stroke();h2.font='13px "PingFang SC","Noto Sans SC",sans-serif';h2.fillText('1 厘米',16,40);
+ const s=(!Flame.ok?'这台电脑的显卡跑不了这个火　':'')+(note||(Burn.live?'在烧':act?'烧完了，点“重来”再铺一次':'点一下草，哪儿都能点着'));if(s!==said)$('say').textContent=said=s};
+const tick=d=>{t+=d;if((nT-=d)<0)note='';for(const o of later)o.t-=d;const L=later.filter(o=>o.t<=0);later=later.filter(o=>o.t>0);for(const o of L)o.f();wT+=(wd-wT)*min(1,d*.8);Turf.step(d,t,(x,t)=>wind(x,t)*.9,1);Hay.step(d,t);Butt.step(d,t);
+ for(const b of Butt.L)if(b.sm>0&&!b.done){const m=Butt.mid(b);Burn.smoulder(m[0],min(.95,b.sm));if(b.sm>=.9){b.done=1;lit(m[0],max(2,H-m[1]-3),9);b.lit=0}}
+ Burn.K.wind=wT;Burn.step(d);embers(d);leaves(d);Fall.step(d,t);if(act||Butt.L.some(b=>b.sm>0)){act=act||0;simT=8}else simT-=d;if(simT>0||Burn.live){const n=d>.021?2:1,B=Burn.pack();for(let i=0;i<n;i++)Flame.step(d/n,t+i*d/n,B,wT*430)}};let simT=0;
+// ---------- 台上摆什么 ----------
+const SC={thin(){},sheaf(){Hay.toss(W*.4,'roll',1,'sheaf')},pile(){Hay.toss(W*.5,'burst',1,'round')},round(){Hay.toss(W*.42,'roll',1,'round')},square(){Hay.toss(W*.5,'half',1,'square')},many(){Hay.toss(W*.32,'half',1,'square');Hay.toss(W*.5,'burst',1,'round');Hay.toss(W*.68,'half',-1,'round');Hay.toss(W*.82,'half',-1,'sheaf')}};
+const set=(k,go=1)=>{kind=k;for(const n in SC)$('s_'+n).setAttribute('aria-pressed',n==k);reset();SC[k]();cam=W/2;sprinkle(6);if(go){say('先摆好，马上点着',3);after(k=='thin'?.4:3.4,()=>{const b=Hay.L[0],x=b?b.x-(b.R||b.w/2||20)-8:W*.35;cam=b?b.x:W/2;lit(x,4,10)})}};
+const sprinkle=n=>{for(let i=0;i<n;i++)Fall.add(rnd(30,W-30),H-rnd(8,60))};for(const n in SC)$('s_'+n).onclick=()=>set(n);$('again').onclick=()=>set(kind);
+$('b_butt').onclick=()=>{const free=[];for(let i=0;i<40;i++){const x=rnd(40,W-40);if(Burn.burnt(x)<.1)free.push(x)}if(!free.length){say('都烧光了，先重来');return}Butt.toss(free[0]);say('烟头落下去，先冒烟，再着',9)};$('b_leaf').onclick=()=>{Fall.gust(6,Math.random()<.5?1:-1);sprinkle(4)};
+for(const[k,v]of[['w0',0],['wl',-.42],['wr',.42]])$(k).onclick=()=>{wd=v;for(const n of['w0','wl','wr'])$(n).setAttribute('aria-pressed',n==k)};for(const[k,v]of[['z1',1],['z2',2.2]])$(k).onclick=()=>{zoom=v;for(const n of['z1','z2'])$(n).setAttribute('aria-pressed',n==k)};
+fc.addEventListener('pointerdown',e=>{if(e.button)return;const r=fc.getBoundingClientRect(),k=Z*zoom,vw=W/zoom,x=cl((cam||W/2)-vw/2,0,W-vw)+(e.clientX-r.left)/k,y=(r.bottom-e.clientY)/k;if(!lit(x,min(y,Burn.TOP),12)&&!lit(x,4,10))say(Burn.burnt(x)>.2?'这儿烧过了':'这儿没东西可烧')});
+const pp=()=>$('play').textContent=run?'暂停':'播放';$('play').onclick=()=>{run=!run;pp()};$('slow').onclick=()=>{const v=slow==1;slow=v?.25:1;$('slow').setAttribute('aria-pressed',v)};
+['d','l','p'].forEach((k,i,A)=>$('b'+k).onclick=()=>{document.body.dataset.bg=k;for(const j of A)$('b'+j).setAttribute('aria-pressed',j==k)});
+const DEF={"fh": 0.75, "red": 0, "pa": 0.5, "br": 0.6, "sp": 1, "la": 1, "so": 0.3, "wh": 1, "sh": 0.3, "pu": 0.8, "as": 1.6},R=[...document.querySelectorAll('[data-p]')],X=v=>Math.round(v*100)+'%',SET={fh:v=>{Flame.K.gas=v},red:v=>Flame.K.red=v,wh:v=>Flame.K.white=v,pa:v=>Flame.K.pale=v,as:v=>Burn.K.ash=v,br:v=>Flame.K.bright=v,sp:v=>Burn.K.speed=30*v,la:v=>Burn.K.last=v,so:v=>{Flame.K.soot=v},sh:v=>Flame.K.shim=v,pu:v=>PU.k=v},push1=()=>{const o={};for(const r of R){const k=r.dataset.p,v=o[k]=+r.value;$('o_'+k).textContent=X(v);SET[k](v)}try{localStorage.setItem('fire2',JSON.stringify(o))}catch{}};$('sl').addEventListener('input',push1);$('reset').onclick=()=>{for(const r of R)r.value=DEF[r.dataset.p];push1()};
+$('copy').onclick=async()=>{const s='火\n'+[...document.querySelectorAll('#sl label')].map(l=>l.firstChild.textContent+' '+l.children[0].textContent).join('，');let ok=1;try{await navigator.clipboard.writeText(s)}catch{ok=0}$('copy').textContent=ok?'复制好了':'没复制成，手动抄一下吧';setTimeout(()=>$('copy').textContent='复制这组数',1600)};
+try{const o=JSON.parse(localStorage.getItem('fire2')||'null');if(o)for(const r of R)if(isFinite(o[r.dataset.p]))r.value=o[r.dataset.p]}catch{}
+Flame.start(fc);fit();push1();set('round');let l0=0;let off=0;const loop=n=>{if(off)return;const d=min(.034,max(0,(n-l0)/1000));l0=n;if(run)tick(d*slow);show(d);requestAnimationFrame(loop)};if(matchMedia('(prefers-reduced-motion:reduce)').matches){run=false;pp()}new ResizeObserver(()=>{const r=$('bx').getBoundingClientRect();if(round(r.width*dpr)!=fc.width||round(r.height*dpr)!=fc.height)fit()}).observe($('bx'));requestAnimationFrame(loop);
+window.__t={stop(){run=false;off=1},tick,show,step(s){for(let i=0;i<s*60;i++)tick(1/60)},set,lit,W:()=>W,H:()=>H,cam:x=>cam=x};
+}
+
+</script>
+</body></html>

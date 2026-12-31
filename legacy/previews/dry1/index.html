@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>乌鸦碰碎干蜂巢</title>
+<meta name="claude:search" content="桌宠乌鸦碰碎干蜂巢的整段动画预览：飞过来刹住、伸爪抓住巢边、一口口啄、扑翅膀抓稳、蹬开倒飞、转身飞走。可以慢放、暂停、拖着看。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6DFA0,#33240F);--ink:light-dark(#33210D,#F7E6BF);--mut:light-dark(#6E4F22,#D3B37A);--btn:light-dark(#FFF3CF,#46331A);--on:light-dark(#9A4E12,#F0A648);--onk:light-dark(#fff,#2B1A08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+#st{display:block;width:100%;height:clamp(300px,58vh,600px);background:#1B1B1C}.lit #st{background:#EEF1F4}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}h1{font-size:24px;line-height:1.2;margin:0 0 4px}#say{color:var(--mut);margin:0 0 12px;min-height:1.55em}
+.g{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}button{font:inherit;min-height:44px;padding:0 15px;border:0;border-radius:8px;background:var(--btn);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--on);color:var(--onk)}button:focus-visible,input:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+label{display:block;max-width:640px}input{width:100%;height:36px;accent-color:var(--on);display:block}
+h2{font-size:19px;margin:26px 0 10px}#ang{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}#ang figure{margin:0}#ang svg{display:block;width:100%;background:#1B1B1C;border-radius:6px}.lit #ang svg{background:#EEF1F4}#ang figcaption{color:var(--mut);margin-top:4px}
+</style></head><body><svg id="st" preserveAspectRatio="xMidYMin slice" role="img" aria-label="乌鸦碰碎风干的蜂巢"><g id="w"><g id="n"></g><g id="c"></g><g id="x"></g></g></svg>
+<main><h1>乌鸦碰碎干蜂巢</h1><p id="say" role="status"></p>
+<div class="g" id="md"><button data-m="fwd,0" aria-pressed="true">往前飞</button><button data-m="back,0" aria-pressed="false">往后飞再转身</button><button data-m="back,1" aria-pressed="false">角上，只能往后</button><button data-m="rnd,0" aria-pressed="false">随机来一次</button></div>
+<div class="g" id="seg"><button data-s="0,99" aria-pressed="true">整段</button><button data-s="1.2,2.3">碰碎那一下</button><button data-s="1.4,3.2">飞走</button></div>
+<div class="g"><button id="slow" aria-pressed="false">慢放</button><button id="xs" aria-pressed="false">超慢</button><button id="play">暂停</button><button id="near" aria-pressed="false">拉近看</button><button id="bg">浅色背景</button></div>
+<label for="t">拖着看<input id="t" type="range" min="0" max="11.6" step="0.01"></label></main>
+<script src="bee.js"></script><script src="crow.js"></script><script src="side.js"></script><script src="turn.js"></script><script src="eat.js"></script><script src="dry.js"></script><script>{
+const $=i=>document.getElementById(i),c0=Bee.cells(.95,1),ex=y=>Math.max(...c0.filter(c=>Math.abs(c.y-y)<2.6).map(c=>c.x))+3.2;Turn.QN=[ex(65),65];Turn.QF=[ex(53),53];
+let RW=1,RH=1,Z=1,near=false,FY=0;const ez=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)},cam=()=>{const k=near?1:0,z=Z*(1+k*.75),W=RW/z,x0=Dry.mode.co?20:RW/Z*.43,x1=Dry.mode.co?20:W/2-48;$('w').setAttribute('transform',`scale(${z}) translate(${x0+(x1-x0)*k} 0)`)},fit=()=>{const r=$('st').getBoundingClientRect();RW=r.width;RH=r.height;Z=Math.max(.85,Math.min(r.height/175,r.width/430));$('st').setAttribute('viewBox',`0 0 ${RW} ${RH}`);const f=Math.round(RH/Z);if(f!==FY){FY=f;Dry.build(FY,Turn.QN,Turn.QF)}cam()};let t=0;Dry.set({dir:'fwd'});$('t').max=Dry.END;fit();addEventListener('resize',fit);
+let run=!matchMedia('(prefers-reduced-motion:reduce)').matches,sp=1,a=0,b=Dry.END,hold=0,last=0;
+const show=()=>{Dry.nest($('n'),t,FY);$('say').textContent=Dry.draw($('c'),t);cam();$('t').value=t},pp=()=>$('play').textContent=run?'暂停':'播放';pp();
+$('seg').onclick=e=>{const k=e.target.closest('button');if(!k)return;[a,b]=k.dataset.s.split(',').map(Number);b=Math.min(b,Dry.END);t=a;run=true;pp();document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x==k))};
+const spd=(id,v)=>$(id).onclick=()=>{sp=sp==v?1:v;$('slow').setAttribute('aria-pressed',sp==.35);$('xs').setAttribute('aria-pressed',sp==.12)};spd('slow',.35);spd('xs',.12);
+$('play').onclick=()=>{run=!run;pp()};$('t').oninput=e=>{t=+e.target.value;run=false;pp();show()};$('md').onclick=e=>{const k=e.target.closest('button');if(!k)return;let[d,c]=k.dataset.m.split(',');const R=d=='rnd';if(R)d=Math.random()<.6?'fwd':'back';Dry.set({dir:d,co:+c});FY=0;fit();$('t').max=Dry.END;[a,b]=[0,Dry.END];t=0;run=true;pp();document.querySelectorAll('#md button').forEach(x=>x.setAttribute('aria-pressed',x==k));document.querySelectorAll('#seg button').forEach((x,i)=>x.setAttribute('aria-pressed',!i))};
+$('near').onclick=()=>{near=!near;$('near').setAttribute('aria-pressed',near);show()};$('bg').onclick=e=>{const l=document.body.classList.toggle('lit');e.target.textContent=l?'深色背景':'浅色背景'};
+const loop=n=>{const d=Math.min(.05,(n-last)/1000);last=n;if(run){if(t>=b){hold+=d;if(hold>.8){hold=0;t=a}}else t=Math.min(b,t+d*sp);show()}requestAnimationFrame(loop)};show();requestAnimationFrame(loop);
+window.__t=v=>{run=false;t=v;show()};
+}</script></body></html>

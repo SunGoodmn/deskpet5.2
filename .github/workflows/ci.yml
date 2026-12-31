@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-check:
+    name: Build & Syntax Check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify version consistency
+        run: |
+          node -e "
+            const root = require('./package.json').version;
+            const app = require('./src/package.json').version;
+            if (root !== app) {
+              console.error('Version mismatch:', { root, app });
+              process.exit(1);
+            }
+            console.log('Version OK:', app);
+          "
+
+      - name: Build app/ and check JS syntax
+        run: npm run build
+
+      - name: Check Python scripts syntax
+        run: |
+          python -c "
+          import pathlib, py_compile
+          files = [pathlib.Path('scripts/setup.py')]
+          files += sorted(pathlib.Path('src').glob('*.py'))
+          files += sorted(pathlib.Path('tests').glob('*.py'))
+          for f in files:
+              py_compile.compile(str(f), doraise=True)
+          print(f'Compiled {len(files)} Python files cleanly.')
+          "
+
+  smoke-test:
+    name: Playwright Smoke & Season Tests
+    needs: build-and-check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build app/
+        run: npm run build
+
+      - name: Install Playwright & Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Run CI smoke test
+        run: python tests/smoke_ci.py
+
+      - name: Run season & save/load test
+        run: python tests/season.py

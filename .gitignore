@@ -1,0 +1,21 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies
+node_modules/
+tool/node_modules/
+tool/rc/
+
+# Build & Package outputs (generated from src/ via `npm run build` or `./build.sh`)
+app/
+src/main.js
+out/
+
+# Python & Logs
+__pycache__/
+*.py[cod]
+*.log
+.root

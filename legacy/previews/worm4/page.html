@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>蚯蚓预览</title>
+<meta name="claude:search" content="桌宠里蚯蚓的动画预览。一块模拟的电脑屏幕，点按钮看蚯蚓从底边、侧墙、顶边钻出来，爬行、倒挂、掉下来、拖菜叶、雨后出土、躲水躲太阳，也能看乌鸦来抓。可以调身长、粗细、速度和放大倍数，点蚯蚓它会缩回去。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#E9D9C3,#2A1E16);--ink:light-dark(#2E1C12,#F3E5D3);--btn:light-dark(#FFF8EC,#443125);--on:light-dark(#A8463C,#E58A76);--onk:light-dark(#fff,#2A1510);--mut:light-dark(#6B4E3A,#C9AF97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#st{position:relative;height:clamp(330px,56vh,560px);overflow:hidden;background:#1B1B1C;cursor:default;touch-action:manipulation}
+#st.lit{background:#EEF1F4}
+#st>svg,#st>canvas{position:absolute;left:0;top:0;display:block}#st .f{width:100%;height:100%}#rst{display:none}
+#msg{position:absolute;left:0;right:0;top:38%;text-align:center;color:#a9a39c;font-size:15px;pointer-events:none;padding:0 16px}#st.lit #msg{color:#5d6470}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:22px;line-height:1.2;margin:0 0 12px}
+.g{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.g>b{flex:0 0 4.2em;font-weight:600}
+button{font:inherit;min-height:44px;padding:0 15px;border:0;border-radius:8px;background:var(--btn);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--on);color:var(--onk)}button:focus-visible,input:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+#sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin:20px 0 14px}label{display:block}label span{float:right;color:var(--mut)}input[type=range]{width:100%;height:30px;accent-color:var(--on);display:block}
+p{color:var(--mut);margin:14px 0 0;max-width:44em}
+@media(max-width:600px){.g>b{flex-basis:100%}}
+</style>
+<div id="st"><svg class="f" id="s0"><g><!--SUN--><g id="bk"></g><g id="un"></g></g></svg><canvas class="f" id="cv"></canvas><div id="rst"></div><svg class="f" id="s1"><g><g id="tr"></g><g id="wo"></g><g id="sn"></g></g></svg><canvas class="f" id="cf" width="1" height="1"></canvas><svg class="f" id="s2"><g><g id="ov"></g><g id="cu"></g><g id="a0"><g id="a1"></g></g><g id="fx"></g><g id="fr"></g></g></svg><div id="msg" role="status"></div></div>
+<main><h1>蚯蚓预览</h1><div id="bt"></div>
+<div class="g"><b>画面</b><button id="slow" aria-pressed="false">慢放</button><button id="play" aria-pressed="false">暂停</button><button id="bg" aria-pressed="false">浅色背景</button></div>
+<div id="sl"></div><div class="g"><button id="cp">复制参数</button><button id="df">恢复默认</button></div>
+<p>黑框就是一块屏幕，四条边都会出蚯蚓。看的时候可以点它一下，它会缩回去。这里跑的是程序里的真代码，装进去就是这个样子。</p></main>
+<script src="sim.js"></script>
+<script>
+const VW={w:0,h:0},H1={};window.deskIO={send(){},on(k,f){H1[k]=f}};
+</script>
+<script src="view.js"></script>
+<script>{
+const $=i=>document.getElementById(i),w=window.__w,Cr=w.Cr,rnd=(a,b)=>a+Math.random()*(b-a);
+const GR=[['底边',[['peek','探头就缩'],['crawl','爬一段再钻'],['leaf','拖菜叶'],['hunt','乌鸦来抓']]],['墙上',[['wp','探头就缩'],['wl','左墙爬一段'],['wr','右墙爬一段']]],['顶边',[['tp','倒挂探头'],['fall','失足掉下来']]],['水和光',[['rain','水干了，雨后出土'],['flood','被水漫到'],['sun','怕太阳']]]];
+const DEF={L:56,TK:.92,SP:11,z:1.7},SL=[['L','身长',36,84,1,v=>(v/50).toFixed(2)+' 厘米'],['TK','粗细',.6,1.5,.02,v=>Math.round(v/.92*100)+'%'],['SP','爬多快',5,26,.5,v=>(v/50*10).toFixed(1)+' 毫米/秒'],['z','画面放大',1,3,.1,v=>v.toFixed(1)+' 倍']];
+let Q={...DEF},cur='fall',W=0,H=0,todo=null,run=true,sp=1,mt=0;try{Q={...Q,...JSON.parse(localStorage.getItem('worm4')||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem('worm4',JSON.stringify(Q))}catch{}};
+const say=t=>{$('msg').textContent=t;mt=3.2};w.onLog=()=>say(w.get().logs[0].s);
+function fit(){const r=$('st').getBoundingClientRect();VW.w=r.width;VW.h=r.height;const z=Math.min(Q.z,r.width/380);W=r.width/z;H=r.height/z;w.screens([{id:1,b:{x:0,y:0,width:W,height:H},x0:0,x1:W,y0:0,y1:H,top:0,fl:H,cm:50,primary:true}]);H1.origin({x:0,y:0,w:r.width,h:r.height,z});fit.z=z;fit.w=innerWidth}
+const cam=o=>o||say('这会儿没地方出来，把画面放大调小一点再试');
+const S={peek:()=>cam(Cr.come({kind:'peek',sf:0,x:W/2})),crawl:()=>cam(Cr.come({kind:'crawl',sf:0,x:W*.3})),
+leaf(){w.E.veg=1;w.get().plants.push(w.PM.mk({kind:Math.random()<.5?'lettuce':'cabbage',f:.5,t:1,mat:1}));cam(Cr.come({kind:'leaf'}))},
+hunt(){w.E.crow=1;w.arrive(0,W*.25);Object.assign(w.C,{poopAt:1e9,meetAt:1e9,fun:1e9,big:0});todo=()=>w.free1()&&w.C.m=='b'&&(w.C.poopAt=1e9,cam(Cr.come({kind:'hunt',sc:0})),1)},
+wp:()=>cam(Cr.come({kind:'peek',sf:Math.random()<.5?1:-1,x:H*.5})),wl:()=>cam(Cr.come({kind:'crawl',sf:1,x:H*.4})),wr:()=>cam(Cr.come({kind:'crawl',sf:-1,x:H*.6})),tp:()=>cam(Cr.come({kind:'peek',sf:2,x:W/2})),fall:()=>cam(Cr.come({kind:'fall',sf:2,x:W/2})),
+rain(){w.E.pool=1;const P=w.Nt.Pd;Object.assign(P,{sc:0,x:W/2,w:Math.min(4.2,W/90),h:8.5,g:.7,t:0,st:1,rp:[],busy:0,fast:1,quick:8,dur:2.5,a:[rnd(0,6),rnd(0,6),.05]});todo=()=>{if(P.st==3)P.fast=2;if(P.st==3&&P.g>.02)P.g-=.0006;if(Cr.muds.length&&!P.st){Cr.plan=[2.5,rnd(8,11),rnd(15,20)];return 1}}},
+flood(){w.E.pool=1;const c=Cr.come({kind:'crawl',sf:0,x:W*.38});if(!cam(c))return;const s=Math.random()<.5?-1:1;todo=()=>{if(c.dead)return 1;if(!c.out||c.Q<78||!c.P)return;const x=(c.P[0][0]+c.P[c.P.length-1][0])/2;Object.assign(w.Nt.Pd,{sc:0,x:x+s*16,w:3.2,h:8,g:.12,t:0,st:1,rp:[],busy:0,fast:1,quick:3,dur:14,a:[1,2,0]});return 1}},
+sun(){w.E.sun=1;Object.assign(w.Nt.Lt,{sc:0,wall:0,x:W/2,w:4.4,g:1,st:2,t:0,dur:40,mv:0,hr:11.4});cam(Cr.come({sf:0,x:W/2,kind:'peek'}))}};
+function play(k){cur=k;todo=null;Object.assign(w.E,{veg:0,snail:0,crow:0,pool:0,sun:0,worm:1});w.reset('none');Object.assign(w.RULE,{dig:0,pool:0,sun:0,hunt:100});Object.assign(w.E,{pool:0,sun:0});w.Nt.hr=12;fit();Cr.set(Q);w.redraw();$('msg').textContent='';S[k]();document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));if(!run)$('play').click()}
+$('bt').innerHTML=GR.map(([t,l])=>`<div class="g"><b>${t}</b>${l.map(([k,n])=>`<button data-k="${k}" aria-pressed="false">${n}</button>`).join('')}</div>`).join('');
+$('bt').onclick=e=>{const b=e.target.closest('[data-k]');if(b)play(b.dataset.k)};
+$('sl').innerHTML=SL.map(d=>`<label for="p${d[0]}">${d[1]}<span id="o${d[0]}"></span><input id="p${d[0]}" type="range" min="${d[2]}" max="${d[3]}" step="${d[4]}"></label>`).join('');
+const sync=()=>{for(const d of SL){$('p'+d[0]).value=Q[d[0]];$('o'+d[0]).textContent=d[5](Q[d[0]])}};
+for(const d of SL){$('p'+d[0]).oninput=e=>{Q[d[0]]=+e.target.value;Cr.set(Q);sync();save()};$('p'+d[0]).onchange=()=>play(cur)}
+$('df').onclick=()=>{Q={...DEF};sync();save();play(cur)};
+$('cp').onclick=async()=>{const t='蚯蚓参数 '+JSON.stringify({身长:Q.L,粗细:Q.TK,速度:Q.SP});try{await navigator.clipboard.writeText(t);$('cp').textContent='已复制'}catch{$('cp').textContent='复制失败'}setTimeout(()=>$('cp').textContent='复制参数',1500)};
+$('slow').onclick=()=>{sp=sp<1?1:.3;$('slow').setAttribute('aria-pressed',sp<1)};$('play').onclick=()=>{run=!run;$('play').textContent=run?'暂停':'继续';$('play').setAttribute('aria-pressed',!run)};
+$('bg').onclick=()=>{const l=$('st').classList.toggle('lit');$('bg').textContent=l?'深色背景':'浅色背景'};
+const pt=e=>{const r=$('st').getBoundingClientRect();w.cursor((e.clientX-r.left)/fit.z,(e.clientY-r.top)/fit.z)};
+$('st').onpointermove=e=>{pt(e);$('st').style.cursor=w.Cr.hit((e.offsetX)/fit.z,(e.offsetY)/fit.z)?'pointer':'default'};$('st').onpointerdown=e=>{pt(e);w.down('L')};addEventListener('pointerup',()=>w.up());addEventListener('pointercancel',()=>w.cancel());
+new ResizeObserver(()=>{if(Math.abs(innerWidth-(fit.w||0))>1)play(cur)}).observe($('st'));
+let last=performance.now();function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;if(!run)return;w.run(dt*sp,false);if(todo&&todo())todo=null;if(mt>0&&(mt-=dt)<=0)$('msg').textContent='';const f=w.frame()[1];if(f)H1.frame(f)}
+sync();play('fall');requestAnimationFrame(loop);window.__p={play,Q};
+}</script></body></html>

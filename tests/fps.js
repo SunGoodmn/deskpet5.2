@@ -1,0 +1,5 @@
+// 真窗口里每秒画多少帧
+module.exports=async T=>{const{sim,wait}=T;while(await sim('__w.get().clk')<1)await wait(300);const v=id=>T.W().views.get(id).win.webContents,F=async id=>v(id).executeJavaScript("new Promise(r=>{let n=0,t=performance.now(),m=0,l=t;const f=()=>{const q=performance.now();n++;m=Math.max(m,q-l);l=q;q-t>4000?r(JSON.stringify({fps:+(n/4).toFixed(1),max:Math.round(m)})):requestAnimationFrame(f)};f()})");
+ const both=async n=>console.log(n,await F(1),await F(2),await sim('JSON.stringify([__w.Gn.k,__w.Gn.count(),[...__w.Gn.X.values()].map(o=>o.r&&[o.r.bl,o.r.act,o.r.hay,o.r.C])])'));
+ await both('平常');await sim('__w.Se.call("summer");__w.Se.skip()');await wait(1500);await both('夏');await v(1).executeJavaScript('__fd._.EV.grow()');await v(2).executeJavaScript('__fd._.EV.grow()');await wait(1000);await both('夏 草满');
+ await sim('__w.Se.call("autumn");__w.Se.skip()');await wait(1000);await both('秋');await sim('for(let i=0;i<3;i++)__w.Gn.toss(0,{kind:"round"})');await wait(6000);await both('草垛');await sim('__w.Gn.do.fire()');await wait(6000);await both('火')}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>乌鸦倒飞和转身</title>
+<meta name="claude:search" content="桌宠乌鸦从蜂巢上蹬开、倒飞、空中转身、飞走的动画预览。可以慢放、暂停、拖着一帧一帧看。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6DFA0,#33240F);--ink:light-dark(#33210D,#F7E6BF);--mut:light-dark(#6E4F22,#D3B37A);--btn:light-dark(#FFF3CF,#46331A);--on:light-dark(#9A4E12,#F0A648);--onk:light-dark(#fff,#2B1A08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+#st{display:block;width:100%;height:clamp(300px,58vh,600px);background:#1B1B1C}.lit #st{background:#EEF1F4}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}h1{font-size:24px;line-height:1.2;margin:0 0 4px}#say{color:var(--mut);margin:0 0 12px;min-height:1.55em}
+.g{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}button{font:inherit;min-height:44px;padding:0 15px;border:0;border-radius:8px;background:var(--btn);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--on);color:var(--onk)}button:focus-visible,input:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+label{display:block;max-width:640px}input{width:100%;height:36px;accent-color:var(--on);display:block}
+h2{font-size:19px;margin:26px 0 10px}#ang{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}#ang figure{margin:0}#ang svg{display:block;width:100%;background:#1B1B1C;border-radius:6px}.lit #ang svg{background:#EEF1F4}#ang figcaption{color:var(--mut);margin-top:4px}
+</style></head><body><svg id="st" preserveAspectRatio="xMidYMin slice" role="img" aria-label="乌鸦从蜂巢上起飞"><g id="w"><g id="n"></g><g id="c"></g></g></svg>
+<main><h1>乌鸦倒飞和转身</h1><p id="say" role="status"></p>
+<div class="g" id="seg"><button data-s="0,3.6" aria-pressed="true">整段</button><button data-s="1.2,2.05">只看倒飞</button><button data-s="1.8,2.75">只看转身</button></div>
+<div class="g"><button id="slow" aria-pressed="false">慢放</button><button id="xs" aria-pressed="false">超慢</button><button id="play">暂停</button><button id="bg">浅色背景</button></div>
+<label for="t">拖着看<input id="t" type="range" min="0" max="3.6" step="0.01"></label><h2>每个角度</h2><div id="ang"></div></main>
+<script src="bee.js"></script><script src="crow.js"></script><script src="side.js"></script><script src="turn.js"></script><script>{
+const $=i=>document.getElementById(i),cs=Bee.cells(.95,0).map(c=>[[36,31,5],[41,26,3.5],[31,27,4],[38,20,3]].some(e=>Math.hypot(c.x-e[0],c.y-e[1])<e[2])?{...c,k0:'empty',k:'empty'}:c),ex=y=>Math.max(...cs.filter(c=>Math.abs(c.y-y)<2.6).map(c=>c.x))+3.2;
+$('n').innerHTML=Bee.comb(cs,0,0);Turn.QN=[ex(65),65];Turn.QF=[ex(53),53];
+let W=0;const fit=()=>{const r=$('st').getBoundingClientRect(),z=Math.max(.85,Math.min(r.height/175,r.width/430));W=r.width/z;$('st').setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);$('w').setAttribute('transform',`scale(${z}) translate(${Math.max(56,W*.16)} 0)`)};fit();addEventListener('resize',fit);
+let t=0,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,sp=1,a=0,b=3.6,hold=0,last=0;
+const show=()=>{$('say').textContent=Turn.draw($('c'),t);$('t').value=t},pp=()=>$('play').textContent=run?'暂停':'播放';pp();
+$('seg').onclick=e=>{const k=e.target.closest('button');if(!k)return;[a,b]=k.dataset.s.split(',').map(Number);t=a;run=true;pp();document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x==k))};
+const spd=(id,v)=>$(id).onclick=()=>{sp=sp==v?1:v;$('slow').setAttribute('aria-pressed',sp==.35);$('xs').setAttribute('aria-pressed',sp==.12)};spd('slow',.35);spd('xs',.12);
+$('play').onclick=()=>{run=!run;pp()};$('t').oninput=e=>{t=+e.target.value;run=false;pp();show()};$('bg').onclick=e=>{const l=document.body.classList.toggle('lit');e.target.textContent=l?'深色背景':'浅色背景'};
+const loop=n=>{const d=Math.min(.05,(n-last)/1000);last=n;if(run){if(t>=b){hold+=d;if(hold>.35){hold=0;t=a}}else t=Math.min(b,t+d*sp);show()}requestAnimationFrame(loop)};show();requestAnimationFrame(loop);
+for(const y of[0,30,60,90,120,150,180]){const f=document.createElement('figure');f.innerHTML=`<svg viewBox="-100 -84 200 150" role="img" aria-label="转到 ${y} 度"><g></g></svg><figcaption>${y}°${y==0?' 朝左':y==90?' 背对我们':y==180?' 朝右':''}</figcaption>`;$('ang').append(f);Turn.draw(f.querySelector('g'),2.35,{yaw:y,w:.17})}
+window.__t=v=>{run=false;t=v;show()};
+}</script></body></html>

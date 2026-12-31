@@ -1,0 +1,1 @@
+module.exports=async T=>{await T.wait(1500);const W=T.desk.cfg.world;console.log('升级',W.text,W.size,W.rm.fe,W.rule.purple,W.rule.sa,W.odds.wP,await T.sim('JSON.stringify([__w.text,__w.RULE.purple,__w.RULE.srain,__w.E])'))}

@@ -1,0 +1,24 @@
+# 拼“草和小花”动画预览：python3 previews/summer1/gen.py
+import os,json;os.chdir(os.path.dirname(os.path.abspath(__file__)))
+A=lambda f:open(f,encoding='utf8').read();P='../../src/parts/'
+g=A('../grass1/gen.py');css=g[g.index(':root{color-scheme'):g.index('.bd,#sc{')]
+SL=[('high','草多高','1.5','4','.1',2.5),('dens','草多密','.35','1','.05',.65),('bend','风吹弯多少','.3','2','.05',1),('up','压倒后多久立起来','4','40','1',12),('n','蚂蚱几只','1','6','1',3),('size','蚂蚱多长','3.5','7','.1',4.5),('far','点它一下飞多远','.5','2','.05',1)]
+sl=''.join(f'<label for="r_{k}">{n}<output id="o_{k}"></output><input type="range" id="r_{k}" data-p="{k}" min="{a}" max="{b}" step="{s}" value="{v}"></label>' for k,n,a,b,s,v in SL);DEF=json.dumps({k:v for k,_,_,_,_,v in SL})
+B=lambda L:'<div class="g">'+''.join(f'<button id="{i}"'+(f' aria-pressed="{p}"' if p else '')+f'>{t}</button>' for i,t,p in L)+'</div>'
+t,f,n='true','false',None
+bt='<h2>草地</h2>'+B([('grow','从头长一遍',n),('wet','淋过雨的地方更密',n),('gust','刮一阵风',n),('roll','滚过一只壳',n),('snail','蜗牛来吃一片',n),('end','夏天过完',n)])+'<h2>下雨和乌鸦</h2>'+B([('rain0','小雨',n),('rain1','中雨',n),('rain2','大雨',n),('rain3','特大雨',n),('rstop','雨停',n),('crow','乌鸦来拉一泡',n)])+'<h2>谁抓蚂蚱</h2>'+B([('frog','青蛙来抓蚂蚱',n),('chunt','乌鸦来抓蚂蚱',n)])+'<h2>太阳、晚上、土包</h2>'+B([('sunb','照进来一片太阳',n),('night','晚上',f),('worm','蚯蚓拱土',n),('cache','藏种子的土包',n)])+'<h2>野菜和蜜蜂</h2>'+B([('puff','蒲公英变绒球',n),('burst','点散绒球',n),('dry','绒球枯萎',n),('snapb','折断一根茎',n),('bee','再来一只蜜蜂',n)])+'<h2>蚂蚱（按钮管镜头跟着的那只）</h2>'+B([('h_walk','走几步',n),('h_hop','跳一下',n),('h_fly','张翅膀飞',n),('h_tap','点它一下',n),('h_grass','啃草',n),('h_leaf','啃野菜叶子',n),('h_groom','擦触角',n),('h_leave','跳出屏幕',n),('h_in','从边上跳进来',n),('auto','自己安排',t)])+'<h2>看法</h2>'+B([('v_all','看全景',t),('v_veg','拉近看野菜',f),('v_hop','跟着蚂蚱',f),('next','换一只跟',n)])+B([('play','暂停',n),('slow','慢放',f),('fast','长得快 10 倍',t),('bd','深色桌面',t),('bl','白色窗口',f),('bp','壁纸',f)])
+html='''<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>鸣蜩：草和小花</title>
+<meta name="claude:search" content="桌宠 DeskPet 夏天的动画预览，可以上手玩：小草从低处长出来连成片，随风晃，被蜗牛壳压倒再立起；蒲公英变绒球被吹散，蜜蜂来采花，绿蚂蚱走路、跳、张翅膀飞、啃草。">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+'''+css.replace('h2{font-size:21px;margin:40px 0 4px}','h2{font-size:18px;margin:22px 0 0}')+'''
+#bx{position:relative;height:clamp(300px,50vh,480px);background:#262a2e;overflow:hidden}body[data-bg=l] #bx{background:#fff;box-shadow:inset 0 -1px var(--ln)}body[data-bg=p] #bx{background:linear-gradient(#7FA6B8,#C9B79C 62%,#8C8A6B)}#bx>*{position:absolute;inset:0;width:100%;height:100%}#c2,#bx svg{pointer-events:none}#cv{touch-action:manipulation}
+.g{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}button{font:inherit;font-size:15px;min-height:44px;padding:0 15px;border:1px solid var(--ln);border-radius:10px;background:none;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#3f7a35;border-color:#3f7a35;color:#fff}button:focus-visible,input:focus-visible{outline:3px solid #8cbb48;outline-offset:2px}
+#say{margin:0 0 4px;min-height:1.6em;color:var(--ink)}#sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 26px;margin-top:10px}label{font-size:15px;display:block}output{float:right;color:var(--mu);font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:30px;accent-color:#3f7a35;display:block}
+</style></head><body data-bg="d"><div id="bx"><canvas id="cv" role="img" aria-label="夏天的草地，有野菜、蜜蜂和蚂蚱"></canvas><svg id="s1" aria-hidden="true"><g id="un"></g><g id="sa"></g><g id="a1"></g><g id="hh"></g><g id="ov"></g><g id="hp"></g></svg><canvas id="c2" aria-hidden="true"></canvas><svg id="s2" aria-hidden="true"><defs id="bdf"></defs>'''+A(P+'sundefs.svg').strip()+'''<g id="be"></g></svg></div>
+<main><h1>草和小花</h1><p id="say"></p><p>点一下蒲公英的绒球，它就散。点一下蚂蚱，它就飞起来，落到别处。草地点不中，会直接穿过去。</p>
+'''+bt+'<h2>可以调的数</h2><div id="sl">'+sl+'</div><div class="g"><button id="copy">复制这组数</button><button id="reset">恢复默认</button></div></main>\n'
+G=A('../crow12/gen.py');ns={'__file__':os.path.abspath('../crow12/gen.py')};exec(G[:G.index('SL=[')],ns);os.chdir(os.path.dirname(os.path.abspath(__file__)));host=ns['host'].replace('let selfGo=1;',A(P+'crhop.js')+'let selfGo=1;').replace('A:WinAct,doit','A:WinAct,Hop:CrHop,doit');fw=A(P+'frogw.js');i=fw.index('const Fg=(()=>{');fw=fw[i:fw.index('\n})();',i)+6] if '\n})();' in fw[i:] else fw[i:fw.index('\nconst FVg',i)]
+esc=lambda s:s.replace('</script','<\\/script')
+for x in('../rain4/snail.js',P+'bee.js',P+'grass.js',P+'hopper.js',P+'turf.js',P+'wild.js',P+'hopw.js',P+'rain.js','crowstub.js','@','../../src/cabbage.js',P+'frog.js','../frog8/stage.js','#','page.js'):html+='<script>\n'+esc(host if x=='@' else fw if x=='#' else A(x)).replace('__DEF__',DEF)+'\n</script>\n'
+open('index.html','w',encoding='utf8').write(html+'</body></html>\n');print(len(html)//1024,'KB')

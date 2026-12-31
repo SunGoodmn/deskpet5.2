@@ -1,0 +1,13 @@
+import os
+exec(open('/home/claude/preen/gen.py').read());os.chdir('/home/claude/sun')
+SW=open('swing.js').read()
+crow=one(crow,"function make(el){",SW+"function make(el){")
+crow=one(crow,"AN=s.an;FO=s.F;","{const k=s.ow||0;if(k||o.ow)o.fo.innerHTML=k?swing(k,s.of||0,0,s.wbr||0):folded();o.ow=k}\nAN=s.an;FO=s.F;")
+crow=one(crow,"if(s.F>=.72){o.nw.innerHTML='';o.fw.innerHTML='';}","if(s.F>=.72){o.nw.innerHTML='';const k=s.ofw||0;if(k>.002){o.fw.setAttribute('opacity',1);o.fw.innerHTML=`<g transform=\"${o.body.getAttribute('transform')}\">${swing(k,1,1,s.wbr||0)}</g>`}else o.fw.innerHTML='';}")
+crow=one(crow,"ta=(155+s.th-tk+(s.tail||0))/DEG","ta=mix(155+s.th-tk+(s.tail||0),s.ta||173,s.tq||0)/DEG")
+crow=one(crow,"o.tail.innerHTML=tl;","o.tail.innerHTML=tl;{const q0=s.tq||0,a=n(ta*DEG);o.tail.setAttribute('transform',q0?`translate(${n(tr[0])} ${n(tr[1])}) rotate(${a}) scale(1 ${mix(1,.24,q0).toFixed(3)}) rotate(${-a}) translate(${n(-tr[0])} ${n(-tr[1])})`:'')}")
+crow=one(crow,"translate(5 46)`:''));","translate(5 46)`:'')+(s.fy?` translate(0 -20) scale(${(1+.05*s.fy).toFixed(3)} ${(1-.2*s.fy).toFixed(3)}) translate(0 20)`:''));")
+main=open('sun.js').read().replace('/*POSE*/',pose).replace('/*WALK*/',walk).replace('/*MOVE*/',move).replace('/*BLEND*/',tail)
+h=open('page.html').read()
+for k,t in [('CROW',crow),('FLY',f),('MAIN',main)]:h=h.replace('/*%s*/'%k,t)
+open('index.html','w').write(h)
