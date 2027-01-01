@@ -7,6 +7,7 @@ const { mac, appRoot, all, byId, nameOf, overlay, popOn } = require('./window');
 const { createWorldMenus } = require('./world-menu');
 const { computeTickInterval, createCursorIdleTracker } = require('./tick-scheduler');
 const { createSimRunner } = require('./sim-runner');
+const { createPowerWatcher } = require('./power');
 
 const BAK = ['world.bak.json', 'world.good.json'];
 
@@ -43,8 +44,10 @@ function createWorld({ panelCtrl, login, commonMenu }) {
     if (sim && sim.isAlive()) sim.detachViewPort(id);
   }
 
+  let powerState = { suspended: false, onBattery: false };
+
   function syncThrottling() {
-    const throttle = hidden || rest;
+    const throttle = hidden || rest || powerState.suspended;
     for (const o of views.values()) {
       if (!o.win.isDestroyed()) o.win.webContents.setBackgroundThrottling(throttle);
     }
@@ -345,12 +348,21 @@ function createWorld({ panelCtrl, login, commonMenu }) {
   mkSim();
   layout();
 
-  // Adaptive tick loop: 30fps active, 20fps when cursor is stationary, 5fps when resting/hidden.
+  // Adaptive cross-platform tick loop: pauses on OS suspend/lock, eco cadence on battery.
   const cursorIdle = createCursorIdleTracker();
   let tickTimer = null;
   function scheduleTick(idleMs = 0) {
     if (dead) return;
-    const intervalMs = computeTickInterval({ rest, hidden, idleMs });
+    clearTimeout(tickTimer);
+    tickTimer = null;
+    const intervalMs = computeTickInterval({
+      rest,
+      hidden,
+      idleMs,
+      onBattery: powerState.onBattery,
+      suspended: powerState.suspended,
+    });
+    if (intervalMs == null) return;
     tickTimer = setTimeout(() => {
       if (dead) return;
       let nextIdleMs = idleMs;
@@ -364,6 +376,18 @@ function createWorld({ panelCtrl, login, commonMenu }) {
       scheduleTick(nextIdleMs);
     }, intervalMs);
   }
+
+  const powerWatcher = createPowerWatcher(next => {
+    powerState = next;
+    syncThrottling();
+    if (next.suspended) {
+      clearTimeout(tickTimer);
+      tickTimer = null;
+    } else if (!tickTimer && !dead) {
+      scheduleTick(0);
+    }
+  });
+  powerState = powerWatcher.getState();
   scheduleTick(0);
 
   const flush = () => new Promise(r => {
@@ -397,6 +421,7 @@ function createWorld({ panelCtrl, login, commonMenu }) {
       await flush();
       dead = true;
       clearTimeout(tickTimer);
+      powerWatcher.dispose();
       for (const k in H) ipcMain.removeListener(k, H[k]);
       for (const o of views.values()) o.win.destroy();
       views.clear();

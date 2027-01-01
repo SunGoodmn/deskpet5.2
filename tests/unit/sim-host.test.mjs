@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { createSimSandbox } = require('../../src/world/sim-host.js');
+const { createSimSandbox, createPortChannel } = require('../../src/world/sim-host.js');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 test('world-sim.js runs cleanly across all 4 seasons inside pure Node utilityProcess sandbox', () => {
@@ -51,4 +51,41 @@ test('world-sim.js runs cleanly across all 4 seasons inside pure Node utilityPro
   // Save/load round-trip inside pure Node sandbox
   const saved = JSON.parse(JSON.stringify(sandbox.__w.save()));
   assert.ok(sandbox.__w.load(saved), 'saved world should reload cleanly');
+});
+
+test('createPortChannel coalesces deltas while in flight and flushes on ACK', () => {
+  const posted = [];
+  let onMsg = null;
+  let now = 1000;
+  const fakePort = {
+    postMessage: msg => posted.push(msg),
+    on: (_evt, fn) => { onMsg = fn; },
+    start: () => {},
+    close: () => {},
+  };
+
+  const ch = createPortChannel(fakePort, () => now);
+  ch.push({ sn: 'a', cr: 1 });
+  assert.equal(posted.length, 1);
+  assert.equal(ch.isInFlight(), true);
+
+  // Two frames arrive before ACK -> coalesced into a single merged delta
+  now = 1040;
+  ch.push({ sn: 'b', pl: [1] });
+  now = 1080;
+  ch.push({ sn: 'c', dm: 0.5 });
+  assert.equal(posted.length, 1);
+  assert.equal(ch.hasPending(), true);
+
+  // View sends ACK -> merged delta flushes immediately with no dropped keys
+  onMsg();
+  assert.equal(posted.length, 2);
+  assert.deepEqual(posted[1], { sn: 'c', pl: [1], dm: 0.5 });
+  assert.equal(ch.hasPending(), false);
+
+  // Timeout safety valve releases backpressure if ACK never arrives
+  now = 1400;
+  ch.push({ sn: 'd' });
+  assert.equal(posted.length, 3);
+  assert.deepEqual(posted[2], { sn: 'd' });
 });

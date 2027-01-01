@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { createDomDiff, createFrameScheduler } = require('../../src/world/view-perf.js');
+const { createDomDiff, createKeyCache, createFrameScheduler } = require('../../src/world/view-perf.js');
 
 test('createDomDiff skips redundant innerHTML, attribute, and style writes', () => {
   let htmlWrites = 0;
@@ -34,6 +34,49 @@ test('createDomDiff skips redundant innerHTML, attribute, and style writes', () 
   assert.equal(dom.setStyle('sn', 'opacity', '0.5'), true);
   assert.equal(dom.setStyle('sn', 'opacity', '0.5'), false);
   assert.equal(styleWrites, 1);
+});
+
+test('setSvgTransformGroup updates transform attribute in place without rebuilding innerHTML', () => {
+  let htmlWrites = 0;
+  let lastTransform = '';
+  const child = {
+    setAttribute(name, val) {
+      if (name === 'transform') lastTransform = val;
+    },
+  };
+  const node = {
+    firstChild: null,
+    set innerHTML(v) {
+      htmlWrites++;
+      this.firstChild = v ? child : null;
+    },
+  };
+
+  const dom = createDomDiff(() => node);
+  assert.equal(dom.setSvgTransformGroup('sn', '<g transform="translate(10 20)"><path d="M0 0"/></g>'), true);
+  assert.equal(htmlWrites, 1);
+
+  // Move only: should mutate transform attribute in place without rewriting innerHTML!
+  assert.equal(dom.setSvgTransformGroup('sn', '<g transform="translate(15 20)"><path d="M0 0"/></g>'), true);
+  assert.equal(htmlWrites, 1);
+  assert.equal(lastTransform, 'translate(15 20)');
+
+  // Identical payload: no-op
+  assert.equal(dom.setSvgTransformGroup('sn', '<g transform="translate(15 20)"><path d="M0 0"/></g>'), false);
+  assert.equal(htmlWrites, 1);
+
+  // Geometry change: rebuilds innerHTML
+  assert.equal(dom.setSvgTransformGroup('sn', '<g transform="translate(15 20)"><path d="M1 1"/></g>'), true);
+  assert.equal(htmlWrites, 2);
+});
+
+test('createKeyCache detects pose changes and suppresses duplicates', () => {
+  const cache = createKeyCache();
+  assert.equal(cache.changed('cr', { x: 10, y: 20 }), true);
+  assert.equal(cache.changed('cr', { x: 10, y: 20 }), false);
+  assert.equal(cache.changed('cr', { x: 11, y: 20 }), true);
+  assert.equal(cache.changed('cr', null), true);
+  assert.equal(cache.changed('cr', null), false);
 });
 
 test('createFrameScheduler caps frame rate and stops rAF when idle', () => {

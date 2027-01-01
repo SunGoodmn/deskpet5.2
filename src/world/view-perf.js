@@ -1,7 +1,13 @@
-// View-layer performance utilities: SVG/DOM diff caching and on-demand rAF scheduler.
+// View-layer performance utilities:
+// - SVG/DOM diff caching with in-place transform updates (avoids 6.6KB SVG re-parsing on motion)
+// - Pose signature cache (avoids redundant 18x innerHTML crow redraws)
+// - On-demand rAF frame scheduler that stops completely when idle
 const ViewPerf = (() => {
+  const TRANSFORM_WRAP_RE = /^<g transform="([^"]*)">([\s\S]*)<\/g>$/;
+
   function createDomDiff(getEl) {
     const htmlCache = new Map();
+    const innerCache = new Map();
     const attrCache = new Map();
     const styleCache = new Map();
 
@@ -12,6 +18,35 @@ const ViewPerf = (() => {
       if (!el) return false;
       el.innerHTML = next;
       htmlCache.set(id, next);
+      innerCache.delete(id);
+      return true;
+    }
+
+    // Fast path for wrapped <g transform="...">...</g> payloads (e.g. snail SVG):
+    // when inner geometry is unchanged and only transform moved, mutate the attribute in place.
+    function setSvgTransformGroup(id, html) {
+      const next = html == null ? '' : String(html);
+      if (htmlCache.get(id) === next) return false;
+      const el = getEl(id);
+      if (!el) return false;
+
+      const match = TRANSFORM_WRAP_RE.exec(next);
+      if (match) {
+        const [, tf, inner] = match;
+        if (innerCache.get(id) === inner && el.firstChild && typeof el.firstChild.setAttribute === 'function') {
+          el.firstChild.setAttribute('transform', tf);
+          htmlCache.set(id, next);
+          return true;
+        }
+        el.innerHTML = next;
+        htmlCache.set(id, next);
+        innerCache.set(id, inner);
+        return true;
+      }
+
+      el.innerHTML = next;
+      htmlCache.set(id, next);
+      innerCache.delete(id);
       return true;
     }
 
@@ -37,11 +72,22 @@ const ViewPerf = (() => {
       return true;
     }
 
-    return { setHtml, setAttr, setStyle };
+    return { setHtml, setSvgTransformGroup, setAttr, setStyle };
+  }
+
+  function createKeyCache() {
+    const cache = new Map();
+    function changed(key, value) {
+      const sig = typeof value === 'string' ? value : JSON.stringify(value);
+      if (cache.get(key) === sig) return false;
+      cache.set(key, sig);
+      return true;
+    }
+    return { changed };
   }
 
   function createFrameScheduler(step, opts = {}) {
-    const minIntervalMs = opts.minIntervalMs ?? 31;
+    const minIntervalMs = opts.minIntervalMs ?? 48;
     const raf = opts.raf || (fn => requestAnimationFrame(fn));
     const nowFn = opts.now || (() => performance.now());
     let scheduled = false;
@@ -54,7 +100,7 @@ const ViewPerf = (() => {
         wake();
         return;
       }
-      const dt = lastRun ? Math.min(0.05, Math.max(0, (now - lastRun) / 1000)) : 1 / 60;
+      const dt = lastRun ? Math.min(0.05, Math.max(0, (now - lastRun) / 1000)) : 1 / 30;
       lastRun = now;
       const keepAlive = step(dt, now);
       if (keepAlive) wake();
@@ -70,7 +116,7 @@ const ViewPerf = (() => {
     return { wake, isScheduled: () => scheduled };
   }
 
-  return { createDomDiff, createFrameScheduler };
+  return { createDomDiff, createKeyCache, createFrameScheduler };
 })();
 
 if (typeof module !== 'undefined') module.exports = ViewPerf;

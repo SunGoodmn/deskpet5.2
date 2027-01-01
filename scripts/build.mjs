@@ -128,6 +128,7 @@ function buildWorldBundles() {
   wr(simOut.mapFile, simOut.map);
 
   const view = new SourceMapBundle('world-view.js');
+  view.append(rd('world/render-budget.js'), '../src/world/render-budget.js');
   view.append(replaceCabbage(rd('parts/made/before-view.js')), '../src/parts/made/before-view.js');
   view.append(rd('parts/creatures/bee.js') + ';\n', '../src/parts/creatures/bee.js');
   appendWinterBundle(view);

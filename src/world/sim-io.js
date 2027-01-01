@@ -1,5 +1,5 @@
 // 隐藏页：接主进程的指令，算完把画面发回去
-(()=>{const w=window.__w,io=window.deskIO;if(!io)return;let ready=false,paused=false,last=performance.now(),st=0,ers=[];
+(()=>{const w=window.__w,io=window.deskIO;if(!io)return;let ready=false,paused=false,last=performance.now(),st=0,ers=[],prevOver=null;
 const err=e=>io.send('err',String(e&&e.stack||e));
 w.onMenu=t=>io.send('menu',t||'');
 // 画面页的简报：草堆多高、火烧到哪、蚂蚱在哪、鼠标下面是什么
@@ -19,5 +19,5 @@ io.on('save?',()=>io.send('save',ready?w.save():null,1));
 io.on('tick',(x,y)=>{if(!ready)return;const t=performance.now(),dt=Math.min(.05,(t-last)/1000);last=t;w.cursor(x,y);let over=false;
  // 出错：存一下再读回来接着跑；十秒里连错五次，说明状态已经坏了，重新开局
  try{over=w.run(dt,paused)}catch(e){err(e);ers=ers.filter(v=>t-v<1e4);ers.push(t);if(ers.length>=5){ers=[];fresh()}else{try{const o=JSON.parse(JSON.stringify(w.save()));if(!w.load(o))fresh()}catch{fresh()}}}
- io.send('frame',w.frame(),over);st+=dt;if(st>1){st=0;io.send('info',w.info())}w.sv=(w.sv||0)+dt;if(w.sv>20){w.sv=0;io.send('save',w.save())}});
+ const fr=w.frame(),hasFr=Object.keys(fr).length>0;if(hasFr||over!==prevOver)prevOver=over;io.send('frame',hasFr?fr:null,over);st+=dt;if(st>1){st=0;io.send('info',w.info())}w.sv=(w.sv||0)+dt;if(w.sv>20){w.sv=0;io.send('save',w.save())}});
 io.send('sim-ready')})();

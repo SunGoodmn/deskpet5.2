@@ -1,9 +1,11 @@
 // Pure Node.js host for world-sim.js inside Electron's utilityProcess.
-// Eliminates the hidden Chromium BrowserWindow (~70-100 MB RAM) while preserving
-// direct MessagePort frame delivery to each world-view overlay window.
+// Features coalescing single-frame ACK backpressure per screen MessagePort so
+// frames never queue up unboundedly when a view window is busy.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+
+const ACK_TIMEOUT_MS = 250;
 
 function createDomStubs() {
   const noop = () => {};
@@ -100,26 +102,75 @@ function createSimSandbox(deskIO) {
   return sandbox;
 }
 
+// Single-frame coalescing backpressure channel for a view MessagePort.
+function createPortChannel(port, nowFn = () => Date.now()) {
+  let inFlight = false;
+  let sentAt = 0;
+  let pending = null;
+
+  function flush() {
+    if (!pending) return;
+    const payload = pending;
+    pending = null;
+    inFlight = true;
+    sentAt = nowFn();
+    port.postMessage(payload);
+  }
+
+  function push(frameDelta) {
+    if (!frameDelta || typeof frameDelta !== 'object') return;
+    if (inFlight && nowFn() - sentAt < ACK_TIMEOUT_MS) {
+      pending = pending ? Object.assign(pending, frameDelta) : { ...frameDelta };
+      return;
+    }
+    inFlight = true;
+    sentAt = nowFn();
+    const payload = pending ? Object.assign(pending, frameDelta) : frameDelta;
+    pending = null;
+    port.postMessage(payload);
+  }
+
+  function ack() {
+    inFlight = false;
+    flush();
+  }
+
+  function close() {
+    pending = null;
+    inFlight = false;
+    try { port.close(); } catch {}
+  }
+
+  if (typeof port.on === 'function') {
+    port.on('message', ack);
+  } else {
+    port.onmessage = ack;
+  }
+  if (typeof port.start === 'function') port.start();
+
+  return { push, ack, close, isInFlight: () => inFlight, hasPending: () => !!pending };
+}
+
 function bootInUtilityProcess() {
   const parentPort = process.parentPort;
   if (!parentPort) return;
 
   const handlers = Object.create(null);
-  const viewPorts = new Map();
+  const viewChannels = new Map();
 
   const deskIO = {
     on(ch, fn) {
       handlers[ch] = fn;
     },
     send(ch, ...args) {
-      if (ch === 'frame' && viewPorts.size > 0 && args[0] && typeof args[0] === 'object') {
+      if (ch === 'frame' && viewChannels.size > 0 && args[0] && typeof args[0] === 'object') {
         const frames = args[0];
         const fallback = {};
         let hasFallback = false;
         for (const id in frames) {
-          const port = viewPorts.get(String(id));
-          if (port) {
-            port.postMessage(frames[id]);
+          const channel = viewChannels.get(String(id));
+          if (channel) {
+            channel.push(frames[id]);
           } else {
             fallback[id] = frames[id];
             hasFallback = true;
@@ -142,16 +193,15 @@ function bootInUtilityProcess() {
       const port = e.ports && e.ports[0];
       if (!port) return;
       const key = String(data.id);
-      const old = viewPorts.get(key);
-      if (old) try { old.close(); } catch {}
-      viewPorts.set(key, port);
-      if (typeof port.start === 'function') port.start();
+      const old = viewChannels.get(key);
+      if (old) old.close();
+      viewChannels.set(key, createPortChannel(port));
     } else if (data.type === 'view-port-close') {
       const key = String(data.id);
-      const old = viewPorts.get(key);
+      const old = viewChannels.get(key);
       if (old) {
-        try { old.close(); } catch {}
-        viewPorts.delete(key);
+        old.close();
+        viewChannels.delete(key);
       }
     }
   });
@@ -166,4 +216,4 @@ if (require.main === module) {
   bootInUtilityProcess();
 }
 
-module.exports = { createDomStubs, createSimSandbox };
+module.exports = { createDomStubs, createSimSandbox, createPortChannel };
