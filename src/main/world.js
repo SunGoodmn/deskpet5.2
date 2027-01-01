@@ -1,11 +1,12 @@
-// World pet coordinator: hidden simulation window + per-screen transparent overlays + w-* IPC.
+// World pet coordinator: utilityProcess simulation + per-screen transparent overlays + w-* IPC.
 const fs = require('fs');
 const path = require('path');
-const { app, BrowserWindow, screen, ipcMain, dialog, MessageChannelMain } = require('electron');
+const { app, screen, ipcMain, dialog, MessageChannelMain } = require('electron');
 const { cfg, at, put, get, drop, copy } = require('./config');
 const { mac, appRoot, all, byId, nameOf, overlay, popOn } = require('./window');
 const { createWorldMenus } = require('./world-menu');
 const { computeTickInterval, createCursorIdleTracker } = require('./tick-scheduler');
+const { createSimRunner } = require('./sim-runner');
 
 const BAK = ['world.bak.json', 'world.good.json'];
 
@@ -27,46 +28,39 @@ function createWorld({ panelCtrl, login, commonMenu }) {
   let bakAt = Date.now();
   let sim = null;
 
-  const pre = path.join(appRoot, 'world-preload.js');
   const send = (ch, ...a) => {
-    if (sim && !sim.isDestroyed()) sim.webContents.send('w-' + ch, ...a);
+    if (sim && sim.isAlive()) sim.send(ch, ...a);
   };
 
   function attachViewPort(o) {
-    if (!MessageChannelMain || !sim || sim.isDestroyed() || !o || o.win.isDestroyed()) return;
+    if (!MessageChannelMain || !sim || !sim.isAlive() || !o || o.win.isDestroyed()) return;
     const { port1, port2 } = new MessageChannelMain();
-    sim.webContents.postMessage('w-view-port', { id: o.id }, [port1]);
+    sim.attachViewPort(o.id, port1);
     o.win.webContents.postMessage('w-sim-port', null, [port2]);
   }
 
   function detachViewPort(id) {
-    if (sim && !sim.isDestroyed()) sim.webContents.send('w-view-port-close', id);
+    if (sim && sim.isAlive()) sim.detachViewPort(id);
   }
 
   function syncThrottling() {
     const throttle = hidden || rest;
-    if (sim && !sim.isDestroyed()) sim.webContents.setBackgroundThrottling(throttle);
     for (const o of views.values()) {
       if (!o.win.isDestroyed()) o.win.webContents.setBackgroundThrottling(throttle);
     }
   }
 
   function mkSim() {
-    sim = new BrowserWindow({
-      show: false,
-      width: 300,
-      height: 200,
-      webPreferences: { preload: pre, backgroundThrottling: false },
-    });
-    sim.loadFile(path.join(appRoot, 'world-sim.html'));
     pending = 0;
-    sim.webContents.on('render-process-gone', () => {
-      if (dead || ++crashes > 5) return;
-      const o = sim;
-      sim = null;
-      try { o.destroy(); } catch {}
-      setTimeout(mkSim, 500);
+    sim = createSimRunner({
+      onMessage: (ch, ...args) => handleSimMessage(ch, ...args),
+      onCrash: () => {
+        if (dead || ++crashes > 5) return;
+        sim = null;
+        setTimeout(mkSim, 500);
+      },
     });
+    sim.start();
   }
 
   // Built-in screen assumes 14" MacBook Pro density; external screens default to 40 px/cm.
@@ -141,7 +135,6 @@ function createWorld({ panelCtrl, login, commonMenu }) {
   }
 
   const of = e => [...views.values()].find(o => !o.win.isDestroyed() && o.win.webContents === e.sender);
-  const isSim = e => sim && !sim.isDestroyed() && sim.webContents === e.sender;
   const under = () => {
     const m = screen.getCursorScreenPoint();
     const d = screen.getDisplayNearestPoint(m).id;
@@ -201,9 +194,8 @@ function createWorld({ panelCtrl, login, commonMenu }) {
     cmd('wipe');
   };
 
-  const H = {
-    'w-sim-ready': e => {
-      if (!isSim(e)) return;
+  function handleSimMessage(ch, a, b) {
+    if (ch === 'sim-ready') {
       pending = 0;
       const w = get('world.json');
       const baks = BAK.map(get);
@@ -214,19 +206,9 @@ function createWorld({ panelCtrl, login, commonMenu }) {
       });
       for (const o of views.values()) if (o.ready) attachViewPort(o);
       syncThrottling();
-    },
-    'w-view-ready': e => {
-      const o = of(e);
-      if (!o) return;
-      o.ready = true;
-      origin(o);
-      attachViewPort(o);
-      if (!hidden) o.win.showInactive();
-      syncThrottling();
-      send('cmd', 'redraw');
-    },
-    'w-frame': (e, f, over) => {
-      if (!isSim(e)) return;
+    } else if (ch === 'frame') {
+      const f = a;
+      const over = b;
       pending = 0;
       if (f) {
         for (const id in f) {
@@ -242,19 +224,12 @@ function createWorld({ panelCtrl, login, commonMenu }) {
           o.win.setIgnoreMouseEvents(!h);
         }
       }
-    },
-    'w-info': (e, i) => {
-      if (isSim(e)) {
-        info = i;
-        panelCtrl.tell('info', live());
-      }
-    },
-    'w-gs': (e, o) => {
-      const v = of(e);
-      if (v) send('gs', v.id, o);
-    },
-    'w-save': (e, o, last) => {
-      if (!isSim(e)) return;
+    } else if (ch === 'info') {
+      info = a;
+      panelCtrl.tell('info', live());
+    } else if (ch === 'save') {
+      const o = a;
+      const last = b;
       if (o) {
         if (Date.now() - bakAt > 6e5) {
           bakAt = Date.now();
@@ -263,19 +238,36 @@ function createWorld({ panelCtrl, login, commonMenu }) {
         put('world.json', o);
       }
       if (last && waitSave) waitSave();
-    },
-    'w-loaded': (e, k) => {
-      if (!isSim(e)) return;
+    } else if (ch === 'loaded') {
       bakAt = Date.now();
-      if (k === 0) {
+      if (a === 0) {
         copy('world.json', BAK[1]);
       } else if (fs.existsSync(at('world.json'))) {
         copy('world.json', 'world.bad.json');
         drop('world.json');
       }
+    } else if (ch === 'menu') {
+      setTimeout(() => popup(under(), a), 0);
+    } else if (ch === 'err') {
+      console.error('world:', a);
+      try { fs.appendFileSync(at('error.log'), new Date().toISOString() + ' ' + a + '\n'); } catch {}
+    }
+  }
+
+  const H = {
+    'w-view-ready': e => {
+      const o = of(e);
+      if (!o) return;
+      o.ready = true;
+      origin(o);
+      attachViewPort(o);
+      if (!hidden) o.win.showInactive();
+      syncThrottling();
+      send('cmd', 'redraw');
     },
-    'w-menu': (e, k) => {
-      if (isSim(e)) setTimeout(() => popup(under(), k), 0);
+    'w-gs': (e, o) => {
+      const v = of(e);
+      if (v) send('gs', v.id, o);
     },
     'w-btn': (e, v, b) => {
       const o = of(e);
@@ -284,7 +276,7 @@ function createWorld({ panelCtrl, login, commonMenu }) {
       send('btn', v, b);
     },
     'w-err': (e, t) => {
-      if (isSim(e) || of(e)) {
+      if (of(e)) {
         console.error('world:', t);
         try { fs.appendFileSync(at('error.log'), new Date().toISOString() + ' ' + t + '\n'); } catch {}
       }
@@ -375,7 +367,7 @@ function createWorld({ panelCtrl, login, commonMenu }) {
   scheduleTick(0);
 
   const flush = () => new Promise(r => {
-    if (!sim || sim.isDestroyed()) return r();
+    if (!sim || !sim.isAlive()) return r();
     const t = setTimeout(r, 800);
     waitSave = () => {
       clearTimeout(t);

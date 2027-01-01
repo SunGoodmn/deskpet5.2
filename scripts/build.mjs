@@ -195,8 +195,9 @@ function main() {
     cp(`snail/${name}`, name);
   }
 
-  // 5. World HTML shells, preload, and assembled sim/view bundles + source maps
+  // 5. World HTML shells, preload, utilityProcess host, and assembled sim/view bundles + source maps
   cp('world/preload.js', 'world-preload.js');
+  cp('world/sim-host.js', 'world-sim-host.js');
   cp('world/world-sim.html', 'world-sim.html');
   wr('world-view.html', rd('world/world-view.html').replace('<!--SUN-->', rd('shared/sundefs.svg')));
   buildWorldBundles();

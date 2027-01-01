@@ -29,7 +29,9 @@ Keep routing, menus, windowing, and persistence decoupled:
 - `config.js`: Default constants (`ODDS`, `RULE`, `RM`, `TEXT`), atomic JSON persistence (`get`/`put`/`drop`/`copy`), payload validators (`okDraw`, `okW`), and v4.2 → v5.2 settings migration.
 - `window.js`: Multi-display helpers (`all`, `byId`, `nameOf`), transparent overlay window factory (`overlay`), and Windows focus-borrowing menu popup (`popOn`).
 - `panel.js`: Control panel `BrowserWindow` lifecycle and `pn-*` IPC routes (`pn-get`, `pn-set`, `pn-act`).
-- `world.js`: Hidden simulation window + per-screen transparent overlay windows + `w-*` IPC handlers + 60fps cursor tick.
+- `world.js`: Simulation coordinator + per-screen transparent overlay windows + `w-*` IPC handlers.
+- `sim-runner.js`: Electron `utilityProcess` host wrapper for `world-sim` (replaces hidden `BrowserWindow` to save 70–100 MB RAM).
+- `tick-scheduler.js`: Adaptive tick interval policy (`33ms` active, `50ms` cursor-idle, `200ms` resting/hidden).
 - `world-menu.js`: Tray and per-entity context menu builders (`menu`, `menuOf`, `WHO`).
 - `snail.js`: Tea-snail pet controller (multi-screen portal graph & BFS `nextHop`, cursor tracking, IPC handlers).
 - `updater.js`: Lightweight GitHub Releases update checker wired into the tray menu (`检查更新…`).
@@ -45,8 +47,8 @@ Strict separation of data, rendering, and event routing:
 - `preload.js`: Narrow `contextBridge` exposing `window.pn` (`get`, `set`, `act`, `on`).
 
 ### World Simulation & View (`src/world/` + `src/parts/`)
-- **Simulation** (`app/world-sim.js` + `.map`, hosted in hidden `world-sim.html`): Owns all world state, physics, AI, seasons, and save/load. Pushes per-screen frames directly to `world-view` over Electron `MessageChannelMain` (`MessagePort`) with IPC fallback.
-- **View** (`app/world-view.js` + `.map`, hosted in one transparent `world-view.html` per active display): Statelessly renders frames with DPR capped at `1.5` and frame loop capped at `30fps` to prevent 120Hz ProMotion & Retina GPU drain.
+- **Simulation** (`app/world-sim.js` + `.map`, hosted in pure Node `utilityProcess` via `app/world-sim-host.js`): Owns all world state, physics, AI, seasons, and save/load. Pushes per-screen frames directly to `world-view` over Electron `MessageChannelMain` (`MessagePort`) with IPC fallback (`app/world-sim.html` is retained for Playwright tests).
+- **View** (`app/world-view.js` + `.map`, hosted in one transparent `world-view.html` per active display): Statelessly renders frames with DPR capped at `1.5`, SVG `innerHTML` diff caching (`view-perf.js`), and on-demand `30fps` `rAF` scheduling that stops completely when idle.
 - **Build Assembly** (`scripts/build.mjs` + `src/world/manifest.json` + `scripts/sourcemap.mjs`): Pure Node.js bundler generating `app/` with VLQ Source Maps v3, LF line endings, and optional `esbuild` validation.
 
 ## 3. Coding & Refactoring Rules
