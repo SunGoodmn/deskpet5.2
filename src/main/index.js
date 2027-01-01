@@ -6,6 +6,7 @@ const { mac, appRoot, all } = require('./window');
 const { createPanelController } = require('./panel');
 const { createWorld } = require('./world');
 const { createSnail } = require('./snail');
+const { checkForUpdates } = require('./updater');
 
 migrateLegacy42();
 
@@ -44,6 +45,7 @@ const commonMenu = () => [
     checked: login(),
     click: () => app.setLoginItemSettings({ openAtLogin: !login() }),
   },
+  { label: '检查更新…', click: () => checkForUpdates() },
   { label: '退出', click: () => app.quit() },
 ];
 

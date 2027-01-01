@@ -1,7 +1,7 @@
 // World pet coordinator: hidden simulation window + per-screen transparent overlays + w-* IPC.
 const fs = require('fs');
 const path = require('path');
-const { app, BrowserWindow, screen, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, screen, ipcMain, dialog, MessageChannelMain } = require('electron');
 const { cfg, at, put, get, drop, copy } = require('./config');
 const { mac, appRoot, all, byId, nameOf, overlay, popOn } = require('./window');
 const { createWorldMenus } = require('./world-menu');
@@ -30,6 +30,25 @@ function createWorld({ panelCtrl, login, commonMenu }) {
   const send = (ch, ...a) => {
     if (sim && !sim.isDestroyed()) sim.webContents.send('w-' + ch, ...a);
   };
+
+  function attachViewPort(o) {
+    if (!MessageChannelMain || !sim || sim.isDestroyed() || !o || o.win.isDestroyed()) return;
+    const { port1, port2 } = new MessageChannelMain();
+    sim.webContents.postMessage('w-view-port', { id: o.id }, [port1]);
+    o.win.webContents.postMessage('w-sim-port', null, [port2]);
+  }
+
+  function detachViewPort(id) {
+    if (sim && !sim.isDestroyed()) sim.webContents.send('w-view-port-close', id);
+  }
+
+  function syncThrottling() {
+    const throttle = hidden || rest;
+    if (sim && !sim.isDestroyed()) sim.webContents.setBackgroundThrottling(throttle);
+    for (const o of views.values()) {
+      if (!o.win.isDestroyed()) o.win.webContents.setBackgroundThrottling(throttle);
+    }
+  }
 
   function mkSim() {
     sim = new BrowserWindow({
@@ -82,6 +101,7 @@ function createWorld({ panelCtrl, login, commonMenu }) {
     const L = list().map(s => byId(s.id));
     for (const [id, o] of views) {
       if (!L.some(d => d.id === id)) {
+        detachViewPort(id);
         o.win.destroy();
         views.delete(id);
       }
@@ -129,7 +149,7 @@ function createWorld({ panelCtrl, login, commonMenu }) {
 
   const cmd = (k, a) => send('cmd', k, a);
   const doIt = k => (k.startsWith('sow:') ? cmd('sow', k.slice(4)) : cmd('do', k));
-  const setRest = v => { rest = v; send('set', { paused: rest }); };
+  const setRest = v => { rest = v; send('set', { paused: rest }); syncThrottling(); };
   const hide = v => {
     hidden = v;
     for (const o of views.values()) {
@@ -138,6 +158,7 @@ function createWorld({ panelCtrl, login, commonMenu }) {
         else if (o.ready) o.win.showInactive();
       }
     }
+    syncThrottling();
     if (!v) cmd('redraw');
   };
 
@@ -190,21 +211,27 @@ function createWorld({ panelCtrl, login, commonMenu }) {
         rm: c.rm, rule: c.rule, odds: c.odds, pace: c.pace, lively: c.lively,
         text: c.text, draws: c.draws, w3: c.w3, paused: rest, world: w,
       });
+      for (const o of views.values()) if (o.ready) attachViewPort(o);
+      syncThrottling();
     },
     'w-view-ready': e => {
       const o = of(e);
       if (!o) return;
       o.ready = true;
       origin(o);
+      attachViewPort(o);
       if (!hidden) o.win.showInactive();
+      syncThrottling();
       send('cmd', 'redraw');
     },
     'w-frame': (e, f, over) => {
       if (!isSim(e)) return;
       pending = 0;
-      for (const id in f) {
-        const o = views.get(+id);
-        if (o && o.ready && !o.win.isDestroyed()) o.win.webContents.send('w-frame', f[id]);
+      if (f) {
+        for (const id in f) {
+          const o = views.get(+id);
+          if (o && o.ready && !o.win.isDestroyed()) o.win.webContents.send('w-frame', f[id]);
+        }
       }
       const u = under();
       for (const o of views.values()) {
@@ -325,13 +352,23 @@ function createWorld({ panelCtrl, login, commonMenu }) {
   mkSim();
   layout();
 
-  const timer = setInterval(() => {
-    if (pending > 2 && pending++ < 120) return;
-    if (pending >= 120) pending = 0;
-    pending++;
-    const m = screen.getCursorScreenPoint();
-    send('tick', m.x / Z, m.y / Z);
-  }, 1000 / 60);
+  // Adaptive tick loop: 30fps active, 5fps when resting or hidden (avoids 60-120Hz wakeups).
+  let tickTimer = null;
+  function scheduleTick() {
+    if (dead) return;
+    const intervalMs = (rest || hidden) ? 200 : 33;
+    tickTimer = setTimeout(() => {
+      if (dead) return;
+      if (!(pending > 2 && pending++ < 60)) {
+        if (pending >= 60) pending = 0;
+        pending++;
+        const m = screen.getCursorScreenPoint();
+        send('tick', m.x / Z, m.y / Z);
+      }
+      scheduleTick();
+    }, intervalMs);
+  }
+  scheduleTick();
 
   const flush = () => new Promise(r => {
     if (!sim || sim.isDestroyed()) return r();
@@ -363,7 +400,7 @@ function createWorld({ panelCtrl, login, commonMenu }) {
     async stop() {
       await flush();
       dead = true;
-      clearInterval(timer);
+      clearTimeout(tickTimer);
       for (const k in H) ipcMain.removeListener(k, H[k]);
       for (const o of views.values()) o.win.destroy();
       views.clear();

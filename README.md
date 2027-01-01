@@ -8,11 +8,11 @@
 
 普通用户无需安装 Node.js 或 Python，直接前往 [Releases 页面](https://github.com/SunGoodmn/deskpet5.2/releases/latest) 下载对应系统的成品压缩包，解压即可运行：
 
-| 平台 | 架构 | 压缩包文件名 | 运行方式 |
+| 平台 | 架构 | 正式安装包（推荐） | 绿色免安装包 |
 | :--- | :--- | :--- | :--- |
-| **macOS** | Apple Silicon (`arm64`) | `DeskPet5-<version>-mac-arm64.zip` | 解压后拖入「应用程序」并打开 `DeskPet5.app` |
-| **Windows** | `x64` | `DeskPet5-<version>-win-x64.zip` | 解压后直接双击 `DeskPet5.exe` |
-| **Linux** | `x64` | `DeskPet5-<version>-linux-x64.zip` | 解压后运行 `DeskPet5` |
+| **macOS** | Apple Silicon (`arm64`) | `DeskPet5-<version>-mac-arm64.dmg` | `DeskPet5-<version>-mac-arm64.zip` |
+| **Windows** | `x64` | `DeskPet5-Setup-<version>-win-x64.exe` | `DeskPet5-<version>-win-x64.zip` |
+| **Linux** | `x64` | `DeskPet5-<version>-linux-x64.AppImage` | `DeskPet5-<version>-linux-x64.zip` |
 
 > - 每次发布均附带 `SHA256SUMS.txt` 可用于校验文件完整性。
 > - macOS 默认使用 ad-hoc 签名；首次打开如遇系统安全提示，可在终端执行：
@@ -68,12 +68,12 @@ python3 tests/ci/smoke_ci.py
 python3 tests/ci/season.py
 ```
 
-### 5. 本地打包
+### 5. 本地打包（electron-builder）
 
 ```bash
-npm run pack:mac    # 生成 out/DeskPet5-<version>-mac-arm64.zip
-npm run pack:win    # 生成 out/DeskPet5-<version>-win-x64.zip
-npm run pack:linux  # 生成 out/DeskPet5-<version>-linux-x64.zip
+npm run pack:mac    # 生成 out/DeskPet5-<version>-mac-arm64.{dmg,zip}
+npm run pack:win    # 生成 out/DeskPet5-Setup-<version>-win-x64.exe 与 .zip
+npm run pack:linux  # 生成 out/DeskPet5-<version>-linux-x64.{AppImage,zip}
 npm run pack:all    # 打包全部三平台
 ```
 
@@ -90,13 +90,12 @@ npm run pack:all    # 打包全部三平台
 ├── legacy/             # 历史版本与早期定稿预览归档（old/、previews/）
 ├── scripts/            # 跨平台构建、启动、打包与环境脚本
 ├── src/                # 核心源码（按层与职责拆分，构建后输出到 /app）
-│   ├── main/           # Electron 主进程（生命周期、配置、窗口、菜单、IPC 路由）
+│   ├── main/           # Electron 主进程（生命周期、配置、窗口、菜单、IPC 路由、更新检查）
 │   ├── panel/          # 控制面板前端（图标、概率表、分布编辑器、页面、路由）
-│   ├── world/          # 世界模拟与渲染核心入口
+│   ├── world/          # 世界模拟与渲染核心入口及 manifest.json
 │   ├── snail/          # 茶壶蜗牛前端页面与交互脚本
 │   ├── shared/         # 主进程与渲染层共享模块及静态资源
-│   ├── parts/          # 生态与四季行为原子零件
-│   ├── build.py        # 组装生成 /app 的构建脚本
+│   ├── parts/          # 按领域分类的生态零件（creatures / field / weather / winter / made / generators）
 │   └── package.json    # 应用元信息与版本号
 ├── tests/              # 分层测试：ci/（门限）、unit/（单测）、soak/（压测）、manual/（手工）
 ├── third_party/        # 第三方参考与开源许可（powder-snow MIT）

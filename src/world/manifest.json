@@ -1,0 +1,60 @@
+{
+  "winterParts": [
+    "parts/winter/snow.js",
+    "parts/winter/man.js",
+    "parts/winter/ice.js",
+    "parts/winter/win.js",
+    "parts/winter/tacai.js",
+    "parts/winter/frost.js",
+    "parts/winter/hivew.js"
+  ],
+  "fieldParts": [
+    "parts/field/grass.js",
+    "parts/field/hopper.js",
+    "parts/field/turf.js",
+    "parts/field/wild.js",
+    "parts/field/hopw.js",
+    "parts/field/maple.js",
+    "parts/field/fall.js",
+    "parts/field/nib.js",
+    "parts/field/bale.js",
+    "parts/field/hay.js",
+    "parts/field/butt.js",
+    "parts/field/fire.js",
+    "parts/field/sunrain.js"
+  ],
+  "worldMacros": {
+    "NATURE": ["parts/weather/nature.js"],
+    "PLANTS": ["world/plants.js"],
+    "ACTS": ["parts/creatures/acts.js"],
+    "TAIL": ["world/tail.js"],
+    "CRAWLER": ["parts/creatures/crawler.js"],
+    "BEES": ["parts/creatures/bees.js"],
+    "RK": ["parts/creatures/rk.js"],
+    "SEASON": ["parts/weather/season.js"],
+    "RAIN": [
+      "parts/weather/rain.js",
+      "parts/weather/splash.js",
+      "parts/weather/rainw.js"
+    ],
+    "GREEN": ["world/green.js"],
+    "FROG": [
+      "parts/creatures/frogw.js",
+      "parts/weather/wx.js"
+    ],
+    "CRX": [
+      "parts/creatures/crhop.js",
+      "parts/creatures/crash.js"
+    ]
+  },
+  "viewExtraParts": [
+    "parts/creatures/hang.js",
+    "parts/weather/rain.js",
+    "parts/weather/vegwet.js",
+    "parts/weather/beads.js",
+    "parts/weather/snbeads.js",
+    "parts/creatures/croak.js",
+    "world/winview.js",
+    "shared/dist.js"
+  ]
+}

@@ -5,7 +5,7 @@
 - 按总表的“制作分步”一步一步来：每张预览用户看过、定了，才做下一张；第 5 步定了才装进程序。用户现在用的 4.2 不要动
 - 预览是单个 HTML：`legacy/previews/<名字>/gen.py` 拼出 `index.html`。滑杆的默认值 = 用户定的数，页面有“复制这组数”
 - 不用从 claude.ai 扒出来的代码；雪的计算借 powder-snow（MIT，许可在 `third_party/snowcore/LICENSE`）
-- 改了 `src/parts/snow.js`、`man.js`、`ice.js`，改完要 `npm run build` 再跑 `npm run test:unit`、`tests/ci/smoke_ci.py` 和 `tests/soak/soak_winter.py`，别弄坏已经定稿的
+- 改了 `src/parts/winter/snow.js`、`man.js`、`ice.js`，改完要 `npm run build` 再跑 `npm run test:unit`、`tests/ci/smoke_ci.py` 和 `tests/soak/soak_winter.py`，别弄坏已经定稿的
 
 ## 做到哪了
 0 钟和存档 ✔ · 1 雪 ✔ · 2 雪人 ✔ · 3 冰和温泉 ✔ · 4 乌鸦过冬 ✔ · 5 菜和蜂巢 ✔ · **冬天已装进程序，封了 5.0 试用版** · 6 夏 ✔ · 7 秋 ✔ · 8 草垛和火 ✔ · 9 春 ✔ · **四季和新界面已装进程序，封了 5.2**（写法见 `docs/HANDOFF.md` 最后一节）

@@ -11,7 +11,7 @@ const el={},cx={};let zz=1;for(const i of['fa','fb','fc','fd']){el[i]=$('g_'+i);
 const say=(n,o={})=>evs.push([n,o]),after=(s,f)=>later.push({t:s,f}),autumn=()=>k=='autumn'||close&&P&&P.k=='autumn';
 // ---------- 画布 ----------
 const HT={fa:HA,fb:HB,fc:H,fd:H};
-function size(){dq=devicePixelRatio||1;if(!S)return;const L=(S.x0-O.x)*Z,B=(S.gy-O.y)*Z;for(const i in el){const e=el[i],r=(i=='fc'?min(2,dq):dq)*Z;if(i=='fc'&&!act){e.width=e.height=1;e.style.display='none';continue}e.width=Math.ceil(S.w*r);e.height=Math.ceil(HT[i]*r);e.r=r;Object.assign(e.style,{display:'',left:L+'px',top:B-HT[i]*Z+'px',width:S.w*Z+'px',height:HT[i]*Z+'px'})}if(act){sc.width=el.fc.width;sc.height=el.fc.height}for(const i of['fsg','fsg0'])$(i).setAttribute('transform',`translate(${S.x0} ${S.gy-H})`);Wild.scale(dq*Z<1.2?2:dq*Z<2.2?3:4.5)}
+function size(){dq=Math.min(devicePixelRatio||1,1.5);if(!S)return;const L=(S.x0-O.x)*Z,B=(S.gy-O.y)*Z;for(const i in el){const e=el[i],r=(i=='fc'?min(2,dq):dq)*Z;if(i=='fc'&&!act){e.width=e.height=1;e.style.display='none';continue}e.width=Math.ceil(S.w*r);e.height=Math.ceil(HT[i]*r);e.r=r;Object.assign(e.style,{display:'',left:L+'px',top:B-HT[i]*Z+'px',width:S.w*Z+'px',height:HT[i]*Z+'px'})}if(act){sc.width=el.fc.width;sc.height=el.fc.height}for(const i of['fsg','fsg0'])$(i).setAttribute('transform',`translate(${S.x0} ${S.gy-H})`);Wild.scale(dq*Z<1.2?2:dq*Z<2.2?3:4.5)}
 const hide=()=>{for(const i in el){el[i].width=el[i].height=1;el[i].style.display='none'}sc.width=sc.height=1;put('hd','');put('hp','');put('fl','');put('gb','')};
 const OS={},put=(i,v)=>{if(OS[i]!==v)$('f_'+i).innerHTML=OS[i]=v};
 // ---------- 台上有谁：都从后台的画面数据里看 ----------

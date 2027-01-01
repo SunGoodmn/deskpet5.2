@@ -3,7 +3,7 @@
 const WV=(()=>{const HS=340,A={},el={},cx={};let w=null,B=null,O={x:0,y:0},Z=1,q=1,dA=0,dU=0,hiP=0,cr=null,uri='',P9=['',0,null];
 for(const k of['wu','wa','wc']){el[k]=document.getElementById(k);cx[k]=el[k].getContext('2d')}
 const hideAll=()=>{for(const k in el){el[k].width=el[k].height=1;el[k].style.display='none'}};
-function fit(o,z){O=o;Z=z;q=devicePixelRatio||1;if(B)size()}
+function fit(o,z){O=o;Z=z;q=Math.min(devicePixelRatio||1,1.5);if(B)size()}
 function size(){const k=q*Z,W=Math.ceil(B[2]*k),H=Math.ceil(HS*k),U=Math.max(1,Math.ceil((B[3]-HS)*k)),L=(B[0]-O.x)*Z,T=(B[1]-O.y)*Z,css=(e,t,h)=>Object.assign(e.style,{display:'',left:L+'px',top:t+'px',width:W/q+'px',height:h/q+'px'});
  for(const e of[el.wa,el.wc]){e.width=W;e.height=H;css(e,T+B[3]*Z-H/q,H)}el.wu.width=W;el.wu.height=U;css(el.wu,T+B[3]*Z-H/q-U/q,U);dA=dU=1}
 const rend=(a,o)=>a.hive?w.Hw.put(o):g=>{g.save();const b=a.box;if(a.wall){g.beginPath();g.rect(b.x+(a.wall>0?1:0),b.y,b.w-1,b.h);g.clip()}Cabbage.drawPlant(g,o);g.restore()};

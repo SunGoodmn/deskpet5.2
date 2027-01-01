@@ -86,14 +86,24 @@ jobs:
       - name: Install Electron & packager tools
         run: npm run setup:tools
 
-      - name: Build & Package
+      - name: Build & Package (electron-builder)
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: npm run pack:${{ matrix.target }}
 
-      - name: Upload packaged zip
+      - name: Upload packaged installers & archives
         uses: actions/upload-artifact@v4
         with:
           name: deskpet-${{ matrix.target }}
-          path: out/*.zip
+          path: |
+            out/*.dmg
+            out/*.exe
+            out/*.AppImage
+            out/*.zip
           if-no-files-found: error
 
   publish:
@@ -114,7 +124,8 @@ jobs:
       - name: Generate SHA256SUMS.txt
         working-directory: release-assets
         run: |
-          sha256sum *.zip > SHA256SUMS.txt
+          shopt -s nullglob
+          sha256sum *.dmg *.exe *.AppImage *.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create GitHub Release
@@ -122,5 +133,8 @@ jobs:
         with:
           generate_release_notes: true
           files: |
+            release-assets/*.dmg
+            release-assets/*.exe
+            release-assets/*.AppImage
             release-assets/*.zip
             release-assets/SHA256SUMS.txt

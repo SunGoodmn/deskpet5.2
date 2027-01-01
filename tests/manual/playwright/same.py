@@ -1,6 +1,6 @@
 # 不是冬天的时候，要和装冬天以前一模一样：两份程序喂同一串随机数，逐帧比。用法 same.py 旧app 新app 小时
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 import sys,json
 from playwright.sync_api import sync_playwright
 exec(open(_ROOT / 'tests/soak/winter.py', encoding='utf-8').read().split('MOCK=')[0])
