@@ -5,6 +5,7 @@ const { app, BrowserWindow, screen, ipcMain, dialog, MessageChannelMain } = requ
 const { cfg, at, put, get, drop, copy } = require('./config');
 const { mac, appRoot, all, byId, nameOf, overlay, popOn } = require('./window');
 const { createWorldMenus } = require('./world-menu');
+const { computeTickInterval, createCursorIdleTracker } = require('./tick-scheduler');
 
 const BAK = ['world.bak.json', 'world.good.json'];
 
@@ -352,23 +353,26 @@ function createWorld({ panelCtrl, login, commonMenu }) {
   mkSim();
   layout();
 
-  // Adaptive tick loop: 30fps active, 5fps when resting or hidden (avoids 60-120Hz wakeups).
+  // Adaptive tick loop: 30fps active, 20fps when cursor is stationary, 5fps when resting/hidden.
+  const cursorIdle = createCursorIdleTracker();
   let tickTimer = null;
-  function scheduleTick() {
+  function scheduleTick(idleMs = 0) {
     if (dead) return;
-    const intervalMs = (rest || hidden) ? 200 : 33;
+    const intervalMs = computeTickInterval({ rest, hidden, idleMs });
     tickTimer = setTimeout(() => {
       if (dead) return;
+      let nextIdleMs = idleMs;
       if (!(pending > 2 && pending++ < 60)) {
         if (pending >= 60) pending = 0;
         pending++;
         const m = screen.getCursorScreenPoint();
+        nextIdleMs = cursorIdle.sample(m.x, m.y);
         send('tick', m.x / Z, m.y / Z);
       }
-      scheduleTick();
+      scheduleTick(nextIdleMs);
     }, intervalMs);
   }
-  scheduleTick();
+  scheduleTick(0);
 
   const flush = () => new Promise(r => {
     if (!sim || sim.isDestroyed()) return r();

@@ -135,6 +135,7 @@ function buildWorldBundles() {
     view.append(rd(rel), `../src/${rel}`);
   }
   appendFieldBundle(view);
+  view.append(rd('world/view-perf.js'), '../src/world/view-perf.js');
   view.append(rd('world/view.js'), '../src/world/view.js');
 
   const viewOut = view.toResult();
