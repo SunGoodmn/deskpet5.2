@@ -1,5 +1,5 @@
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import sys,json
 from playwright.sync_api import sync_playwright
 H=float(sys.argv[1]);FL=[int(c) for c in sys.argv[2]];fz=float(sys.argv[3]);LAY=sys.argv[4]

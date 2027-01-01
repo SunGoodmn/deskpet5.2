@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SIM_URL = (ROOT / "app" / "world-sim.html").as_uri()
 VIEW_URL = (ROOT / "app" / "world-view.html").as_uri()
 PANEL_URL = (ROOT / "app" / "panel.html").as_uri()

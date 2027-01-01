@@ -11,6 +11,8 @@
     "pack:win": "node scripts/pack.mjs win",
     "pack:linux": "node scripts/pack.mjs linux",
     "pack:all": "node scripts/pack.mjs all",
-    "test:smoke": "python3 tests/smoke_ci.py"
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:smoke": "python3 tests/ci/smoke_ci.py",
+    "test": "npm run test:unit"
   }
 }

@@ -10,7 +10,7 @@ fi
 env -u NODE_OPTIONS \
   UD="$UD" \
   APPDIR="${2:-$ROOT/app}" \
-  CASE="$ROOT/tests/$1.js" \
+  CASE="$ROOT/tests/manual/$1.js" \
   timeout "${TMO:-120}" xvfb-run -a -s "-screen 0 3500x1400x24" \
   "$ROOT/tool/node_modules/electron/dist/electron" --no-sandbox ${GL:---disable-gpu --disable-gpu-compositing} \
-  "$ROOT/tests/tm.js" 2>&1 | grep -v "ERROR:\|dbus\|WARNING:" | cut -c1-700
+  "$ROOT/tests/manual/tm.js" 2>&1 | grep -v "ERROR:\|dbus\|WARNING:" | cut -c1-700

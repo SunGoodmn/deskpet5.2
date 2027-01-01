@@ -1,6 +1,6 @@
 # 季节的钟、底边一排数、存档读写
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import json
 from playwright.sync_api import sync_playwright
 MOCK="window.__q={};window.__out=[];window.deskIO={on:(c,f)=>{__q[c]=f},send:(c,...a)=>{__out.push([c,...a])}};"

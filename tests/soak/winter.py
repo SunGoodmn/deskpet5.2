@@ -1,6 +1,6 @@
 # 冬天装进程序以后：真的 world-sim + world-view 一起跑，截图。用法 winter.py 1|3 脚本
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import sys,json,base64
 from playwright.sync_api import sync_playwright
 def scr(id,x,y,w,h,top=0,bot=0,primary=False):return dict(id=id,b=dict(x=x,y=y,width=w,height=h),x0=x,x1=x+w,y0=y+top,y1=y+h-bot,top=y+top,fl=y+h-bot,cm=50 if primary else 40,primary=primary)

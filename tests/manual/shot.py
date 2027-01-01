@@ -1,5 +1,5 @@
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import sys,json,time
 from playwright.sync_api import sync_playwright
 MOCK="window.__q={};window.__out=[];window.deskIO={on:(c,f)=>{__q[c]=f},send:(c,...a)=>{__out.push([c,...a])}};"

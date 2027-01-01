@@ -13,7 +13,7 @@ This guide is written for both **human contributors** and **AI coding agents** w
 | `src/shared/` | Shared logic (`table.js`, `dist.js`) and static assets (`font.css`, `tray.png`, `sundefs.svg`) | Primary source — edit directly |
 | `src/parts/` | Atomic ecosystem/season modules assembled by `src/build.py` into `app/world-sim.js` and `app/world-view.js` | Primary source — keep changes localized |
 | `scripts/` | Cross-platform build (`build.mjs`), dev run (`start.mjs`), packaging (`pack.mjs`), and shell wrappers | Tooling — keep single source of truth in `.mjs` |
-| `tests/` | Playwright & Electron tests (`smoke_ci.py` is the fast PR gate; `season.py` validates season clock & saves) | Add/update tests when changing behavior |
+| `tests/` | Tiered tests: `ci/` (PR gates), `unit/` (`node:test`), `soak/` (long stress tests), `manual/` (exploratory scripts) | Add unit/CI tests when changing behavior |
 | `assets/` | App icons (`icons/`), banner (`images/banner.jpg`), macOS plist extension (`macos/`) | Static assets only |
 | `docs/` | Design rules (`总表-冬天.md`) and development handoff notes (`HANDOFF.md`, `TODO-next.md`) | Reference documentation |
 | `legacy/` | Historical v4.x code (`old/`) and standalone stage previews (`previews/`) | Archive — **do not couple `src/` to `legacy/`** |
@@ -63,20 +63,23 @@ Strict separation of data, rendering, and event routing:
 # 1. Build app/ and syntax-check every generated JS file
 npm run build
 
-# 2. Syntax-check Python build/setup/test scripts
-python -c "import pathlib, py_compile; files = [pathlib.Path('scripts/setup.py')] + sorted(pathlib.Path('src').glob('*.py')) + sorted(pathlib.Path('tests').glob('*.py')); [py_compile.compile(str(f), doraise=True) for f in files]"
+# 2. Run zero-dependency Node unit tests
+npm run test:unit
 
-# 3. Run Playwright smoke test (world-sim, world-view, panel, seasons, save recovery)
-python tests/smoke_ci.py
+# 3. Syntax-check Python build/setup/test scripts
+python -c "import pathlib, py_compile; files = [pathlib.Path('scripts/setup.py')] + sorted(pathlib.Path('src').glob('*.py')) + sorted(pathlib.Path('tests').rglob('*.py')); [py_compile.compile(str(f), doraise=True) for f in files]"
 
-# 4. Run full season clock & save/load test
-python tests/season.py
+# 4. Run Playwright smoke test (world-sim, world-view, panel, seasons, save recovery)
+python tests/ci/smoke_ci.py
+
+# 5. Run full season clock & save/load test
+python tests/ci/season.py
 ```
 
 ## 5. Release Process (3 Platforms)
 
 Pushing a version tag (e.g. `git tag v5.2.0 && git push origin v5.2.0`) triggers `.github/workflows/release.yml`, which:
 1. Verifies tag version matches `package.json` and `src/package.json`.
-2. Runs `tests/smoke_ci.py` as a release gate.
+2. Runs `tests/ci/smoke_ci.py` as a release gate.
 3. Packages `mac-arm64`, `win-x64`, and `linux-x64` `.zip` archives in parallel.
 4. Generates `SHA256SUMS.txt` and publishes a GitHub Release.

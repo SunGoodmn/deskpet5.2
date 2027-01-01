@@ -1,8 +1,8 @@
 # 春夏秋（也夹着冬）乱来：乱点、乱拖、乱按“现在就做”、乱换季、存了再读、拔插屏幕、画面页装死。用法 soak_green.py 小时 布局 种子
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import sys,json,importlib.util,time
-s=importlib.util.spec_from_file_location('G',str(_ROOT / 'tests/green.py'));M=importlib.util.module_from_spec(s);s.loader.exec_module(M)
+s=importlib.util.spec_from_file_location('G',str(_ROOT / 'tests/soak/green.py'));M=importlib.util.module_from_spec(s);s.loader.exec_module(M)
 from playwright.sync_api import sync_playwright
 H=float(sys.argv[1]);lay=sys.argv[2];seed=int(sys.argv[3])
 JS="""([n,L])=>{const R=rnd,S=window.S||(window.S={bad:{},ex:{},do:{},k:{},sea:{},btn:0,bh:0,cur:[700,900],prev:null,t:0,errs:0,sv:0,sc:0,dead:0,mxB:0,mxH:0,mxHay:0,mxT:0,over:0,on:L});const d=1/30,say=(k,m)=>{S.bad[k]=(S.bad[k]||0)+1;S.ex[k]??=m};

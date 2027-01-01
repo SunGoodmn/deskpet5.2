@@ -1,6 +1,6 @@
 # worm.py：把蚯蚓每一种出场画成连环图 /tmp/w_*.png
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import sys
 from playwright.sync_api import sync_playwright
 W,H=700,460

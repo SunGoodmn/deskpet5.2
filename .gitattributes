@@ -1,0 +1,14 @@
+# Enforce consistent LF line endings for all source, script, and config files
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.icns binary
+*.ico binary
+
+# Silence legacy archive & generated/vendored blobs from GitHub language stats and noisy diffs
+legacy/** linguist-vendored
+third_party/** linguist-vendored
+src/parts/made/** linguist-generated
+src/shared/font.css linguist-generated -diff
+src/panel/thumbnails.js linguist-generated -diff
+tool/package-lock.json linguist-generated

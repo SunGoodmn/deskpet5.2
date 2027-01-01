@@ -1,8 +1,8 @@
 # 冬天乱来：随机点、拖、存了再读、拔插屏幕、开关角色、菜单里的“现在就做”。用法 soak_winter.py 小时 布局 种子
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import sys,json,importlib.util
-s=importlib.util.spec_from_file_location('W',str(_ROOT / 'tests/winter.py'));M=importlib.util.module_from_spec(s);s.loader.exec_module(M)
+s=importlib.util.spec_from_file_location('W',str(_ROOT / 'tests/soak/winter.py'));M=importlib.util.module_from_spec(s);s.loader.exec_module(M)
 from playwright.sync_api import sync_playwright
 H=float(sys.argv[1]);lay=sys.argv[2];seed=int(sys.argv[3])
 JS="""async([n,L])=>{const w=__w,R=Math.random,S=window.__s||(window.__s={bad:{},ex:{},btn:0,bh:0,cur:[700,900],prev:null,k:{},errs:0,do:{},J:null,jt:0,sv:0,sc:0,t:0,mx:0});const say=(k,m)=>{S.bad[k]=(S.bad[k]||0)+1;S.ex[k]??=m};

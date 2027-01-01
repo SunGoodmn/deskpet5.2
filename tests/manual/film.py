@@ -1,6 +1,6 @@
 # 真程序两边一起跑：隐藏页算、画面页画，截成拼图。用法 film.py dry co v out  [起 止 步 裁剪半宽]
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import sys,io
 from PIL import Image,ImageDraw
 from playwright.sync_api import sync_playwright

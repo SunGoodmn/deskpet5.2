@@ -1,6 +1,6 @@
 # clk.py：每个状态下点乌鸦一下，看反应
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import json
 from playwright.sync_api import sync_playwright
 L=[dict(id=1,b=dict(x=0,y=0,width=1512,height=982),x0=0,x1=1512,y0=38,y1=982,top=38,fl=982,cm=50,primary=True)]

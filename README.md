@@ -58,11 +58,14 @@ npm start
 ### 4. 运行测试
 
 ```bash
+# 快速 Node 单元测试（零外部依赖）
+npm run test:unit
+
 # 快速 CI 冒烟测试（校验 world-sim / world-view / panel 与四季存档容错）
-python3 tests/smoke_ci.py
+python3 tests/ci/smoke_ci.py
 
 # 季节时钟与存档容错测试
-python3 tests/season.py
+python3 tests/ci/season.py
 ```
 
 ### 5. 本地打包
@@ -95,7 +98,7 @@ npm run pack:all    # 打包全部三平台
 │   ├── parts/          # 生态与四季行为原子零件
 │   ├── build.py        # 组装生成 /app 的构建脚本
 │   └── package.json    # 应用元信息与版本号
-├── tests/              # Playwright / Electron 自动化测试与 CI 冒烟测试
+├── tests/              # 分层测试：ci/（门限）、unit/（单测）、soak/（压测）、manual/（手工）
 ├── third_party/        # 第三方参考与开源许可（powder-snow MIT）
 ├── tool/               # Electron 与打包工具依赖锁文件
 ├── AGENTS.md           # 面向人类与 AI Agent 的协作与架构指南
@@ -109,8 +112,8 @@ npm run pack:all    # 打包全部三平台
 ## CI/CD 与三平台自动发布
 
 - **CI 门限（`.github/workflows/ci.yml`）**：每次 Push / PR 到 `main` 时自动触发：
-  1. 在 Linux 与 Windows 上校验版本号一致、从 `src/` 干净构建 `app/`，检查全部 JS 与 Python 语法。
-  2. 在无头 Chromium 中运行 `tests/smoke_ci.py`（涵盖模拟层、渲染层与控制面板）和 `tests/season.py`。
+  1. 在 Linux 与 Windows 上校验版本号一致、从 `src/` 干净构建 `app/`，运行 `npm run test:unit` 单元测试，并检查全部 JS 与 Python 语法。
+  2. 在无头 Chromium 中运行 `tests/ci/smoke_ci.py`（涵盖模拟层、渲染层与控制面板）和 `tests/ci/season.py`。
 - **三平台自动 Release（`.github/workflows/release.yml`）**：推送形如 `v5.2.0` 的 Git Tag 时自动触发：
   1. 校验 Tag 版本号与 `package.json` / `src/package.json` 一致，并通过冒烟测试门限。
   2. 在 `macos-latest`（arm64）、`windows-latest`（x64）、`ubuntu-latest`（x64）上并行打包，生成对应 `.zip` 与 `SHA256SUMS.txt`。

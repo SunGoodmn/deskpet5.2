@@ -1,10 +1,10 @@
 # 春夏秋：一个网页里同时跑后台页和几块屏幕的画面页（iframe），按假时间快进，两边互相报信。用法 green.py 布局 脚本 [种子]
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import sys,json,http.server,threading,functools
 from playwright.sync_api import sync_playwright
 R=str(_ROOT)
-exec(open(R+'/tests/winter.py', encoding='utf-8').read().split('MOCK=')[0])
+exec(open(R+'/tests/soak/winter.py', encoding='utf-8').read().split('MOCK=')[0])
 INI="""window.__q={};window.__out=[];window.deskIO={on:(c,f)=>{__q[c]=f},send:(c,...a)=>{if(c=='err')(top.__er=top.__er||[]).push('SIMERR '+a[0]);else if(c!='frame'){__out.push([c,...a])}}};if(window!==top){window.requestAnimationFrame=f=>{window.__raf=f;return 1};const ce=console.error.bind(console);console.error=(...a)=>{(top.__er=top.__er||[]).push(a.join(' ').slice(0,600));ce(...a)};addEventListener('error',e=>(top.__er=top.__er||[]).push('ERR '+(e.error&&e.error.stack||e.message)))}"""
 HOST="""<!DOCTYPE html><body style="margin:0"><script>
 let A=7;const rnd=()=>{A|=0;A=A+0x6D2B79F5|0;let t=Math.imul(A^A>>>15,1|A);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

@@ -50,7 +50,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Run CI smoke test
-        run: python tests/smoke_ci.py
+        run: python tests/ci/smoke_ci.py
 
   package:
     name: Package (${{ matrix.target }})

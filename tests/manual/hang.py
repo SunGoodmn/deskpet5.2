@@ -1,6 +1,6 @@
 # 新挂巢动作：连续性、NaN、报错。参数：H
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import json,sys
 from playwright.sync_api import sync_playwright
 W=int(sys.argv[1]) if len(sys.argv)>1 else 1512

@@ -49,13 +49,16 @@ jobs:
       - name: Build app/ and check JS syntax
         run: npm run build
 
+      - name: Run Node unit tests
+        run: npm run test:unit
+
       - name: Check Python scripts syntax
         run: |
           python -c "
           import pathlib, py_compile
           files = [pathlib.Path('scripts/setup.py')]
           files += sorted(pathlib.Path('src').glob('*.py'))
-          files += sorted(pathlib.Path('tests').glob('*.py'))
+          files += sorted(pathlib.Path('tests').rglob('*.py'))
           for f in files:
               py_compile.compile(str(f), doraise=True)
           print(f'Compiled {len(files)} Python files cleanly.')
@@ -90,7 +93,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Run CI smoke test
-        run: python tests/smoke_ci.py
+        run: python tests/ci/smoke_ci.py
 
       - name: Run season & save/load test
-        run: python tests/season.py
+        run: python tests/ci/season.py

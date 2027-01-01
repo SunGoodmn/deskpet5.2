@@ -1,6 +1,6 @@
 # 舔蜜 / 喝水 / 角上巢带蜂 / 侧墙蜗牛被赶
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import sys,io
 from PIL import Image,ImageDraw
 from playwright.sync_api import sync_playwright

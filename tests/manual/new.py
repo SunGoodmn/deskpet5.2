@@ -1,6 +1,6 @@
 # 4.2 新东西：雨、水花、青蛙、枯菜、碎巢，密集触发。用法 new.py 小时 屏幕(1/3/v) 乱点(0/1)
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 import sys,json
 from playwright.sync_api import sync_playwright
 H=float(sys.argv[1]);LAY=sys.argv[2];FZ=int(sys.argv[3])

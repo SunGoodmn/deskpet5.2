@@ -1,5 +1,5 @@
 from pathlib import Path
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 from shot import *
 M="()=>new Promise(r=>{let n=0,t=performance.now();const f=()=>{if(++n>60)r(((performance.now()-t)/60).toFixed(1));else requestAnimationFrame(f)};f()})"
 with sync_playwright() as p:
